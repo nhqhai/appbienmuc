@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "./theme/themes.css";
+
+/* Màu "khung chrome" (header, nút tối, lớp phủ modal) — mỗi theme ghi đè trong theme/_generated.css */
+@theme static {
+  --color-chrome-900: #0f172a;
+  --color-chrome-800: #1e293b;
+  --color-chrome-700: #334155;
+  --color-chrome-600: #475569;
+  --color-chrome-400: #94a3b8;
+  --color-chrome-300: #cbd5e1;
+  --color-chrome-100: #f1f5f9;
+}
+
+@layer base {
+  /* Font hệ thống: không phải tải font ngoài, mở trang nhanh và chạy được cả khi mạng yếu */
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .font-doc {
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  /* Focus nhẹ & mượt toàn app: bỏ viền đen mặc định của trình duyệt, thay bằng quầng indigo mờ.
+     Nằm trong @layer base nên ô nào tự khai báo focus:ring-* / focus:outline-* vẫn được ưu tiên. */
+  input, textarea, select {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  input:focus, textarea:focus, select:focus,
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: none;
+    border-color: color-mix(in srgb, var(--color-indigo-400, #818cf8) 75%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo-400, #818cf8) 22%, transparent);
+  }
+  button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo-400, #818cf8) 30%, transparent);
+  }
+}
+
+/* ============================================================
+   SCROLL-TO-TOP — HIỆU ỨNG "BURST" KHI CLICK 
+   ============================================================ */
+@keyframes scrolltopBurstRing {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.scrolltop-burst {
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  animation: scrolltopBurstRing 0.5s ease-out forwards;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 12mm 15mm 15mm;
+  }
+  
+  html, body {
+    background: white !important;
+    color: black !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+
+  /* Tự động lặp lại tiêu đề các cột và số thứ tự cột 1-7 ở đầu mỗi trang in */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    page-break-inside: auto !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tbody {
+    display: table-row-group !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+/* ============================================================
+   HIỆU ỨNG VIỀN Ô TRÍCH YẾU KHI ĐANG NGHE GIỌNG NÓI (không đè lên nội dung)
+   ============================================================ */
+@keyframes speechBorder {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes sfxFlash {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+  100% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+}
+@keyframes sfxBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes sfxDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes sfxIn {
+  from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes sfxTagOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-3px); }
+}
+@keyframes sfxTagIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* 1. Viền: dịu khi chờ, sáng + chạy nhanh khi đang nói */
+.sfx-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  padding: 2px;
+  background: linear-gradient(90deg, var(--color-indigo-500, #6366f1), var(--color-sky-400, #38bdf8), var(--color-indigo-500, #6366f1), var(--color-sky-400, #38bdf8), var(--color-indigo-500, #6366f1));
+  background-size: 200% 100%;
+  animation: speechBorder 3.4s linear infinite;
+  opacity: 0.55;
+  transition: opacity 0.6s ease;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.sfx-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-indigo-500, #6366f1) 0%, transparent);
+  transition: box-shadow 0.6s ease;
+}
+.sfx[data-talking="true"] .sfx-ring { opacity: 1; animation-duration: 1.3s; }
+.sfx[data-talking="true"] .sfx-glow { box-shadow: 0 0 12px 1px color-mix(in srgb, var(--color-indigo-500, #6366f1) 30%, transparent); }
+.sfx-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  animation: sfxFlash 0.5s ease-out forwards;
+}
+.sfx-leaving .sfx-ring, .sfx-leaving .sfx-glow { opacity: 0; box-shadow: none; }
+/* Viền của chính ô nhập khi đang nghe: dịu, trong mờ — nhường nét cho viền động bên ngoài.
+   Chỉ áp khi KHÔNG ở trạng thái "leaving": vừa dừng nghe là ô bắt đầu trượt dần về viền focus
+   (cùng lúc viền động mờ đi) nên không còn cú "đùng" lúc component bị gỡ. */
+.speech-field {
+  transition: border-color 0.6s ease, box-shadow 0.6s ease, background-color 0.6s ease;
+}
+div:has(> .sfx:not(.sfx-leaving)) > textarea,
+div:has(> .sfx:not(.sfx-leaving)) > textarea:focus {
+  border-color: rgba(129, 140, 248, 0.28) !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.10) !important;
+  outline: none;
+}
+/* 2. Thẻ trạng thái vắt ngang viền trên */
+.sfx-tag {
+  position: absolute;
+  top: -9px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #c7d2fe;
+  color: #4338ca;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  animation: sfxTagIn 0.25s ease-out both;
+  transition: opacity 0.25s ease;
+}
+.sfx-leaving .sfx-tag { animation: sfxTagOut 0.3s ease-in 0.8s forwards; border-color: #bbf7d0; color: #15803d; }
+.sfx-leaving .sfx-dot { background: #22c55e; animation: none; }
+.sfx-leaving .sfx-bars { display: none; }
+.sfx-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  animation: sfxDot 1.2s ease-in-out infinite;
+}
+.sfx-time { font-variant-numeric: tabular-nums; color: #64748b; font-weight: 500; }
+.sfx-bars { display: inline-flex; align-items: center; gap: 2px; height: 10px; }
+.sfx-bars i {
+  display: block;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: #6366f1;
+  transform: scaleY(0.35);
+  transform-origin: center;
+}
+.sfx[data-talking="true"] .sfx-bars i { animation: sfxBar 0.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sfx-ring, .sfx-flash, .sfx-tag, .sfx-dot, .sfx-bars i { animation: none !important; }
+}
+
+/* ============================================================
+   HIỆU ỨNG MÃ HOÁ ĐOẠN CHỮ NÓI (chỉ là hình ảnh; nội dung thật không đổi)
+   ============================================================ */
+.speech-field.speech-masking {
+  color: transparent !important;
+  caret-color: #4f46e5;
+}
+.speech-field.speech-masking::selection {
+  background: transparent;
+}
+.speech-scramble {
+  color: #6366f1;
+  background: rgba(99, 102, 241, 0.09);
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  letter-spacing: 0.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech-scramble { background: transparent; }
+}
+
+@keyframes aboutIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.about-in { animation: aboutIn .18s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .about-in { animation: none; } }

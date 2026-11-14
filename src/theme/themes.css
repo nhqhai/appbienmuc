@@ -1,0 +1,173 @@
+/* Nét "phong cách" riêng của từng theme (nền, header, font, hiệu ứng).
+   Bảng màu nằm trong _generated.css (sinh từ scripts/gen_themes.py).
+   Chỉ áp dụng trên màn hình — in ấn giữ nguyên trắng/đen. */
+@import "./_generated.css";
+@import "./_vnmap.css";
+
+@media screen {
+  .app-header { position: relative; }
+
+  /* ===== Font riêng cho từng theme (font hệ thống, không cần tải) ===== */
+  html[data-theme="dark"] body  { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
+  html[data-theme="pink"] body  { font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; }
+  html[data-theme="cyber"] body { font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; letter-spacing: -.02em; }
+  html[data-theme="bw"] body    { font-family: Cambria, 'Times New Roman', Times, serif; }
+  html[data-theme="vn"] body    { font-family: Constantia, Cambria, 'Palatino Linotype', Georgia, serif; }
+  .app-header > *:not(.absolute) { position: relative; z-index: 1; }
+
+  /* ============ Mặc định: giữ nguyên ============ */
+
+  /* ============ DARK DEEP ============ */
+  html[data-theme="dark"] .app-root {
+    background-image:
+      radial-gradient(900px 480px at 88% -8%, rgba(124, 58, 237, .10), transparent 70%),
+      radial-gradient(700px 420px at 0% 105%, rgba(59, 130, 246, .05), transparent 70%);
+    background-attachment: fixed;
+  }
+  html[data-theme="dark"] .app-header {
+    background-image: linear-gradient(100deg, rgba(139, 92, 246, .0) 40%, rgba(139, 92, 246, .14) 100%);
+  }
+  html[data-theme="dark"] .app-logo { background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 0 18px rgba(139, 92, 246, .55); }
+  html[data-theme="dark"] .app-statusbar { box-shadow: 0 -6px 28px rgba(0, 0, 0, .45), 0 0 0 1px rgba(139, 92, 246, .18); }
+
+  /* ============ CYBER ============ */
+  html[data-theme="cyber"] .app-root {
+    background-image:
+      linear-gradient(rgba(34, 211, 238, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, .055) 1px, transparent 1px),
+      radial-gradient(800px 420px at 100% 0%, rgba(217, 70, 239, .16), transparent 70%),
+      radial-gradient(700px 420px at 0% 100%, rgba(34, 211, 238, .12), transparent 70%);
+    background-size: 38px 38px, 38px 38px, auto, auto;
+    background-attachment: fixed;
+  }
+  html[data-theme="cyber"] .app-header {
+    border-bottom: 3px solid transparent !important;
+    border-image: linear-gradient(90deg, #22d3ee, #d946ef 55%, #22d3ee) 1;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(34, 211, 238, .05) 0 1px, transparent 1px 4px),
+      linear-gradient(100deg, rgba(34, 211, 238, 0) 30%, rgba(217, 70, 239, .22) 100%);
+    box-shadow: 0 6px 30px -8px rgba(217, 70, 239, .55);
+  }
+  html[data-theme="cyber"] .app-header h1 { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; letter-spacing: -.01em; text-shadow: 0 0 14px rgba(34, 211, 238, .7); }
+  html[data-theme="cyber"] .app-logo { background: #0b1226; border: 1px solid #22d3ee; box-shadow: 0 0 14px rgba(34, 211, 238, .6), inset 0 0 8px rgba(34, 211, 238, .3); }
+  html[data-theme="cyber"] .app-logo svg { color: #22d3ee; }
+  html[data-theme="cyber"] h2, html[data-theme="cyber"] h3 { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; letter-spacing: .02em; }
+  html[data-theme="cyber"] .bg-white { box-shadow: 0 0 0 1px rgba(34, 211, 238, .10), 0 8px 30px -12px rgba(0, 0, 0, .8); }
+  html[data-theme="cyber"] .app-statusbar { box-shadow: 0 0 22px -4px rgba(34, 211, 238, .45); border-top-color: #22d3ee !important; }
+  html[data-theme="cyber"] button:not(:disabled):hover { filter: brightness(1.12); }
+
+  /* --- Cyber: thêm neon / scanline / viền phát sáng --- */
+  @keyframes cy-sweep { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+  @keyframes cy-flicker { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: .55; } 95% { opacity: 1; } 97% { opacity: .7; } }
+  html[data-theme="cyber"] .app-root::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+    background: repeating-linear-gradient(0deg, rgba(34, 211, 238, .03) 0 1px, transparent 1px 3px);
+  }
+  html[data-theme="cyber"] .app-header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, #22d3ee, #d946ef, #22d3ee, transparent); background-size: 200% 100%;
+    animation: cy-sweep 5s linear infinite; box-shadow: 0 0 14px 2px rgba(34, 211, 238, .7);
+  }
+  html[data-theme="cyber"] .app-header h1 { color: #e9faff; animation: cy-flicker 7s infinite; text-shadow: 0 0 6px rgba(34, 211, 238, .9), 0 0 18px rgba(34, 211, 238, .55), 0 0 30px rgba(217, 70, 239, .35); }
+  html[data-theme="cyber"] h2, html[data-theme="cyber"] h3 { text-shadow: 0 0 10px rgba(34, 211, 238, .5); text-transform: uppercase; }
+  html[data-theme="cyber"] .bg-white[class*="rounded-xl"],
+  html[data-theme="cyber"] .bg-white[class*="rounded-2xl"] {
+    border-color: rgba(34, 211, 238, .38) !important;
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 22px -6px rgba(34, 211, 238, .5), inset 0 0 36px rgba(217, 70, 239, .05);
+  }
+  html[data-theme="cyber"] input, html[data-theme="cyber"] select, html[data-theme="cyber"] textarea { border-color: rgba(34, 211, 238, .4) !important; }
+  html[data-theme="cyber"] input:focus, html[data-theme="cyber"] select:focus, html[data-theme="cyber"] textarea:focus {
+    border-color: #d946ef !important; box-shadow: 0 0 0 1px #d946ef, 0 0 16px rgba(217, 70, 239, .6) !important;
+  }
+  html[data-theme="cyber"] button:not(:disabled):hover { box-shadow: 0 0 14px rgba(34, 211, 238, .55); }
+  html[data-theme="cyber"] table th { color: #67e8f9 !important; text-shadow: 0 0 8px rgba(34, 211, 238, .6); border-bottom: 1px solid rgba(34, 211, 238, .5) !important; }
+  html[data-theme="cyber"] ::selection { background: #d946ef; color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-theme="cyber"] .app-header::after, html[data-theme="cyber"] .app-header h1 { animation: none; }
+  }
+
+  /* ============ HỒNG PHẤN ============ */
+  html[data-theme="pink"] .app-root {
+    background-image:
+      radial-gradient(700px 380px at 95% -5%, rgba(249, 168, 212, .45), transparent 70%),
+      radial-gradient(640px 360px at 0% 100%, rgba(196, 181, 253, .30), transparent 70%);
+    background-attachment: fixed;
+  }
+  html[data-theme="pink"] .app-header {
+    background-image: linear-gradient(120deg, #8a3258 0%, #b4507f 55%, #d9779f 100%);
+    border-bottom-color: #f9a8d4 !important;
+    background-size: 100% 100%;
+  }
+  html[data-theme="pink"] .app-header::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 12% 30%, rgba(255, 255, 255, .22) 0 2px, transparent 3px),
+                radial-gradient(circle at 63% 70%, rgba(255, 255, 255, .20) 0 2px, transparent 3px),
+                radial-gradient(circle at 88% 25%, rgba(255, 255, 255, .26) 0 3px, transparent 4px);
+  }
+  html[data-theme="pink"] .app-logo { background: linear-gradient(135deg, #f9a8d4, #f472b6); }
+  html[data-theme="pink"] .app-logo svg { color: #8a3258; }
+  html[data-theme="pink"] .bg-white { box-shadow: 0 6px 22px -10px rgba(190, 24, 93, .25); }
+  html[data-theme="pink"] .app-statusbar { border-top-color: #f472b6 !important; }
+
+  /* ============ BLACK AND WHITE — kiểu báo in: nền trắng chấm bi, chữ serif, khung viền đen + bóng cứng ============ */
+  html[data-theme="bw"] { --bw-serif: Cambria, 'Times New Roman', Times, serif; }
+  html[data-theme="bw"] .app-root {
+    font-family: var(--bw-serif);
+    background-color: #fff;
+    background-image: radial-gradient(rgba(0, 0, 0, .22) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    background-attachment: fixed;
+  }
+  html[data-theme="bw"] .app-header {
+    border-bottom: 3px double #fff !important;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, .10) 0 2px, transparent 2px 9px),
+      linear-gradient(100deg, #000 0%, #000 55%, #1d1d1d 100%);
+    box-shadow: 0 4px 0 #000;
+  }
+  html[data-theme="bw"] .app-header h1, html[data-theme="bw"] h2, html[data-theme="bw"] h3 { font-family: var(--bw-serif); letter-spacing: .01em; }
+  html[data-theme="bw"] .app-logo { background: #fff; border-radius: 2px; box-shadow: 4px 4px 0 rgba(255, 255, 255, .22); }
+  html[data-theme="bw"] .app-logo svg { color: #000; }
+  /* các khối lớn: viền đen đậm + bóng đổ cứng (nút/ô nhập nhỏ giữ nguyên) */
+  html[data-theme="bw"] .bg-white[class*="rounded-xl"],
+  html[data-theme="bw"] .bg-white[class*="rounded-2xl"] { border: 1.5px solid #000 !important; box-shadow: 5px 5px 0 #000; }
+  html[data-theme="bw"] input, html[data-theme="bw"] select, html[data-theme="bw"] textarea { border-color: #111 !important; }
+  html[data-theme="bw"] table th { background: #000 !important; color: #fff !important; }
+  html[data-theme="bw"] .app-statusbar { border-top: 3px double #000 !important; }
+
+  /* ============ CỜ ĐỎ SAO VÀNG ============ */
+  /* Bản đồ (phải) và trống đồng Đông Sơn (trái): cùng chiều cao khung, cùng tâm dọc, cách mép 3% → cân đối hai bên.
+     Ảnh trống: trong suốt, sinh từ trống đồng Đông Sơn thật (trong-dong.webp, đã tô vàng đồng). */
+  html[data-theme="vn"] .app-root {
+    --vn-h: min(calc(100vh - 72px), 780px);   /* chiều cao bản đồ */
+    --vn-d: calc(var(--vn-h) * .80);          /* đường kính trống */
+    background-image:
+      var(--vn-map-bg),
+      url("./trong-dong.webp"),
+      radial-gradient(900px 340px at 50% -14%, rgba(218, 37, 29, .12), transparent 70%),
+      radial-gradient(700px 400px at 100% 100%, rgba(255, 205, 0, .18), transparent 70%);
+    background-repeat: no-repeat;
+    background-position: right 3% bottom 0, left 3% bottom calc((var(--vn-h) - var(--vn-d)) / 2), 0 0, 0 0;
+    background-size: auto var(--vn-h), var(--vn-d) var(--vn-d), auto, auto;
+    background-attachment: fixed;
+  }
+  html[data-theme="vn"] .app-header {
+    border-bottom-color: #ffcd00 !important;
+    border-bottom-width: 3px !important;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,4 61.8,36.5 96.4,37.8 69.2,59.2 78.6,92.4 50,73 21.4,92.4 30.8,59.2 3.6,37.8 38.2,36.5' fill='%23ffcd00' fill-opacity='.22'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><polygon points='20,6 23.5,16 34,16.4 25.7,22.8 28.6,33 20,27 11.4,33 14.3,22.8 6,16.4 16.5,16' fill='%23ffcd00' fill-opacity='.10'/></svg>"),
+      linear-gradient(100deg, #b5121a 0%, #da251d 55%, #c4161c 100%);
+    background-repeat: no-repeat, repeat, no-repeat;
+    background-position: 43% 50%, 0 0, 0 0;
+    background-size: auto 260%, 40px 40px, auto;
+  }
+  html[data-theme="vn"] .app-header h1 { text-shadow: 0 1px 0 rgba(120, 0, 0, .5), 0 0 12px rgba(255, 205, 0, .35); }
+  html[data-theme="vn"] .app-logo { background: #ffcd00; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+  html[data-theme="vn"] .app-logo svg { color: #da251d; }
+  html[data-theme="vn"] .app-statusbar { border-top-color: #ffcd00 !important; }
+  html[data-theme="vn"] .bg-white { box-shadow: 0 6px 20px -12px rgba(160, 20, 20, .35); }
+  /* thẻ/bảng nội dung hơi trong suốt → bản đồ phía sau lộ mờ. Popup, menu, modal, thanh cố định (fixed/absolute/sticky) giữ nền đặc để dễ đọc. */
+  html[data-theme="vn"] .bg-white:not(.fixed, .absolute, .sticky, .fixed *, .absolute *, .sticky *) { background-color: color-mix(in oklab, var(--t-card) 66%, transparent); }
+  html[data-theme="vn"] :is(.bg-slate-50, .bg-slate-100):not(.fixed, .absolute, .sticky, .fixed *, .absolute *, .sticky *) { background-color: color-mix(in oklab, var(--color-slate-50) 60%, transparent); }
+}
