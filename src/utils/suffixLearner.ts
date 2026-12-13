@@ -17,6 +17,7 @@
  */
 import { SuffixItem } from '../types';
 import { normalizeSuffix } from './textFormatter';
+import { isLearnOn } from './learnToggle';
 
 // ============================================================
 // HẰNG SỐ (đã chỉnh bằng kiểm thử chéo "bỏ-từng-dòng" trên dữ liệu thật)
@@ -578,9 +579,9 @@ export class SuffixLearner {
     return this.data;
   }
 
-  /** Học ký hiệu LUÔN BẬT cho mọi Loại VB (tự động học, không cần tick chọn). */
-  isEnabled(_template: string): boolean {
-    return true;
+  /** Học ký hiệu theo ô tick của từng Loại VB (mặc định: bật cho Công văn, tắt cho loại khác). */
+  isEnabled(template: string): boolean {
+    return isLearnOn(template);
   }
 
   /** Giữ lại để tương thích dữ liệu/sao lưu cũ: chỉ ghi nhận bật, không còn cách tắt. */

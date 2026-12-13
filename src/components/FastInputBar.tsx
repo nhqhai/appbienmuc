@@ -1,3 +1,4 @@
+import { useLearnToggle } from '../utils/learnToggle';
 import { MINI } from '../miniMode';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { AlertTriangle, Zap, Mic, BookOpen, Pencil } from 'lucide-react';
@@ -516,9 +517,15 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
   }, [dossier.tpl_part, dossier.no_tpl, config.templates]);
 
   // Đổi Loại VB hoặc danh mục ký hiệu (vd vừa thêm ký hiệu mới) → huỷ kết quả cũ để lần rời ô kế tiếp dự đoán lại.
+  // Đổi bộ học (đổi Tác giả) hoặc bật/tắt tự học → bỏ luôn gợi ý đang hiện (nó thuộc bộ học / trạng thái cũ).
+  const [learnOnNow] = useLearnToggle(selectedTpl || '');
   useEffect(() => {
     setScannedName('');
   }, [selectedTpl, config.suffixItems]);
+  useEffect(() => {
+    setScannedName('');
+    setSuffixNotice(null);
+  }, [suffixLearner, learnOnNow]);
 
   /** Khi rời ô Trích yếu: hỏi bộ học. Đủ tin cậy thì tự điền ký hiệu, chưa chắc thì chỉ hiện gợi ý. */
   const runSuffixScan = useCallback(() => {
@@ -537,16 +544,13 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
       setSuffixNotice((prev) => (prev && prev.origin === 'exact' && prev.source === current ? prev : null));
       return;
     }
-    // Luôn tự chọn ứng viên có % cao nhất (không còn phụ thuộc ngưỡng autoApply); các ứng viên còn lại vẫn hiện để đổi nhanh.
-    const applied = prediction.code !== dossier.suffix_default;
-    if (applied) onChangeSuffixPart?.(prediction.code);
+    // Bản Mini: KHÔNG tự chọn ký hiệu — chỉ hiện gợi ý bên dưới ô, người dùng tự bấm chọn.
     setSuffixNotice({
       source: current,
       origin: 'learned',
       detail: [...prediction.reasons.map((r) => `“${r.phrase}”`), ...(prediction.signals ?? []).map((g) => (g === 'topic' ? 'chủ đề tương tự các văn bản đã học' : 'các dòng vừa nhập'))].join(' · '),
       candidates: prediction.candidates,
-      applied,
-      undoTo: applied ? dossier.suffix_default : undefined,
+      applied: false,
     });
   }, [
     suffixLearner,
@@ -1010,21 +1014,17 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
             }
           }
         }
-        // ✅ Tự nhảy Ký hiệu VB y hệt dòng cũ (ưu tiên cao hơn bộ học).
-        const suffixChanged = !!it.suffix_part && it.suffix_part !== dossier.suffix_default;
-        if (suffixChanged) onChangeSuffixPart?.(it.suffix_part);
+        // Bản Mini: không tự đổi Ký hiệu VB; chỉ gợi ý ký hiệu của dòng cũ trùng nguyên văn.
+        const suffixChanged = false;
         // ✅ Luôn báo khi khớp nguyên văn — kể cả khi ký hiệu đã trùng sẵn (không đổi gì) —
         // để người dùng biết app ĐÃ đối chiếu và gán, không phải bỏ qua.
         if (it.suffix_part || pageNote) {
           setSuffixNotice({
             source: confirmedName.trim(),
             origin: 'exact',
-            detail: ['khớp 100% dòng đã nhập', suffixChanged ? '' : it.suffix_part ? 'ký hiệu giữ nguyên' : '', pageNote]
-              .filter(Boolean)
-              .join(' · '),
+            detail: ['khớp 100% dòng đã nhập', pageNote].filter(Boolean).join(' · '),
             candidates: it.suffix_part ? [{ code: it.suffix_part, share: 1 }] : [],
-            applied: true,
-            undoTo: suffixChanged ? dossier.suffix_default : undefined,
+            applied: false,
           });
         }
         return settlesSuffix;

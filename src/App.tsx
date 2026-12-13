@@ -39,9 +39,11 @@ import { DEFAULT_DOSSIER_INFO, DEFAULT_CONFIG, INITIAL_SAMPLE_DOCS } from './uti
 import { dropOrphanSuffixes, loadConfig, saveConfig } from './utils/configStorage';
 import { sortTemplatesAlpha, sortSuffixesAlpha } from './utils/alphaOrder';
 import { computeDelta } from './utils/dictionaryDelta';
+import { createEmptyLearnedData } from './utils/suffixLearner';
 import { CORRECTED_SAMPLE_WEIGHT, LearnedSample, MAX_SAMPLES_PER_TEMPLATE, SuffixLearner, codeKey, normalizeName } from './utils/suffixLearner';
 import {
   addProfile,
+  DEFAULT_PROFILE_ID,
   setProfileParent,
   loadSuffixSnapshots,
   saveSuffixSnapshots,
@@ -238,12 +240,77 @@ export default function App() {
   const [learnerProfiles, setLearnerProfiles] = useState(loadProfiles);
   const [suffixLearner, setSuffixLearner] = useState(() => new SuffixLearner(loadLearnedData(learnerProfiles.active)));
   const [, setLearnerVersion] = useState(0);
+  // ===== BẢN MINI: bộ học đi THEO TÁC GIẢ văn bản (chạy ngầm, không có giao diện riêng) =====
+  // Tác giả (ô "Tác giả"; trống thì coi là "UBND") không phân biệt hoa/thường/khoảng trắng → một bộ học.
+  // Đổi tác giả = chuyển sang bộ học khác; gõ lại y chang thì quay về đúng bộ cũ và học tiếp.
+  // Bộ học chỉ được TẠO khi có mẫu đầu tiên được học (gõ dở "UBND h…" không để lại bộ rác).
+  const pendingAuthorRef = useRef<string | null>(null);
   const handleSuffixLearnerChanged = useCallback(() => {
-    if (!saveLearnedData(suffixLearner.getData(), learnerProfiles.active)) {
+    let pid = learnerProfiles.active;
+    if (MINI && pendingAuthorRef.current) {
+      const nm = pendingAuthorRef.current;
+      pendingAuthorRef.current = null;
+      let st = learnerProfiles;
+      const onlyDefault = st.profiles.length === 1 && st.profiles[0].id === DEFAULT_PROFILE_ID && st.profiles[0].name === 'Mặc định';
+      // Lần đầu có tác giả: bộ "Mặc định" cũ (đã học sẵn) mang tên tác giả này, không mất dữ liệu đã học
+      st = onlyDefault ? { ...renameProfile(st, DEFAULT_PROFILE_ID, nm), active: DEFAULT_PROFILE_ID } : addProfile(st, nm, undefined, true);
+      pid = st.active;
+      saveProfiles(st);
+      setLearnerProfiles(st);
+    }
+    if (!saveLearnedData(suffixLearner.getData(), pid)) {
       addToast('warning', 'Không lưu được dữ liệu học ký hiệu (bộ nhớ trình duyệt đầy?). Hãy xuất sao lưu rồi xoá bớt.', 'Học ký hiệu', 8000);
     }
     setLearnerVersion((v) => v + 1);
-  }, [suffixLearner, learnerProfiles.active, addToast]);
+  }, [suffixLearner, learnerProfiles, addToast]);
+
+  const learnerLoadedForRef = useRef('');
+  useEffect(() => {
+    if (!MINI) return;
+    const first = learnerLoadedForRef.current === '';
+    const timer = window.setTimeout(() => {
+      const eff = (dossier.author_default || '').trim() || 'UBND';
+      const normS = (t: string) => t.normalize('NFC').replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase();
+      const key = `k:${normS(eff)}`;
+      if (learnerLoadedForRef.current === key) return;
+      learnerLoadedForRef.current = key;
+      const hit = learnerProfiles.profiles.find((p) => !p.parentId && normS(p.name) === normS(eff));
+      if (hit) {
+        pendingAuthorRef.current = null;
+        if (hit.id !== learnerProfiles.active) {
+          const st = { ...learnerProfiles, active: hit.id };
+          saveProfiles(st);
+          setLearnerProfiles(st);
+          setSuffixLearner(new SuffixLearner(loadLearnedData(hit.id)));
+        }
+        return;
+      }
+      // Tác giả mới: bộ học trống, chỉ được tạo khi có mẫu đầu tiên (xem handleSuffixLearnerChanged)
+      pendingAuthorRef.current = eff.replace(/[\s\u00A0]+/g, ' ').trim();
+      const onlyDefault = learnerProfiles.profiles.length === 1 && learnerProfiles.profiles[0].id === DEFAULT_PROFILE_ID && learnerProfiles.profiles[0].name === 'Mặc định';
+      setSuffixLearner(new SuffixLearner(onlyDefault ? loadLearnedData(DEFAULT_PROFILE_ID) : createEmptyLearnedData()));
+    }, first ? 0 : 350);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dossier.author_default, learnerProfiles]);
+
+  // Bản mini dùng MỘT danh mục ký hiệu chung (không còn danh mục riêng từng bộ học): gộp các danh mục đã cất vào danh mục hiện tại, một lần.
+  useEffect(() => {
+    if (!MINI) return;
+    try {
+      if (localStorage.getItem('smart_mucluc_catalog_merged_v1') === '1') return;
+      localStorage.setItem('smart_mucluc_catalog_merged_v1', '1');
+      const snaps = loadSuffixSnapshots();
+      const extra: SuffixItem[] = [];
+      for (const list of Object.values(snaps)) for (const it of list || []) if (it && it.code && it.templateRef) extra.push({ code: it.code, templateRef: it.templateRef });
+      if (!extra.length) return;
+      setConfig((prev) => {
+        const seen = new Set(prev.suffixItems.map((x) => `${x.templateRef}::${codeKey(x.code)}`));
+        const add = extra.filter((x) => { const k = `${x.templateRef}::${codeKey(x.code)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        return add.length ? { ...prev, suffixItems: sortSuffixesAlpha([...prev.suffixItems, ...add]) } : prev;
+      });
+    } catch { /* bỏ qua */ }
+  }, []);
 
   /** Đổi sang bộ học khác (vd cơ sở khác dùng ký hiệu khác): lưu bộ hiện tại rồi nạp bộ được chọn. */
   const applyProfileState = useCallback(
@@ -1683,7 +1750,7 @@ export default function App() {
           onSaveSuffixes={handleSaveSuffixes}
           currentTpl={dossier.tpl_part || ''}
           currentSuffix={dossier.suffix_default || ''}
-          onOpenLearner={() => setIsLearnerOpen(true)}
+          onOpenLearner={MINI ? undefined : () => setIsLearnerOpen(true)}
           profiles={learnerProfiles.profiles}
           activeProfileId={learnerProfiles.active}
           onMoveToProfile={handleMoveSuffixesToProfile}

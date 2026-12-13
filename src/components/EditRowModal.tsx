@@ -1030,16 +1030,13 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
       setSuffixNotice(null);
       return;
     }
-    // Luôn tự chọn ứng viên có % cao nhất (không còn phụ thuộc ngưỡng autoApply).
-    const applied = prediction.code !== suffixPart;
-    if (applied) setSuffixPart(prediction.code);
+    // Bản Mini: KHÔNG tự chọn ký hiệu — chỉ hiện gợi ý, người dùng tự bấm chọn.
     setSuffixNotice({
       source: current,
       origin: 'learned',
       detail: [...prediction.reasons.map((r) => `“${r.phrase}”`), ...(prediction.signals ?? []).map((g) => (g === 'topic' ? 'chủ đề tương tự các văn bản đã học' : 'các dòng vừa nhập'))].join(' · '),
       candidates: prediction.candidates,
-      applied,
-      undoTo: applied ? suffixPart : undefined,
+      applied: false,
     });
   };
 

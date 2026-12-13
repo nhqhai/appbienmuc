@@ -4,6 +4,7 @@ import { DossierInfo, AppConfig, SuffixItem } from '../types';
 import { NumPadPopover, insertAtCursor } from './NumPadPopover';
 import { selectAllIfKeyboardFocus, forceSelectAllOnFocus } from '../utils/inputFocus';
 import { padZero, extractLeadingNumber } from '../utils/textFormatter';
+import { useLearnToggle } from '../utils/learnToggle';
 
 // ✅ LĂN CHUỘT +/-1 (Shift/Ctrl = ±10) cho ô Số hồ sơ Lăn
 // xuống dưới 01 thì xoá về trống (không tự +1/gợi ý gì khác); nếu chỉ có
@@ -101,6 +102,8 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   onLearnDocName,
   onOpenTemplates,
 }) => {
+  // Ô tick TỰ HỌC ký hiệu của Loại VB đang chọn (mặc định bật cho Công văn)
+  const [learnOn, setLearnOn] = useLearnToggle(dossier.no_tpl ? '' : dossier.tpl_part || '');
   // ✅ Cờ "tạm ngưng gợi ý" — giống hệt ô Nội dung trích yếu.
   // Bật khi người dùng Esc / Backspace / Delete / vừa nhận gợi ý bằng Tab.
   // Chỉ tắt lại khi người dùng thực sự GÕ THÊM ký tự mới.
@@ -937,9 +940,25 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-[11px] font-bold text-slate-700">
-                Ký hiệu văn bản:
-              </label>
+              <div className="flex items-center gap-2">
+                <label className="block text-[11px] font-bold text-slate-700">
+                  Ký hiệu văn bản:
+                </label>
+                <label
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold select-none ${dossier.no_tpl || !dossier.tpl_part ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${learnOn ? 'text-emerald-700' : 'text-slate-500'}`}
+                  title={learnOn ? 'Đang tự học ký hiệu cho Loại VB này: học từ các dòng bạn thêm và hiện gợi ý dưới ô Trích yếu. Bỏ tick để tắt.' : 'Đang TẮT tự học cho Loại VB này (không học, không gợi ý). Tick để bật.'}
+                >
+                  <input
+                    type="checkbox"
+                    className="accent-emerald-600"
+                    checked={learnOn}
+                    disabled={!!dossier.no_tpl || !dossier.tpl_part}
+                    onChange={(e) => setLearnOn(e.target.checked)}
+                    data-testid="learn-toggle"
+                  />
+                  Tự học
+                </label>
+              </div>
               <button
                 type="button"
                 onClick={onOpenSuffixManager}
