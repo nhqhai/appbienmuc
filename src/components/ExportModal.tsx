@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { X, FileSpreadsheet, Download, CheckCircle2, FolderOpen, RefreshCw, PlusCircle, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, FileSpreadsheet, Download, CheckCircle2, FolderOpen, RefreshCw, PlusCircle, Sparkles, Printer } from 'lucide-react';
+import { printOne } from '../utils/printSheet';
 import { DocumentItem, DossierInfo, ExportResult } from '../types';
-import { loadLastExportDir, saveLastExportDir } from '../utils/dirHandleStore';
+import { loadLastExportDir, saveLastExportDir, loadSecondExportDir, saveSecondExportDir, clearSecondExportDir } from '../utils/dirHandleStore';
 import { fileExistsInDir, getNextAvailableFileName } from '../utils/excelExporter';
 
 type DuplicateAction = 'overwrite' | 'rename' | 'edit' | 'cancel';
@@ -11,7 +12,7 @@ interface ExportModalProps {
   dossier: DossierInfo;
   isOpen: boolean;
   onClose: () => void;
-  onConfirmExport: (filename: string, fileOrDirHandle?: any) => Promise<ExportResult>;
+  onConfirmExport: (filename: string, fileOrDirHandle?: any, extraTargets?: { handle: any; fileName: string }[]) => Promise<ExportResult>;
   /**
    * ✅ Sau khi lưu thành công: chuyển sang hồ sơ kế (logic giống nút "Hồ sơ tiếp theo").
    * Gọi thẳng, KHÔNG hiện lại hộp thoại xác nhận vì file đã được lưu xong.
@@ -39,9 +40,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [successInfo, setSuccessInfo] = useState<string | null>(null);
   // ✅ Sau khi lưu thành công: hiện 3 lựa chọn thay vì tự đóng ngay
   const [showAfterSaveOptions, setShowAfterSaveOptions] = useState(false);
+  // In ngay sau khi lưu (nhớ lựa chọn giữa các lần mở)
+  const [printAfterSave, setPrintAfterSave] = useState<boolean>(() => {
+    try { return localStorage.getItem('smart_mucluc_print_after_save') === '1'; } catch { return false; }
+  });
+  const lastSavedRef = useRef<{ name: string; buffer: ArrayBuffer } | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const doPrint = async (file: { name: string; buffer: ArrayBuffer }) => {
+    setPrinting(true);
+    try { await printOne(file); }
+    catch (e: any) { setErrorMessage('Không in được: ' + (e?.message || String(e))); }
+    finally { setPrinting(false); }
+  };
 
   // ✅ Báo trùng file: khi file đã tồn tại trong thư mục đã nhớ, dừng lại hỏi người dùng
-  const [duplicateConflict, setDuplicateConflict] = useState<{ fileName: string } | null>(null);
+  const [duplicateConflict, setDuplicateConflict] = useState<{ fileName: string; where?: string } | null>(null);
   const duplicateResolveRef = React.useRef<((action: DuplicateAction) => void) | null>(null);
 
   const resolveDuplicate = (action: DuplicateAction) => {
@@ -57,6 +70,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const supportsFolderPicker =
     typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
+  // ✅ Nơi lưu THỨ 2: lưu song song 1 bản sao vào thư mục/ổ khác trong cùng 1 lần bấm xuất
+  const [folder2Handle, setFolder2Handle] = useState<any>(null);
+  const [folder2Name, setFolder2Name] = useState('');
+  const [folder2NeedsPermission, setFolder2NeedsPermission] = useState(false);
+  const [useFolder2, setUseFolder2] = useState<boolean>(() => {
+    try { return localStorage.getItem('smart_mucluc_export_second_v1') === '1'; } catch { return false; }
+  });
+  const setUseFolder2Persist = (v: boolean) => {
+    setUseFolder2(v);
+    try { localStorage.setItem('smart_mucluc_export_second_v1', v ? '1' : '0'); } catch { /* ignore */ }
+  };
+
   useEffect(() => {
     if (!isOpen) return;
     // ✅ Nếu đã đặt "Tên hồ sơ" thì ưu tiên điền sẵn tên đó (vẫn có thể sửa lại tuỳ ý).
@@ -67,6 +92,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setShowAfterSaveOptions(false);
 
     if (!supportsFolderPicker) return;
+    (async () => {
+      const h2 = await loadSecondExportDir();
+      if (h2) {
+        setFolder2Handle(h2);
+        setFolder2Name(h2.name || '');
+        try {
+          const perm2 = await h2.queryPermission({ mode: 'readwrite' });
+          setFolder2NeedsPermission(perm2 !== 'granted');
+        } catch {
+          setFolder2NeedsPermission(true);
+        }
+      } else {
+        setFolder2Handle(null);
+        setFolder2Name('');
+      }
+    })();
     (async () => {
       const handle = await loadLastExportDir();
       if (!handle) {
@@ -95,6 +136,37 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       await saveLastExportDir(handle);
     } catch (e: any) {
       if (e?.name !== 'AbortError') console.warn('showDirectoryPicker error:', e);
+    }
+  };
+
+  const pickFolder2 = async () => {
+    if (!supportsFolderPicker) return;
+    try {
+      const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+      setFolder2Handle(handle);
+      setFolder2Name(handle.name || '');
+      setFolder2NeedsPermission(false);
+      setUseFolder2Persist(true);
+      await saveSecondExportDir(handle);
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') console.warn('showDirectoryPicker (thư mục 2) error:', e);
+    }
+  };
+
+  const removeFolder2 = async () => {
+    setFolder2Handle(null);
+    setFolder2Name('');
+    setUseFolder2Persist(false);
+    await clearSecondExportDir();
+  };
+
+  const confirmFolder2Permission = async () => {
+    if (!folder2Handle) return;
+    try {
+      const perm = await folder2Handle.requestPermission({ mode: 'readwrite' });
+      if (perm === 'granted') setFolder2NeedsPermission(false);
+    } catch (e) {
+      console.warn('Không xác nhận được quyền thư mục 2:', e);
     }
   };
 
@@ -130,6 +202,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     try {
       setErrorMessage(null);
       setIsExporting(true);
+
+      // ✅ Nơi lưu thứ 2: đảm bảo còn quyền ghi (xin lại ngay khi bấm Xuất) trước khi lưu bất cứ thứ gì
+      if (useFolder2 && folder2Handle) {
+        let perm2 = 'denied';
+        try {
+          perm2 = await folder2Handle.queryPermission({ mode: 'readwrite' });
+          if (perm2 !== 'granted') perm2 = await folder2Handle.requestPermission({ mode: 'readwrite' });
+        } catch { /* ignore */ }
+        if (perm2 !== 'granted') {
+          setIsExporting(false);
+          setFolder2NeedsPermission(true);
+          setErrorMessage(`⚠️ Chưa có quyền ghi vào nơi lưu thứ 2 "${folder2Name}". Hãy xác nhận quyền, hoặc bỏ tick / bấm "Bỏ" nơi thứ 2 rồi xuất lại.`);
+          return;
+        }
+        setFolder2NeedsPermission(false);
+        try {
+          if (folderHandle && (await folder2Handle.isSameEntry(folderHandle))) {
+            setIsExporting(false);
+            setErrorMessage('⚠️ Nơi lưu thứ 2 đang trùng với nơi lưu chính. Hãy chọn một thư mục khác (ổ khác).');
+            return;
+          }
+        } catch { /* ignore */ }
+      }
 
       let finalName = cleanFileName(trimmed);
       if (!finalName) {
@@ -177,7 +272,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       // Khi CHƯA có thư mục nhớ sẵn (lần xuất đầu tiên) -> vẫn mở cửa sổ Windows để chọn nơi lưu như cũ
       if (!targetHandle && typeof window !== 'undefined' && 'showSaveFilePicker' in window) {
         try {
-          targetHandle = await (window as any).showSaveFilePicker({
+          // `id` giúp trình duyệt tự nhớ thư mục lưu GẦN NHẤT; startIn ưu tiên thư mục đã chọn/nhớ trước đó
+          const saveOpts: any = {
+            id: 'bienmuc-excel-dir',
             suggestedName: finalName,
             types: [
               {
@@ -187,7 +284,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 },
               },
             ],
-          });
+          };
+          let pickerUsed = false;
+          try { pickerUsed = localStorage.getItem('smart_mucluc_picker_used_v1') === '1'; } catch { /* ignore */ }
+          if (folderHandle && !pickerUsed) saveOpts.startIn = folderHandle;
+          try {
+            targetHandle = await (window as any).showSaveFilePicker(saveOpts);
+          } catch (e1: any) {
+            if (e1?.name === 'AbortError') throw e1;
+            delete saveOpts.startIn; // startIn không hợp lệ → thử lại không có
+            targetHandle = await (window as any).showSaveFilePicker(saveOpts);
+          }
+          try { localStorage.setItem('smart_mucluc_picker_used_v1', '1'); } catch { /* ignore */ }
         } catch (pickerErr: any) {
           // Người dùng bấm "Cancel" ở hộp thoại chọn lưu của Windows
           if (pickerErr?.name === 'AbortError') {
@@ -198,13 +306,40 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         }
       }
 
-      const res = await onConfirmExport(finalName, targetHandle);
+      // ✅ Nơi lưu thứ 2 (bản sao): kiểm tra trùng tên ở đó TRƯỚC khi lưu gì cả
+      let extraTargets: { handle: any; fileName: string }[] | undefined;
+      if (useFolder2 && folder2Handle) {
+        let name2 = finalName;
+        if (await fileExistsInDir(folder2Handle, name2)) {
+          const action2 = await new Promise<DuplicateAction>((resolve) => {
+            duplicateResolveRef.current = resolve;
+            setDuplicateConflict({ fileName: name2, where: folder2Name || 'nơi lưu thứ 2' });
+          });
+          if (action2 === 'cancel' || action2 === 'edit') {
+            setIsExporting(false);
+            return;
+          }
+          if (action2 === 'rename') name2 = await getNextAvailableFileName(folder2Handle, name2);
+        }
+        extraTargets = [{ handle: folder2Handle, fileName: name2 }];
+      }
+
+      const res = await onConfirmExport(finalName, targetHandle, extraTargets);
 
       setIsExporting(false);
       if (res && res.success) {
-        setSuccessInfo(`Đã lưu thành công: ${res.fileName}`);
+        const ex = res.extras || [];
+        setSuccessInfo(
+          `Đã lưu thành công: ${res.fileName}` +
+            ex.filter((x) => x.ok).map((x) => `\n+ Bản sao: ${x.folder}/${x.fileName}`).join('') +
+            ex.filter((x) => !x.ok).map((x) => `\n⚠ Không lưu được bản sao vào ${x.folder}: ${x.error}`).join('')
+        );
         // ✅ Không tự đóng ngay — hiện 3 lựa chọn để người dùng quyết định bước tiếp theo
         setShowAfterSaveOptions(true);
+        if (res.buffer) {
+          lastSavedRef.current = { name: res.fileName, buffer: res.buffer };
+          if (printAfterSave) void doPrint(lastSavedRef.current);
+        }
       }
     } catch (err: any) {
       setIsExporting(false);
@@ -344,10 +479,55 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           )}
 
+          {/* Nơi lưu thứ 2 — lưu song song */}
+          {supportsFolderPicker && (
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Lưu thêm 1 bản sao vào nơi thứ 2 <span className="font-normal text-slate-400">(vd ổ khác)</span>:
+              </label>
+              {folder2Name ? (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg">
+                  <input
+                    type="checkbox"
+                    checked={useFolder2}
+                    onChange={(e) => setUseFolder2Persist(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0"
+                    title="Bật/tắt lưu bản sao vào nơi này"
+                  />
+                  <FolderOpen className="w-4 h-4 text-slate-500 shrink-0" />
+                  <span className={`flex-1 text-sm font-semibold truncate ${useFolder2 ? 'text-slate-700' : 'text-slate-400 line-through'}`} title={folder2Name}>
+                    {folder2Name}
+                  </span>
+                  <button type="button" onClick={pickFolder2} className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 shrink-0 cursor-pointer">Đổi</button>
+                  <button type="button" onClick={removeFolder2} className="text-xs font-semibold text-rose-600 hover:text-rose-700 shrink-0 cursor-pointer">Bỏ</button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={pickFolder2}
+                  className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer"
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  Thêm nơi lưu thứ 2 (lưu song song)
+                </button>
+              )}
+              {folder2Name && useFolder2 && folder2NeedsPermission && (
+                <button
+                  type="button"
+                  onClick={confirmFolder2Permission}
+                  className="mt-1.5 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Trình duyệt cần xác nhận lại quyền với nơi lưu thứ 2 — bấm để xác nhận
+                </button>
+              )}
+            </div>
+          )}
+
           {duplicateConflict && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2">
               <p className="text-xs font-bold text-amber-800">
-                ⚠️ File "{duplicateConflict.fileName}" đã tồn tại trong thư mục lưu. Bạn muốn:
+                ⚠️ File "{duplicateConflict.fileName}" đã tồn tại trong {duplicateConflict.where ? `"${duplicateConflict.where}" (nơi lưu thứ 2)` : 'thư mục lưu'}. Bạn muốn:
               </p>
               <div className="grid grid-cols-1 gap-2">
                 <button
@@ -382,10 +562,26 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           )}
 
+          {!showAfterSaveOptions && (
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={printAfterSave}
+                onChange={(e) => {
+                  setPrintAfterSave(e.target.checked);
+                  try { localStorage.setItem('smart_mucluc_print_after_save', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
+                }}
+                className="h-4 w-4 accent-emerald-600"
+              />
+              <Printer className="h-4 w-4 text-slate-500" />
+              <span>Lưu xong hiện bảng in luôn</span>
+            </label>
+          )}
+
           {successInfo && (
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{successInfo}</span>
+              <span className="whitespace-pre-line">{successInfo}</span>
             </div>
           )}
 
@@ -393,6 +589,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <div className="space-y-2 pt-1">
               <p className="text-xs font-bold text-slate-600">Bạn muốn tiếp tục như thế nào?</p>
               <div className="grid grid-cols-1 gap-2">
+                {lastSavedRef.current && (
+                  <button
+                    type="button"
+                    disabled={printing}
+                    onClick={() => lastSavedRef.current && doPrint(lastSavedRef.current)}
+                    className="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-lg hover:bg-emerald-100 disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="flex-1 text-left">{printing ? 'Đang mở bảng in...' : 'In file vừa lưu'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleKeepAsIs}

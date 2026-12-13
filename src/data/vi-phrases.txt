@@ -1,0 +1,7591 @@
+# Kho cụm từ ghép tiếng Việt (thông dụng + chuyên ngành văn bản hành chính, lưu trữ, lao động - xã hội). Mỗi dòng là một cụm; dòng bắt đầu bằng # là ghi chú.
+# ---- Từ ghép thông dụng ----
+bảo vệ
+bảo đảm
+bảo quản
+bảo hiểm
+bảo trợ
+bảo tồn
+bảo mật
+bảo hành
+bảo lưu
+bảo dưỡng
+phát triển
+phát huy
+phát hiện
+phát hành
+phát sinh
+phát biểu
+phát động
+phát thanh
+phát ngôn
+phát bằng
+phát lương
+phát triển bền vững
+phát triển kinh tế
+phát triển nguồn nhân lực
+tổ chức
+tổ chức thực hiện
+tổ chức hội nghị
+tổ chức bộ máy
+tổ chức cán bộ
+tổ chức chính trị
+tổ chức xã hội
+tổ chức cuộc họp
+tổ chức lễ
+tổ chức tập huấn
+tổ chức kiểm tra
+tổ chức triển khai
+thực hiện
+thực hiện nhiệm vụ
+thực hiện chính sách
+thực hiện kế hoạch
+thực hiện chương trình
+thực hiện nghị quyết
+thực hiện chỉ thị
+thực hiện quyết định
+thực hiện đề án
+thực hiện dự án
+thực hiện nghiêm túc
+thực hiện đúng quy định
+thực hiện có hiệu quả
+thực tế
+thực tiễn
+thực trạng
+thực phẩm
+thực thi
+thực nghiệm
+hình thức
+hình thành
+hình ảnh
+hình sự
+hình học
+hoạt động
+hoạt động sản xuất
+hoạt động kinh doanh
+hoạt động công vụ
+hoạt động văn hóa
+hoạt động thể thao
+hoạt động tuyên truyền
+hoạt động giám sát
+hoạt động kiểm tra
+công tác
+công tác văn thư
+công tác lưu trữ
+công tác tổ chức
+công tác cán bộ
+công tác tuyên truyền
+công tác kiểm tra
+công tác thanh tra
+công tác giám sát
+công tác quản lý
+công tác phòng chống
+công tác an toàn
+công tác xã hội
+công tác chỉ đạo
+công tác tập huấn
+công tác thi đua khen thưởng
+công tác cải cách hành chính
+công tác phối hợp
+công tác nhân sự
+công tác kế toán
+công tác tài chính
+công tác dân vận
+công tác đào tạo
+công tác tiếp dân
+công tác giảm nghèo
+công tác người có công
+công chức
+công chức cấp xã
+công chức văn phòng
+công chức lưu trữ
+công chứng
+công chứng viên
+công chứng hợp đồng
+công khai
+công bố
+công bằng
+công cộng
+công dân
+công đoàn
+công đoàn cơ sở
+công nghiệp
+công nghệ
+công nghệ thông tin
+công nghệ số
+công ích
+công lập
+công luận
+công nhận
+công nhân
+công quỹ
+công sản
+công sở
+công suất
+công trình
+công trình xây dựng
+công trình công cộng
+công ty
+công ty trách nhiệm hữu hạn
+công ty cổ phần
+công ty cổ phần xây dựng
+công văn
+công văn đến
+công văn đi
+công vụ
+công việc
+công điện
+công an
+công an tỉnh
+công an huyện
+công an xã
+công khai minh bạch
+văn bản
+văn bản quy phạm pháp luật
+văn bản hành chính
+văn bản đến
+văn bản đi
+văn bản pháp luật
+văn bản chỉ đạo
+văn bản hướng dẫn
+văn bản trả lời
+văn bản đề nghị
+văn bản số
+văn bản của
+văn thư
+văn thư lưu trữ
+văn phòng
+văn phòng hội đồng nhân dân
+văn phòng ủy ban nhân dân
+văn phòng sở
+văn hóa
+văn hóa thông tin
+văn hóa xã hội
+văn hóa thể thao và du lịch
+văn kiện
+văn minh
+văn nghệ
+văn học
+văn bằng
+văn tự
+văn án
+tài liệu
+tài liệu lưu trữ
+tài liệu hết giá trị
+tài liệu hết thời hạn
+tài liệu hết thời hạn bảo quản
+tài liệu trùng lặp
+tài liệu hội nghị
+tài liệu hướng dẫn
+tài liệu kế toán
+tài liệu chuyên môn
+tài liệu tham khảo
+tài liệu mật
+tài sản
+tài sản công
+tài sản nhà nước
+tài chính
+tài chính kế toán
+tài khoản
+tài trợ
+tài nguyên
+tài nguyên môi trường
+tài năng
+tài phán
+hồ sơ
+hồ sơ công việc
+hồ sơ nguyên tắc
+hồ sơ cán bộ
+hồ sơ công chức
+hồ sơ viên chức
+hồ sơ lưu trữ
+hồ sơ hết thời hạn
+hồ sơ tài liệu
+hồ sơ đề nghị
+hồ sơ đính kèm
+hồ sơ thủ tục
+hồ sơ người có công
+hồ sơ bảo trợ xã hội
+hồ sơ khen thưởng
+hồ sơ kỷ luật
+hồ sơ lý lịch
+hồ sơ dự án
+hồ sơ thanh toán
+hồ sơ quyết toán
+hồ sơ tuyển dụng
+hồ sơ nghỉ hưu
+hồ sơ bảo hiểm xã hội
+hồ sơ đấu thầu
+hồ sơ thiết kế
+hồ sơ pháp lý
+hồ sơ đăng ký
+hồ sơ cấp phép
+hồ sơ giải quyết
+hồ sơ xét duyệt
+hồ sơ trình
+lưu trữ
+lưu trữ lịch sử
+lưu trữ hiện hành
+lưu trữ cơ quan
+lưu trữ quốc gia
+lưu trữ tài liệu
+lưu trữ điện tử
+lưu trữ vĩnh viễn
+lưu giữ
+lưu hành
+lưu chiểu
+lưu thông
+lưu ý
+lưu động
+mục lục
+mục lục hồ sơ
+mục lục văn bản
+mục lục văn bản tài liệu
+mục lục tài liệu
+mục tiêu
+mục đích
+mục đích yêu cầu
+mục đích sử dụng
+mục nội dung
+thời hạn
+thời hạn bảo quản
+thời hạn bảo quản vĩnh viễn
+thời hạn bảo quản có thời hạn
+thời hạn lưu trữ
+thời hạn giải quyết
+thời hạn nộp
+thời hạn thực hiện
+thời hạn hiệu lực
+thời gian
+thời gian thực hiện
+thời gian làm việc
+thời gian bắt đầu
+thời gian kết thúc
+thời gian công tác
+thời gian tập sự
+thời gian nghỉ phép
+thời điểm
+thời kỳ
+thời vụ
+thời hiệu
+thời hạn có thời hạn
+vĩnh viễn
+phông lưu trữ
+phông lưu trữ quốc gia
+phông lưu trữ cơ quan
+phông lưu trữ nhà nước
+nộp lưu
+nộp lưu tài liệu
+nộp lưu hồ sơ
+nộp lưu vào lưu trữ cơ quan
+nộp lưu vào lưu trữ lịch sử
+giao nộp
+giao nhận
+giao nhiệm vụ
+giao ban
+giao dịch
+giao thông
+giao thông vận tải
+giao lưu
+giao tiếp
+giao kết
+giao việc
+giao chỉ tiêu
+giao dự toán
+giao đất
+giao khoán
+giao hàng
+giao trách nhiệm
+tiêu hủy
+tiêu hủy tài liệu
+tiêu hủy tài liệu hết giá trị
+tiêu chuẩn
+tiêu chí
+tiêu dùng
+tiêu biểu
+tiêu cực
+tiêu thụ
+tiêu điểm
+tiêu đề
+tiêu chuẩn chức danh
+tiêu chuẩn kỹ thuật
+tiêu chuẩn việt nam
+quản lý
+quản lý nhà nước
+quản lý hồ sơ
+quản lý văn bản
+quản lý tài sản
+quản lý cán bộ
+quản lý tài chính
+quản lý lao động
+quản lý đất đai
+quản lý chặt chẽ
+quản lý chất lượng
+quản lý dự án
+quản lý rủi ro
+quản lý ngân sách
+quản lý hành chính
+quản trị
+quản trị mạng
+quản trị văn phòng
+quản trị nhân sự
+quản lý và sử dụng
+kế hoạch
+kế hoạch số
+kế hoạch tổ chức
+kế hoạch triển khai
+kế hoạch thực hiện
+kế hoạch hành động
+kế hoạch công tác
+kế hoạch năm
+kế hoạch phát triển
+kế hoạch tuyển dụng
+kế hoạch đào tạo
+kế hoạch kiểm tra
+kế hoạch giám sát
+kế hoạch phối hợp
+kế hoạch chi tiết
+kế hoạch đầu tư công
+kế hoạch sử dụng đất
+kế toán
+kế toán trưởng
+kế toán viên
+kế toán tổng hợp
+kế toán nhà nước
+kế thừa
+kế tục
+kế cận
+báo cáo
+báo cáo tổng kết
+báo cáo sơ kết
+báo cáo kết quả
+báo cáo tình hình
+báo cáo công tác
+báo cáo thống kê
+báo cáo tài chính
+báo cáo định kỳ
+báo cáo đột xuất
+báo cáo quyết toán
+báo cáo giải trình
+báo cáo đánh giá
+báo cáo thẩm tra
+báo cáo thực hiện
+báo cáo nhanh
+báo cáo tuần
+báo cáo tháng
+báo cáo quý
+báo cáo năm
+báo cáo kinh tế kỹ thuật
+báo cáo nghiên cứu khả thi
+báo cáo tiến độ
+báo cáo số liệu
+báo cáo của
+báo chí
+báo điện tử
+báo động
+báo giá
+báo hiệu
+báo tin
+báo tử
+báo danh
+thông báo
+thông báo kết quả
+thông báo tuyển dụng
+thông báo mời họp
+thông báo số
+thông báo ý kiến kết luận
+thông báo về việc
+thông báo nghỉ lễ
+thông báo lịch làm việc
+thông báo chỉ tiêu
+thông tin
+thông tin liên lạc
+thông tin truyền thông
+thông tin và truyền thông
+thông tin báo chí
+thông tin tuyên truyền
+thông tư
+thông tư liên tịch
+thông tư hướng dẫn
+thông tư số
+thông suốt
+thông thường
+thông qua
+thông lệ
+thông minh
+thông số
+thông dụng
+tờ trình
+tờ trình về việc
+tờ trình đề nghị
+tờ trình phê duyệt
+tờ trình xin ý kiến
+tờ trình số
+tờ khai
+tờ rơi
+tờ bướm
+quyết định
+quyết định về việc
+quyết định phê duyệt
+quyết định thành lập
+quyết định bổ nhiệm
+quyết định khen thưởng
+quyết định kỷ luật
+quyết định điều động
+quyết định nghỉ hưu
+quyết định số
+quyết định ban hành
+quyết định công nhận
+quyết định giao
+quyết định cho phép
+quyết toán
+quyết tâm
+quyết liệt
+quyết nghị
+nghị quyết
+nghị quyết số
+nghị quyết của hội đồng nhân dân
+nghị quyết của chính phủ
+nghị quyết về
+nghị định
+nghị định số
+nghị định của chính phủ
+nghị định quy định
+nghị định hướng dẫn
+nghị định về
+nghị sự
+nghị viện
+nghị trình
+chỉ thị
+chỉ thị số
+chỉ thị về
+chỉ thị của thủ tướng chính phủ
+chỉ thị của ủy ban nhân dân
+chỉ đạo
+chỉ đạo điều hành
+chỉ đạo thực hiện
+chỉ đạo của
+chỉ tiêu
+chỉ tiêu kế hoạch
+chỉ số
+chỉ định
+chỉ dẫn
+chỉ huy
+chỉ giới
+hướng dẫn
+hướng dẫn thực hiện
+hướng dẫn thi hành
+hướng dẫn nghiệp vụ
+hướng dẫn về
+hướng dẫn sử dụng
+hướng dẫn xây dựng
+hướng dẫn lập
+hướng dẫn quy trình
+hướng đến
+hướng tới
+hướng nghiệp
+đề nghị
+đề nghị xem xét
+đề nghị phê duyệt
+đề nghị giải quyết
+đề nghị cho phép
+đề nghị cung cấp
+đề nghị thẩm định
+đề nghị khen thưởng
+đề nghị hỗ trợ
+đề nghị bổ sung
+đề nghị phối hợp
+đề nghị báo cáo
+đề nghị thanh toán
+đề nghị gia hạn
+đề án
+đề án thành lập
+đề án phát triển
+đề án tuyển dụng
+đề án vị trí việc làm
+đề cương
+đề cương chi tiết
+đề xuất
+đề xuất chủ trương
+đề tài
+đề thi
+đề mục
+đề phòng
+đề ra
+đề cập
+đề cử
+đề bạt
+dự án
+dự án đầu tư
+dự án xây dựng
+dự án thành phần
+dự án nhóm
+dự án phát triển
+dự án đầu tư xây dựng
+dự án thí điểm
+dự thảo
+dự thảo văn bản
+dự thảo nghị quyết
+dự thảo quyết định
+dự thảo kế hoạch
+dự thảo báo cáo
+dự thảo tờ trình
+dự thảo thông tư
+dự toán
+dự toán ngân sách
+dự toán chi
+dự toán thu
+dự toán kinh phí
+dự kiến
+dự báo
+dự phòng
+dự họp
+dự thi
+dự tuyển
+dự trữ
+dự án luật
+dự án pháp lệnh
+phê duyệt
+phê duyệt kế hoạch
+phê duyệt dự án
+phê duyệt đề án
+phê duyệt dự toán
+phê duyệt quyết toán
+phê duyệt kết quả
+phê duyệt danh sách
+phê chuẩn
+phê bình
+phê duyệt và ban hành
+ban hành
+ban hành văn bản
+ban hành quyết định
+ban hành kế hoạch
+ban hành quy chế
+ban hành quy định
+ban hành kèm theo
+ban hành danh mục
+ban hành chương trình
+ban hành quy trình
+ban hành thông tư
+ban hành nghị quyết
+ban hành quy chế làm việc
+ban chỉ đạo
+ban chấp hành
+ban chấp hành đảng bộ
+ban chấp hành công đoàn
+ban tổ chức
+ban thường vụ
+ban thanh tra nhân dân
+ban quản lý
+ban quản lý dự án
+ban quản lý khu công nghiệp
+ban điều hành
+ban thư ký
+ban soạn thảo
+ban kiểm tra
+ban dân tộc
+ban giám đốc
+ban giám hiệu
+ban hội thẩm
+ban vận động
+ban đại diện
+ban liên lạc
+ban kinh tế ngân sách
+ban văn hóa xã hội
+ban pháp chế
+ban tuyên giáo
+ban dân vận
+ban nội chính
+ban tổ chức tỉnh ủy
+ban cán sự đảng
+ban bí thư
+ban tuyên giáo tỉnh ủy
+tổ chức bộ máy
+tổ chức và hoạt động
+tổ chức và biên chế
+tổ chức và cán bộ
+tổ trưởng
+tổ phó
+tổ công tác
+tổ giúp việc
+tổ biên tập
+tổ chuyên viên
+tổ thẩm định
+tổ kiểm tra
+tổ giám sát
+tổ liên ngành
+tổ dân phố
+tổ nhân dân tự quản
+tổ hòa giải
+tổ chuyên môn
+tổ văn phòng
+tổ tư vấn
+tổ lưu trữ
+tổ soạn thảo
+tổ hợp tác
+hợp đồng
+hợp đồng lao động
+hợp đồng kinh tế
+hợp đồng dịch vụ
+hợp đồng mua bán
+hợp đồng thuê
+hợp đồng xây dựng
+hợp đồng thử việc
+hợp đồng tư vấn
+hợp đồng đào tạo
+hợp đồng cung cấp
+hợp đồng thi công
+hợp đồng bảo hiểm
+hợp tác
+hợp tác xã
+hợp tác quốc tế
+hợp tác công tư
+hợp lý
+hợp pháp
+hợp nhất
+hợp chuẩn
+hợp quy
+hợp thức hóa
+hợp thể
+hợp lệ
+hợp thời
+hội nghị
+hội nghị tổng kết
+hội nghị sơ kết
+hội nghị tập huấn
+hội nghị triển khai
+hội nghị trực tuyến
+hội nghị toàn thể
+hội nghị cán bộ công chức
+hội nghị người lao động
+hội nghị giao ban
+hội nghị lần thứ
+hội nghị quán triệt
+hội nghị đối thoại
+hội nghị tuyên dương
+hội nghị biểu dương
+hội nghị học tập
+hội nghị thường niên
+hội nghị tiếp xúc cử tri
+hội nghị khách hàng
+hội nghị thẩm định
+hội nghị ban chấp hành
+hội đồng
+hội đồng nhân dân
+hội đồng thẩm định
+hội đồng thi đua khen thưởng
+hội đồng tuyển dụng
+hội đồng xét tuyển
+hội đồng kỷ luật
+hội đồng quản trị
+hội đồng thi
+hội đồng nghiệm thu
+hội đồng khoa học
+hội đồng xét duyệt
+hội đồng tiêu hủy tài liệu
+hội đồng tư vấn
+hội đồng giám khảo
+hội đồng hòa giải
+hội đồng bầu cử
+hội đồng giáo dục
+hội phụ nữ
+hội nông dân
+hội cựu chiến binh
+hội người cao tuổi
+hội chữ thập đỏ
+hội liên hiệp phụ nữ
+hội liên hiệp thanh niên
+hội người mù
+hội khuyến học
+hội cựu giáo chức
+hội luật gia
+hội đồng hương
+hội chợ
+hội thảo
+hội thảo khoa học
+hội thi
+hội thao
+hội diễn
+hội họp
+hội viên
+hội trường
+hội sở
+hội quán
+họp
+cuộc họp
+cuộc họp giao ban
+cuộc họp thường kỳ
+phiên họp
+phiên họp thường kỳ
+phiên họp bất thường
+kỳ họp
+kỳ họp thứ
+kỳ họp thường lệ
+biên bản
+biên bản cuộc họp
+biên bản họp
+biên bản bàn giao
+biên bản nghiệm thu
+biên bản kiểm tra
+biên bản làm việc
+biên bản thỏa thuận
+biên bản tiêu hủy
+biên bản giao nhận
+biên bản thanh lý
+biên bản xác nhận
+biên bản đánh giá
+biên bản kiểm kê
+biên bản vi phạm hành chính
+biên bản hội nghị
+biên bản phiên họp
+biên mục
+biên chế
+biên soạn
+biên tập
+biên giới
+biên phòng
+biên dịch
+biên lai
+biên niên
+biên nhận
+biểu mẫu
+biểu mẫu thống kê
+biểu đồ
+biểu quyết
+biểu dương
+biểu hiện
+biểu thức
+biểu tượng
+biểu giá
+biểu thuế
+biểu diễn
+thống kê
+thống kê báo cáo
+thống kê lao động
+thống nhất
+thống đốc
+thống lĩnh
+thống trị
+thống soái
+tổng hợp
+tổng hợp báo cáo
+tổng hợp ý kiến
+tổng hợp kết quả
+tổng kết
+tổng kết công tác
+tổng kết năm
+tổng kết thực hiện
+tổng số
+tổng thể
+tổng cục
+tổng cục thống kê
+tổng cục lưu trữ
+tổng cục dạy nghề
+tổng giám đốc
+tổng biên tập
+tổng bí thư
+tổng thanh tra
+tổng điều tra
+tổng mức đầu tư
+tổng dự toán
+tổng kết thi hành
+tổng quan
+tổng lãnh sự
+tổng công ty
+tổng đài
+tổng vệ sinh
+tổng tiến công
+tổng kiểm tra
+tổng rà soát
+kết quả
+kết quả thực hiện
+kết quả kiểm tra
+kết quả thi
+kết quả tuyển dụng
+kết quả xét tuyển
+kết quả giải quyết
+kết quả đạt được
+kết quả hoạt động
+kết quả khảo sát
+kết quả đánh giá
+kết quả bình xét
+kết quả điều tra
+kết quả giám sát
+kết quả công tác
+kết quả triển khai
+kết quả phân loại
+kết quả nghiệm thu
+kết luận
+kết luận thanh tra
+kết luận kiểm tra
+kết luận của
+kết luận cuộc họp
+kết hợp
+kết nối
+kết nạp
+kết thúc
+kết cấu
+kết toán
+kết dư
+kết chuyển
+kết hôn
+kết nghĩa
+# ---- Lao động - Thương binh - Xã hội ----
+lao động
+lao động thương binh và xã hội
+sở lao động thương binh và xã hội
+phòng lao động thương binh và xã hội
+bộ lao động thương binh và xã hội
+lao động nữ
+lao động nước ngoài
+lao động trẻ em
+lao động cưỡng bức
+lao động tiền lương
+lao động việc làm
+lao động hợp đồng
+lao động tự do
+lao động nông thôn
+lao động có tay nghề
+lao động xuất khẩu
+lao động địa phương
+lao động di cư
+lao động chưa qua đào tạo
+lao động khuyết tật
+người lao động
+người sử dụng lao động
+người có công
+người có công với cách mạng
+người khuyết tật
+người cao tuổi
+người nghèo
+người dân
+người dân tộc thiểu số
+người bị nhiễm
+người nhiễm hiv
+người lang thang
+người tâm thần
+người đơn thân
+người cai nghiện
+người hưởng
+người được hưởng
+người đứng đầu
+người đại diện
+người phát ngôn
+người làm chứng
+người nộp đơn
+người thụ hưởng
+người lao động nước ngoài
+thương binh
+thương binh liệt sĩ
+thương binh và liệt sĩ
+thương binh loại
+thương binh hạng
+bệnh binh
+liệt sĩ
+mộ liệt sĩ
+nghĩa trang liệt sĩ
+nghĩa trang
+đài tưởng niệm
+bà mẹ việt nam anh hùng
+anh hùng lực lượng vũ trang
+anh hùng lao động
+anh hùng
+gia đình liệt sĩ
+gia đình có công
+gia đình chính sách
+gia đình nghèo
+gia đình cận nghèo
+gia đình văn hóa
+gia đình khó khăn
+gia đình đơn thân
+chính sách
+chính sách người có công
+chính sách xã hội
+chính sách an sinh xã hội
+chính sách hỗ trợ
+chính sách ưu đãi
+chính sách bảo hiểm
+chính sách tiền lương
+chính sách pháp luật
+chính sách đối với
+chính sách trợ giúp
+chính sách giảm nghèo
+chính sách dân tộc
+chính sách tinh giản biên chế
+chính sách việc làm
+chính sách thu hút
+chế độ
+chế độ chính sách
+chế độ ưu đãi
+chế độ trợ cấp
+chế độ báo cáo
+chế độ hưu trí
+chế độ thai sản
+chế độ ốm đau
+chế độ tử tuất
+chế độ phụ cấp
+chế độ tiền lương
+chế độ làm việc
+chế độ nghỉ ngơi
+chế độ tập sự
+chế độ công tác phí
+chế độ bồi dưỡng
+chế độ hội họp
+chế độ thanh toán
+chế độ kế toán
+trợ cấp
+trợ cấp hàng tháng
+trợ cấp một lần
+trợ cấp thất nghiệp
+trợ cấp xã hội
+trợ cấp ưu đãi
+trợ cấp tuất
+trợ cấp mai táng
+trợ cấp thôi việc
+trợ cấp khó khăn
+trợ cấp người có công
+trợ giúp
+trợ giúp xã hội
+trợ giúp pháp lý
+trợ giúp đột xuất
+trợ lý
+trợ giảng
+trợ thủ
+trợ cấp nuôi dưỡng
+bảo trợ xã hội
+bảo trợ xã hội thường xuyên
+bảo trợ xã hội đột xuất
+bảo trợ trẻ em
+cơ sở bảo trợ xã hội
+trung tâm bảo trợ xã hội
+bảo hiểm xã hội
+bảo hiểm xã hội việt nam
+bảo hiểm xã hội tỉnh
+bảo hiểm xã hội huyện
+bảo hiểm xã hội bắt buộc
+bảo hiểm xã hội tự nguyện
+bảo hiểm y tế
+bảo hiểm thất nghiệp
+bảo hiểm tai nạn lao động
+bảo hiểm tai nạn
+bảo hiểm nhân thọ
+bảo hiểm thân thể
+bảo hiểm y tế học sinh
+bảo hiểm y tế hộ gia đình
+bảo hiểm thương mại
+sổ bảo hiểm xã hội
+thẻ bảo hiểm y tế
+đóng bảo hiểm
+mức đóng
+mức hưởng
+mức lương
+mức lương tối thiểu
+mức lương cơ sở
+mức chuẩn
+mức phụ cấp
+mức trợ cấp
+mức chi
+mức thu
+mức phạt
+mức độ
+mức độ hoàn thành
+mức độ khuyết tật
+mức sống
+mức thu nhập
+mức giảm
+mức xử phạt
+tiền lương
+tiền công
+tiền thưởng
+tiền phụ cấp
+tiền làm thêm giờ
+tiền ăn
+tiền điện
+tiền nước
+tiền thuê
+tiền mặt
+tiền tệ
+tiền gửi
+tiền vay
+tiền lãi
+tiền phạt
+tiền hỗ trợ
+tiền ngân sách
+tiền thuế
+tiền đền bù
+tiền bồi thường
+tiền nhân công
+lương hưu
+lương cơ bản
+lương tối thiểu vùng
+lương ngạch bậc
+lương tháng
+lương thời gian
+lương sản phẩm
+lương khoán
+lương theo vị trí việc làm
+nâng lương
+nâng bậc lương
+nâng lương thường xuyên
+nâng lương trước thời hạn
+nâng ngạch
+thang bảng lương
+bảng lương
+bảng chấm công
+bảng thanh toán
+bảng thanh toán tiền lương
+bảng thanh toán tiền thưởng
+bảng kê
+bảng kê hồ sơ
+bảng kê các hồ sơ
+bảng kê chi tiết
+bảng kê khai
+bảng tổng hợp
+bảng biểu
+bảng điểm
+bảng giá
+bảng cân đối kế toán
+bảng đánh giá
+bảng phân công
+bảng so sánh
+nghỉ hưu
+nghỉ phép
+nghỉ phép năm
+nghỉ việc
+nghỉ ốm
+nghỉ thai sản
+nghỉ lễ
+nghỉ tết
+nghỉ không lương
+nghỉ hè
+nghỉ bù
+nghỉ chế độ
+nghỉ hưu trước tuổi
+nghỉ hưu đúng tuổi
+nghỉ việc riêng
+nghỉ dưỡng
+nghỉ ngơi
+việc làm
+việc làm bền vững
+việc làm mới
+việc làm cho người lao động
+việc làm thêm
+việc làm ổn định
+việc làm phù hợp
+việc làm tại chỗ
+vị trí việc làm
+sàn giao dịch việc làm
+trung tâm dịch vụ việc làm
+tạo việc làm
+giải quyết việc làm
+tư vấn việc làm
+giới thiệu việc làm
+thất nghiệp
+tỷ lệ thất nghiệp
+thiếu việc làm
+dạy nghề
+đào tạo nghề
+đào tạo nghề cho lao động nông thôn
+đào tạo nghề nghiệp
+đào tạo trình độ sơ cấp
+đào tạo ngắn hạn
+đào tạo dài hạn
+đào tạo bồi dưỡng
+đào tạo nguồn nhân lực
+đào tạo nghiệp vụ
+đào tạo lại
+đào tạo liên tục
+đào tạo trực tuyến
+đào tạo cán bộ
+đào tạo chuyên môn
+đào tạo nâng cao
+đào tạo theo nhu cầu
+đào tạo thạc sĩ
+đào tạo đại học
+đào tạo sau đại học
+đào tạo từ xa
+giáo dục nghề nghiệp
+giáo dục thường xuyên
+giáo dục và đào tạo
+giáo dục mầm non
+giáo dục tiểu học
+giáo dục phổ thông
+giáo dục đại học
+giáo dục quốc phòng
+giáo dục thể chất
+giáo dục đạo đức
+giáo dục pháp luật
+giáo dục chính trị
+giáo dục hướng nghiệp
+giáo dục kỹ năng sống
+giáo dục công dân
+giáo dục đặc biệt
+giáo viên
+giáo viên mầm non
+giáo viên tiểu học
+giáo viên trung học
+giáo viên chủ nhiệm
+giáo viên bộ môn
+giáo viên hợp đồng
+giáo viên giỏi
+giáo viên dạy nghề
+giáo viên thỉnh giảng
+giáo viên cốt cán
+giáo sư
+giáo trình
+giáo án
+giáo dục
+giáo vụ
+giáo phận
+giáo hội
+giáo xứ
+giáo lý
+giảng viên
+giảng dạy
+giảng đường
+giảng giải
+giảm nghèo
+giảm nghèo bền vững
+giảm nghèo đa chiều
+giảm nghèo nhanh và bền vững
+giảm thiểu
+giảm trừ
+giảm giá
+giảm thuế
+giảm án
+giảm biên chế
+giảm tỷ lệ
+giảm số lượng
+giảm áp lực
+hộ nghèo
+hộ cận nghèo
+hộ thoát nghèo
+hộ tái nghèo
+hộ gia đình
+hộ kinh doanh
+hộ khẩu
+hộ chiếu
+hộ tịch
+hộ dân
+hộ nông dân
+hộ có mức sống trung bình
+hộ có công
+hộ sản xuất
+chuẩn nghèo
+chuẩn nghèo đa chiều
+chuẩn cận nghèo
+chuẩn tiếp cận
+chuẩn mực
+chuẩn bị
+chuẩn hóa
+chuẩn đầu ra
+chuẩn y
+chuẩn xác
+trẻ em
+trẻ em có hoàn cảnh đặc biệt
+trẻ em mồ côi
+trẻ em khuyết tật
+trẻ em bị xâm hại
+trẻ em lang thang
+trẻ em nghèo
+trẻ em bị bạo hành
+bảo vệ trẻ em
+chăm sóc trẻ em
+quỹ bảo trợ trẻ em
+bảo vệ chăm sóc và giáo dục trẻ em
+tháng hành động vì trẻ em
+bình đẳng giới
+vì sự tiến bộ của phụ nữ
+phòng chống bạo lực gia đình
+phòng chống bạo lực
+phòng chống tệ nạn xã hội
+phòng chống ma túy
+phòng chống mại dâm
+phòng chống buôn người
+phòng chống tham nhũng
+phòng chống thiên tai
+phòng chống dịch
+phòng chống dịch bệnh
+phòng chống covid
+phòng chống cháy nổ
+phòng chống lụt bão
+phòng chống rửa tiền
+phòng chống tội phạm
+phòng chống lãng phí
+phòng ngừa
+phòng ngừa tai nạn
+phòng ngừa tai nạn lao động
+phòng cháy chữa cháy
+phòng cháy
+phòng bệnh
+phòng ngừa và xử lý
+phòng ngừa rủi ro
+phòng thủ
+phòng thí nghiệm
+phòng họp
+phòng làm việc
+phòng nghiệp vụ
+phòng tổ chức hành chính
+phòng tài chính kế hoạch
+phòng nội vụ
+phòng giáo dục và đào tạo
+phòng y tế
+phòng kinh tế
+phòng tư pháp
+phòng quản lý
+phòng chuyên môn
+phòng văn hóa và thông tin
+phòng tài nguyên và môi trường
+phòng kế toán
+phòng hành chính
+phòng kế hoạch
+phòng bảo vệ
+tệ nạn xã hội
+cai nghiện ma túy
+cai nghiện
+cơ sở cai nghiện
+điều trị nghiện
+sau cai nghiện
+an toàn lao động
+an toàn vệ sinh lao động
+an toàn thực phẩm
+an toàn giao thông
+an toàn thông tin
+an toàn điện
+an toàn cháy nổ
+an toàn xã hội
+an toàn tuyệt đối
+an ninh
+an ninh trật tự
+an ninh quốc phòng
+an ninh chính trị
+an ninh mạng
+an ninh lương thực
+an sinh xã hội
+an sinh
+an dưỡng
+an cư
+an táng
+an tâm
+an toàn khu
+an ninh nông thôn
+vệ sinh
+vệ sinh môi trường
+vệ sinh an toàn thực phẩm
+vệ sinh lao động
+vệ sinh công nghiệp
+vệ sinh cá nhân
+vệ sinh trường học
+vệ sinh phòng bệnh
+tai nạn
+tai nạn lao động
+tai nạn giao thông
+tai nạn giữa
+tai nạn thương tích
+tai nạn đuối nước
+tai nạn nghề nghiệp
+bệnh nghề nghiệp
+bệnh viện
+bệnh viện đa khoa
+bệnh viện tỉnh
+bệnh tật
+bệnh nhân
+bệnh truyền nhiễm
+bệnh hiểm nghèo
+bệnh xá
+bệnh án
+bệnh lý
+bệnh dịch
+y tế
+y tế dự phòng
+y tế cơ sở
+y tế công cộng
+y tế học đường
+y tế xã
+y tế huyện
+y bác sĩ
+y học cổ truyền
+y đức
+sức khỏe
+sức khỏe cộng đồng
+sức khỏe sinh sản
+sức khỏe tâm thần
+sức lao động
+sức mạnh
+sức ép
+sức chứa
+sức cạnh tranh
+khám bệnh
+khám chữa bệnh
+khám sức khỏe
+khám sức khỏe định kỳ
+khám giám định
+khám thai
+khám nghiệm
+khám xét
+chữa bệnh
+chăm sóc sức khỏe
+chăm sóc người cao tuổi
+chăm sóc người có công
+chăm sóc người khuyết tật
+chăm sóc trẻ
+chăm sóc khách hàng
+chăm sóc y tế
+chăm lo
+chăm chỉ
+giám định
+giám định y khoa
+giám định khuyết tật
+giám định thương tật
+giám định pháp y
+giám định tư pháp
+giám định viên
+giám sát
+giám sát thực hiện
+giám sát chuyên đề
+giám sát việc thực hiện
+giám sát đánh giá
+giám sát chất lượng
+giám sát thi công
+giám sát cộng đồng
+giám sát viên
+giám đốc
+giám đốc sở
+giám đốc công ty
+giám đốc bệnh viện
+giám đốc trung tâm
+giám đốc ban quản lý
+giám hộ
+giám khảo
+giám thị
+giám sát thị trường
+nhà nước
+nhà nước pháp quyền
+nhà nước và nhân dân
+nhà ở
+nhà ở xã hội
+nhà ở công vụ
+nhà ở cho người có công
+nhà đại đoàn kết
+nhà tình thương
+nhà tình nghĩa
+nhà ở cho người nghèo
+nhà văn hóa
+nhà máy
+nhà trẻ
+nhà trường
+nhà thầu
+nhà đầu tư
+nhà xưởng
+nhà kho
+nhà tang lễ
+nhà nghỉ
+nhà khách
+nhà thờ
+nhà hàng
+nhà sách
+nhà xuất bản
+nhà báo
+nhà giáo
+nhà khoa học
+nhà quản lý
+nhà cung cấp
+nhà phân phối
+nhà thi đấu
+nhà thuốc
+nhà ga
+nhà công vụ
+nhà cung ứng
+nhà vệ sinh
+nhà dưỡng lão
+xã hội
+xã hội hóa
+xã hội chủ nghĩa
+xã hội dân sự
+xã hội học
+xã hội công bằng dân chủ văn minh
+xã hội thông tin
+cộng đồng
+cộng đồng dân cư
+cộng đồng quốc tế
+cộng sản
+cộng hòa xã hội chủ nghĩa việt nam
+cộng tác viên
+cộng tác
+cộng đồng làng xã
+cộng thêm
+cộng dồn
+cộng hưởng
+# ---- Thể thức văn bản, mẫu câu hành chính ----
+căn cứ
+căn cứ luật
+căn cứ nghị định
+căn cứ thông tư
+căn cứ quyết định
+căn cứ kế hoạch
+căn cứ nghị quyết
+căn cứ công văn
+căn cứ vào
+căn cứ theo
+căn cứ tình hình thực tế
+căn cứ chức năng nhiệm vụ
+căn cứ luật tổ chức chính quyền địa phương
+căn cứ luật ban hành văn bản quy phạm pháp luật
+căn cứ luật lưu trữ
+theo đề nghị của
+theo đề nghị của giám đốc sở
+theo đề nghị của chánh văn phòng
+theo đề nghị của trưởng phòng
+theo quy định
+theo quy định của pháp luật
+theo quy định hiện hành
+theo quy định tại
+theo quy định tại điều
+theo hướng dẫn
+theo chỉ đạo
+theo kế hoạch
+theo yêu cầu
+theo nội dung
+theo thẩm quyền
+theo dõi
+theo dõi việc thực hiện
+theo dõi đôn đốc
+theo mẫu
+theo thời hạn
+theo thứ tự
+theo trình tự
+theo tiến độ
+kính gửi
+kính trình
+kính mong
+kính đề nghị
+kính báo
+kính chào
+trân trọng
+trân trọng cảm ơn
+trân trọng kính chào
+nơi nhận
+nơi nhận như trên
+nơi nhận để báo cáo
+nơi nhận để thực hiện
+nơi nhận lưu
+nơi cư trú
+nơi làm việc
+nơi sinh
+nơi thường trú
+nơi công tác
+lưu văn thư
+lưu vt
+lưu hồ sơ
+lưu hành nội bộ
+thừa lệnh
+thừa ủy quyền
+thay mặt
+thay thế
+thay đổi
+thay đổi nội dung
+thay đổi bổ sung
+ký thay
+ký duyệt
+ký nháy
+ký tên
+ký số
+ký kết
+ký hợp đồng
+ký xác nhận
+ký nhận
+chữ ký
+chữ ký số
+chữ ký điện tử
+con dấu
+đóng dấu
+dấu treo
+dấu giáp lai
+dấu chức danh
+dấu cơ quan
+dấu mật
+dấu đến
+đóng dấu giáp lai
+trích yếu
+trích yếu nội dung
+trích yếu văn bản
+trích lục
+trích ngang
+trích dẫn
+trích sao
+trích xuất
+trích nộp
+sao y
+sao y bản chính
+sao lục
+sao chụp
+sao gửi
+bản sao
+bản chính
+bản gốc
+bản thảo
+bản dự thảo
+bản thuyết minh
+bản cam kết
+bản tự kiểm điểm
+bản kê khai
+bản đồ
+bản vẽ
+bản vẽ thi công
+bản tin
+bản án
+bản mô tả
+bản kiểm điểm
+bản nhận xét
+bản đăng ký
+bản trích lục
+số hiệu
+số hiệu văn bản
+số ký hiệu
+số và ký hiệu
+số đến
+số đi
+số thứ tự
+số lượng
+số liệu
+số tờ
+số trang
+số tiền
+số điện thoại
+số hồ sơ
+số tài khoản
+số chứng minh nhân dân
+số căn cước công dân
+số định danh cá nhân
+số lượng hồ sơ
+số văn bản
+số văn bản đến
+số văn bản đi
+ký hiệu
+ký hiệu văn bản
+ký hiệu hồ sơ
+ký hiệu thông tin
+ngày tháng
+ngày tháng năm
+ngày ban hành
+ngày đến
+ngày ký
+ngày nhận
+ngày hiệu lực
+ngày bắt đầu
+ngày kết thúc
+ngày làm việc
+ngày công
+ngày nghỉ
+ngày lễ
+ngày sinh
+ngày cấp
+ngày hết hạn
+ngày thành lập
+ngày truyền thống
+ngày quốc tế
+ngày pháp luật
+ngày hội
+ngày giỗ
+ngày thương binh liệt sĩ
+trích yếu nội dung văn bản
+tên loại văn bản
+tên cơ quan
+tên cơ quan ban hành
+tên cơ quan chủ quản
+tên đơn vị
+tên gọi
+tên viết tắt
+tên riêng
+tên đăng nhập
+cơ quan
+cơ quan nhà nước
+cơ quan hành chính
+cơ quan chuyên môn
+cơ quan chủ quản
+cơ quan ban hành
+cơ quan quản lý
+cơ quan đại diện
+cơ quan thường trực
+cơ quan chức năng
+cơ quan trung ương
+cơ quan địa phương
+cơ quan tổ chức
+cơ quan đơn vị
+cơ quan tiến hành tố tụng
+cơ quan điều tra
+cơ quan thi hành án
+cơ quan báo chí
+cơ quan lưu trữ
+cơ quan chủ trì
+cơ quan phối hợp
+cơ quan thuế
+cơ quan bảo hiểm
+cơ quan đảng
+cơ quan hành pháp
+cơ quan lập pháp
+cơ quan tư pháp
+cơ quan công an
+đơn vị
+đơn vị sự nghiệp
+đơn vị sự nghiệp công lập
+đơn vị trực thuộc
+đơn vị chủ quản
+đơn vị hành chính
+đơn vị chuyên môn
+đơn vị liên quan
+đơn vị phối hợp
+đơn vị chủ trì
+đơn vị thụ hưởng
+đơn vị sử dụng ngân sách
+đơn vị tính
+đơn vị cấp xã
+đơn vị cấp huyện
+đơn vị cấp tỉnh
+đơn vị vũ trang
+đơn vị thi công
+đơn vị tư vấn
+đơn vị kiểm toán
+đơn vị lao động
+đơn vị anh hùng
+đơn vị đăng ký
+đơn vị thực hiện
+đơn vị cung cấp
+đơn vị trúng thầu
+đơn đề nghị
+đơn xin
+đơn xin nghỉ việc
+đơn xin nghỉ phép
+đơn xin việc
+đơn khiếu nại
+đơn tố cáo
+đơn kiến nghị
+đơn phản ánh
+đơn thư
+đơn thư khiếu nại tố cáo
+đơn thuốc
+đơn giá
+đơn giản
+đơn đặt hàng
+đơn hàng
+đơn vị đo
+đơn vị tiền tệ
+đơn xin cấp
+đơn xin xác nhận
+đơn đăng ký
+đơn yêu cầu
+# ---- Cán bộ, công chức, viên chức, thi đua ----
+cán bộ
+cán bộ công chức
+cán bộ công chức viên chức
+cán bộ công chức cấp xã
+cán bộ lãnh đạo
+cán bộ quản lý
+cán bộ chuyên trách
+cán bộ không chuyên trách
+cán bộ kiêm nhiệm
+cán bộ phụ trách
+cán bộ xã
+cán bộ thương binh xã hội
+cán bộ văn thư
+cán bộ lưu trữ
+cán bộ tiếp nhận
+cán bộ thuế
+cán bộ y tế
+cán bộ giáo viên
+cán bộ nhân viên
+cán bộ hưu trí
+cán bộ nguồn
+cán bộ trẻ
+cán bộ chủ chốt
+cán bộ cơ sở
+cán bộ tăng cường
+cán bộ biệt phái
+cán bộ luân chuyển
+viên chức
+viên chức quản lý
+viên chức sự nghiệp
+viên chức lưu trữ
+viên chức giáo dục
+viên chức y tế
+nhân viên
+nhân viên văn thư
+nhân viên bảo vệ
+nhân viên hợp đồng
+nhân viên y tế
+nhân viên kế toán
+nhân viên phục vụ
+nhân viên kỹ thuật
+nhân viên tạp vụ
+nhân viên lái xe
+nhân sự
+nhân sự chủ chốt
+nhân sự quy hoạch
+nhân lực
+nhân dân
+nhân dịp
+nhân viên chính thức
+nhân công
+nhân khẩu
+nhân sự cấp cao
+nhân tài
+nhân rộng
+nhân đạo
+nhân quyền
+nhân văn
+nhân thân
+bổ nhiệm
+bổ nhiệm lại
+bổ nhiệm chức vụ
+bổ nhiệm ngạch
+bổ nhiệm vào ngạch
+bổ sung
+bổ sung hồ sơ
+bổ sung quy hoạch
+bổ sung kế hoạch
+bổ sung nhiệm vụ
+bổ sung ý kiến
+bổ sung nội dung
+bổ sung dự toán
+bổ sung kinh phí
+bổ túc
+bổ trợ
+bổ khuyết
+miễn nhiệm
+miễn giảm
+miễn thuế
+miễn học phí
+miễn trừ
+miễn dịch
+miễn phí
+miễn thi
+điều động
+điều động cán bộ
+điều động nhân sự
+điều chuyển
+điều chỉnh
+điều chỉnh kế hoạch
+điều chỉnh dự toán
+điều chỉnh bổ sung
+điều chỉnh quy hoạch
+điều chỉnh mức
+điều chỉnh tăng
+điều chỉnh giảm
+điều hành
+điều hòa
+điều kiện
+điều kiện làm việc
+điều kiện kinh tế xã hội
+điều kiện tiêu chuẩn
+điều kiện thuận lợi
+điều kiện khó khăn
+điều khoản
+điều khoản thi hành
+điều lệ
+điều lệ tổ chức
+điều tra
+điều tra cơ bản
+điều tra khảo sát
+điều tra dân số
+điều tra thống kê
+điều tra lao động
+điều tra hộ nghèo
+điều trị
+điều phối
+điều dưỡng
+điều tiết
+điều ước quốc tế
+điều hành sản xuất
+điều khiển
+tuyển dụng
+tuyển dụng công chức
+tuyển dụng viên chức
+tuyển dụng giáo viên
+tuyển dụng lao động
+tuyển dụng nhân sự
+tuyển dụng đặc cách
+tuyển dụng cán bộ
+tuyển dụng nhân viên
+tuyển dụng không qua thi
+tuyển dụng theo vị trí việc làm
+tuyển dụng thông qua xét tuyển
+tuyển dụng thông qua thi tuyển
+tuyển sinh
+tuyển sinh đầu cấp
+tuyển sinh vào lớp
+tuyển sinh năm học
+tuyển chọn
+tuyển mộ
+tuyển quân
+tuyển dụng và sử dụng
+xét tuyển
+xét tuyển viên chức
+xét tuyển công chức
+xét nâng lương
+xét thăng hạng
+xét tặng
+xét duyệt
+xét công nhận
+xét khen thưởng
+xét thi đua
+xét chọn
+xét miễn
+xét xử
+xét nghiệm
+xét hưởng
+thi tuyển
+thi nâng ngạch
+thi thăng hạng
+thi đua
+thi đua khen thưởng
+thi đua yêu nước
+thi đua lao động giỏi
+thi đua cờ thi đua
+thi đua chuyên đề
+thi đua thường xuyên
+thi đua theo đợt
+thi đua cấp tỉnh
+thi hành
+thi hành án
+thi hành kỷ luật
+thi hành công vụ
+thi công
+thi công xây dựng
+thi cử
+thi đấu
+thi hành luật
+khen thưởng
+khen thưởng thành tích
+khen thưởng đột xuất
+khen thưởng chuyên đề
+khen thưởng cấp nhà nước
+khen thưởng thường xuyên
+khen thưởng theo công trạng
+khen thưởng cống hiến
+khen thưởng thành tích kháng chiến
+khen ngợi
+tặng thưởng
+tặng bằng khen
+tặng giấy khen
+tặng cờ thi đua
+tặng huân chương
+tặng danh hiệu
+tặng quà
+tặng hoa
+bằng khen
+bằng khen của thủ tướng chính phủ
+bằng khen của chủ tịch ủy ban nhân dân tỉnh
+bằng khen của bộ
+bằng khen cấp tỉnh
+bằng tốt nghiệp
+bằng cấp
+bằng đại học
+bằng chứng
+giấy khen
+giấy chứng nhận
+giấy chứng nhận quyền sử dụng đất
+giấy chứng nhận đăng ký kinh doanh
+giấy chứng nhận đăng ký
+giấy chứng nhận bảo hiểm
+giấy chứng nhận hộ nghèo
+giấy chứng sinh
+giấy chứng tử
+giấy phép
+giấy phép xây dựng
+giấy phép lao động
+giấy phép kinh doanh
+giấy phép hoạt động
+giấy phép lái xe
+giấy mời
+giấy mời họp
+giấy giới thiệu
+giấy đề nghị
+giấy xác nhận
+giấy biên nhận
+giấy ủy quyền
+giấy đi đường
+giấy nghỉ phép
+giấy nghỉ ốm
+giấy tờ
+giấy khai sinh
+giấy đăng ký kết hôn
+giấy báo
+giấy rút tiền
+giấy nộp tiền
+giấy thanh toán
+giấy đề nghị thanh toán
+giấy tạm ứng
+huân chương
+huân chương lao động
+huân chương độc lập
+huân chương chiến công
+huân chương kháng chiến
+huy chương
+huy hiệu
+huy hiệu đảng
+huy động
+huy động nguồn lực
+huy động vốn
+huấn luyện
+kỷ luật
+kỷ luật lao động
+kỷ luật cán bộ
+kỷ luật đảng viên
+kỷ luật hành chính
+kỷ luật tài chính
+kỷ luật phát ngôn
+kỷ cương
+kỷ cương hành chính
+kỷ niệm
+kỷ niệm chương
+kỷ yếu
+kỷ lục
+kỷ nguyên
+kỷ vật
+kiểm tra
+kiểm tra giám sát
+kiểm tra việc thực hiện
+kiểm tra định kỳ
+kiểm tra đột xuất
+kiểm tra chuyên đề
+kiểm tra công vụ
+kiểm tra liên ngành
+kiểm tra hồ sơ
+kiểm tra sau
+kiểm tra chéo
+kiểm tra nội bộ
+kiểm tra thực tế
+kiểm tra tại chỗ
+kiểm tra kiểm soát
+kiểm toán
+kiểm toán nhà nước
+kiểm toán nội bộ
+kiểm toán độc lập
+kiểm soát
+kiểm soát thủ tục hành chính
+kiểm soát nội bộ
+kiểm soát chi
+kiểm soát chặt chẽ
+kiểm điểm
+kiểm điểm rút kinh nghiệm
+kiểm kê
+kiểm kê tài sản
+kiểm kê tài liệu
+kiểm kê hồ sơ
+kiểm kê đất đai
+kiểm định
+kiểm định chất lượng
+kiểm dịch
+kiểm sát
+kiểm sát viên
+viện kiểm sát nhân dân
+thanh tra
+thanh tra sở
+thanh tra tỉnh
+thanh tra chính phủ
+thanh tra chuyên ngành
+thanh tra hành chính
+thanh tra việc thực hiện
+thanh tra đột xuất
+thanh tra viên
+thanh tra nhân dân
+thanh tra lao động
+thanh tra giao thông
+thanh toán
+thanh toán chi phí
+thanh toán tiền công
+thanh toán không dùng tiền mặt
+thanh toán hợp đồng
+thanh toán khối lượng
+thanh toán tạm ứng
+thanh toán lương
+thanh toán trực tuyến
+thanh toán quốc tế
+thanh lý
+thanh lý tài sản
+thanh lý hợp đồng
+thanh quyết toán
+thanh niên
+thanh niên xung phong
+thanh thiếu niên
+thanh thiếu nhi
+thanh minh
+thanh khoản
+thanh sạch
+# ---- Tài chính, ngân sách, đầu tư, đấu thầu, xây dựng ----
+ngân sách
+ngân sách nhà nước
+ngân sách địa phương
+ngân sách trung ương
+ngân sách cấp tỉnh
+ngân sách cấp huyện
+ngân sách cấp xã
+ngân sách chi thường xuyên
+ngân sách đầu tư
+ngân sách hỗ trợ
+ngân sách năm
+ngân hàng
+ngân hàng nhà nước
+ngân hàng chính sách xã hội
+ngân hàng thương mại
+ngân hàng nông nghiệp
+ngân hàng phát triển
+ngân quỹ
+kho bạc
+kho bạc nhà nước
+kho bạc nhà nước tỉnh
+kho tàng
+kho lưu trữ
+kho lưu trữ chuyên dụng
+kho lưu trữ tài liệu
+kho dữ liệu
+kinh phí
+kinh phí thực hiện
+kinh phí hoạt động
+kinh phí chi thường xuyên
+kinh phí không thường xuyên
+kinh phí hỗ trợ
+kinh phí đào tạo
+kinh phí tổ chức
+kinh phí cấp
+kinh phí dự kiến
+kinh phí bảo đảm
+kinh phí ngân sách
+kinh phí sự nghiệp
+kinh phí chương trình mục tiêu
+kinh tế
+kinh tế xã hội
+kinh tế tập thể
+kinh tế tư nhân
+kinh tế nông nghiệp
+kinh tế thị trường
+kinh tế số
+kinh tế tri thức
+kinh tế biển
+kinh tế hộ
+kinh tế trang trại
+kinh tế kỹ thuật
+kinh tế quốc dân
+kinh tế vĩ mô
+kinh doanh
+kinh doanh dịch vụ
+kinh doanh thương mại
+kinh doanh có điều kiện
+kinh nghiệm
+kinh nghiệm thực tiễn
+kinh nghiệm công tác
+kinh nghiệm quản lý
+kinh phí thực hiện nhiệm vụ
+kinh tuyến
+đầu tư
+đầu tư công
+đầu tư xây dựng
+đầu tư phát triển
+đầu tư nước ngoài
+đầu tư trực tiếp
+đầu tư mua sắm
+đầu tư cơ sở hạ tầng
+đầu tư trung hạn
+đầu tư công trung hạn
+đầu tư tài chính
+đầu tư hạ tầng
+đầu tư mới
+đầu tư sửa chữa
+đầu tư theo hình thức đối tác công tư
+đấu thầu
+đấu thầu rộng rãi
+đấu thầu hạn chế
+đấu thầu qua mạng
+đấu thầu mua sắm
+đấu thầu tư vấn
+đấu thầu xây lắp
+đấu thầu cung cấp hàng hóa
+đấu giá
+đấu giá quyền sử dụng đất
+đấu giá tài sản
+đấu tranh
+đấu tranh phòng chống
+đấu tranh chống
+hồ sơ mời thầu
+hồ sơ dự thầu
+hồ sơ yêu cầu
+hồ sơ đề xuất
+kết quả lựa chọn nhà thầu
+lựa chọn nhà thầu
+nhà thầu chính
+nhà thầu phụ
+nhà thầu tư vấn
+nhà thầu xây lắp
+nhà thầu trúng thầu
+gói thầu
+gói thầu xây lắp
+gói thầu tư vấn
+gói thầu mua sắm
+gói thầu thiết bị
+gói hỗ trợ
+gói kích thích
+mua sắm
+mua sắm tài sản
+mua sắm thiết bị
+mua sắm trang thiết bị
+mua sắm tập trung
+mua sắm công
+mua bán
+mua sắm hàng hóa
+mua sắm thường xuyên
+mua sắm văn phòng phẩm
+văn phòng phẩm
+trang thiết bị
+trang thiết bị y tế
+trang thiết bị văn phòng
+trang thiết bị dạy học
+trang thiết bị kỹ thuật
+trang phục
+trang web
+trang thông tin điện tử
+trang trại
+trang trí
+trang bị
+trang bị cơ sở vật chất
+cơ sở vật chất
+cơ sở vật chất kỹ thuật
+cơ sở hạ tầng
+cơ sở dữ liệu
+cơ sở dữ liệu quốc gia
+cơ sở pháp lý
+cơ sở giáo dục
+cơ sở y tế
+cơ sở sản xuất
+cơ sở kinh doanh
+cơ sở đào tạo
+cơ sở dạy nghề
+cơ sở lưu trú
+cơ sở tôn giáo
+cơ sở khám chữa bệnh
+cơ sở thực hiện
+cơ sở nuôi dưỡng
+cơ sở thương mại
+xây dựng
+xây dựng kế hoạch
+xây dựng cơ bản
+xây dựng nông thôn mới
+xây dựng đảng
+xây dựng chính quyền
+xây dựng văn bản
+xây dựng quy chế
+xây dựng đề án
+xây dựng cơ sở dữ liệu
+xây dựng đời sống văn hóa
+xây dựng và phát triển
+xây dựng và hoàn thiện
+xây dựng quy hoạch
+xây dựng chương trình
+xây dựng phương án
+xây dựng hệ thống
+xây lắp
+xây dựng công trình
+xây dựng mới
+xây dựng lại
+nghiệm thu
+nghiệm thu công trình
+nghiệm thu đề tài
+nghiệm thu hoàn thành
+nghiệm thu khối lượng
+nghiệm thu bàn giao
+nghiệm thu giai đoạn
+bàn giao
+bàn giao công trình
+bàn giao tài sản
+bàn giao hồ sơ
+bàn giao công việc
+bàn giao nhiệm vụ
+bàn giao tài liệu
+bàn bạc
+bàn luận
+bàn thờ
+bàn làm việc
+bàn họp
+quyết toán vốn đầu tư
+quyết toán ngân sách
+quyết toán dự án hoàn thành
+quyết toán kinh phí
+quyết toán năm
+quyết toán thuế
+quyết toán chi
+vốn
+vốn đầu tư
+vốn ngân sách
+vốn vay
+vốn điều lệ
+vốn lưu động
+vốn viện trợ
+vốn đối ứng
+vốn sự nghiệp
+vốn tín dụng
+vốn trái phiếu
+vốn chủ sở hữu
+vốn nhà nước
+vốn tự có
+vốn hỗ trợ
+vốn ưu đãi
+tín dụng
+tín dụng chính sách
+tín dụng ưu đãi
+tín dụng đen
+tín nhiệm
+tín ngưỡng
+tín hiệu
+tín chỉ
+tín dụng nông nghiệp
+thuế
+thuế thu nhập
+thuế thu nhập cá nhân
+thuế thu nhập doanh nghiệp
+thuế giá trị gia tăng
+thuế môn bài
+thuế nhập khẩu
+thuế xuất khẩu
+thuế tiêu thụ đặc biệt
+thuế tài nguyên
+thuế đất
+thuế sử dụng đất
+thuế bảo vệ môi trường
+thuế trước bạ
+thuế suất
+thuế nhà nước
+cục thuế
+cục thuế tỉnh
+chi cục thuế
+chi cục
+chi cục thống kê
+chi cục kiểm lâm
+chi cục thủy sản
+chi cục thú y
+chi cục bảo vệ thực vật
+chi cục văn thư lưu trữ
+chi cục quản lý thị trường
+chi cục hải quan
+chi nhánh
+chi bộ
+chi hội
+chi đoàn
+chi thường xuyên
+chi đầu tư phát triển
+chi sự nghiệp
+chi quản lý hành chính
+chi hỗ trợ
+chi trả
+chi phí
+chi phí quản lý
+chi phí đầu tư
+chi phí thực hiện
+chi phí hợp lý
+chi phí nhân công
+chi phí vật liệu
+chi phí máy thi công
+chi phí tư vấn
+chi phí dự phòng
+chi phí đào tạo
+chi phí khác
+chi phí đi lại
+chi tiết
+chi tiêu
+chi trả trợ cấp
+chi trả lương
+chi tiêu công
+chi tiêu tiết kiệm
+doanh nghiệp
+doanh nghiệp nhà nước
+doanh nghiệp tư nhân
+doanh nghiệp nhỏ và vừa
+doanh nghiệp vừa và nhỏ
+doanh nghiệp xã hội
+doanh nghiệp có vốn đầu tư nước ngoài
+doanh nghiệp công ích
+doanh nghiệp sản xuất
+doanh nghiệp tham gia
+doanh nghiệp trên địa bàn
+doanh số
+doanh thu
+doanh trại
+đăng ký
+đăng ký kinh doanh
+đăng ký doanh nghiệp
+đăng ký hộ tịch
+đăng ký khai sinh
+đăng ký kết hôn
+đăng ký tạm trú
+đăng ký thường trú
+đăng ký đất đai
+đăng ký biến động
+đăng ký thi
+đăng ký dự tuyển
+đăng ký tham dự
+đăng ký xe
+đăng ký thuế
+đăng ký lưu hành
+đăng ký bảo hiểm
+đăng ký danh hiệu
+đăng ký thi đua
+đăng ký tài khoản
+đăng ký sử dụng
+đăng tải
+đăng tin
+đăng công báo
+đăng cai
+đăng nhập
+đăng xuất
+đăng ký giao dịch
+# ---- Đất đai, môi trường, nông nghiệp, giao thông ----
+đất đai
+đất ở
+đất nông nghiệp
+đất lâm nghiệp
+đất rừng
+đất trồng lúa
+đất công
+đất chuyên dùng
+đất phi nông nghiệp
+đất sản xuất kinh doanh
+đất nuôi trồng thủy sản
+đất thổ cư
+đất ruộng
+đất vườn
+đất bãi bồi
+đất ven sông
+đất giao thông
+đất xây dựng
+quyền sử dụng đất
+quy hoạch sử dụng đất
+kế hoạch sử dụng đất hàng năm
+thu hồi đất
+giao đất
+cho thuê đất
+chuyển mục đích sử dụng đất
+bồi thường giải phóng mặt bằng
+bồi thường hỗ trợ tái định cư
+bồi thường thiệt hại
+bồi thường
+bồi dưỡng
+bồi dưỡng chính trị
+bồi dưỡng nghiệp vụ
+bồi dưỡng kiến thức
+bồi dưỡng cán bộ
+bồi dưỡng chuyên môn
+bồi dưỡng lý luận chính trị
+bồi dưỡng thường xuyên
+bồi dưỡng tiếng
+bồi dưỡng quản lý nhà nước
+tái định cư
+tái hòa nhập
+tái hòa nhập cộng đồng
+tái cơ cấu
+tái cơ cấu nông nghiệp
+tái đàn
+tái sử dụng
+tái chế
+tái bản
+tái cử
+tái phạm
+tái nghèo
+quy hoạch
+quy hoạch tổng thể
+quy hoạch chi tiết
+quy hoạch chung
+quy hoạch cán bộ
+quy hoạch tỉnh
+quy hoạch đô thị
+quy hoạch xây dựng
+quy hoạch phát triển
+quy hoạch ngành
+quy hoạch vùng
+quy hoạch nông thôn mới
+quy hoạch mạng lưới
+quy hoạch tài nguyên nước
+quy hoạch cấp nước
+quy hoạch thoát nước
+quy hoạch giao thông
+quy hoạch lâm nghiệp
+quy hoạch bảo tồn
+quy chế
+quy chế làm việc
+quy chế hoạt động
+quy chế dân chủ
+quy chế dân chủ ở cơ sở
+quy chế chi tiêu nội bộ
+quy chế quản lý
+quy chế phối hợp
+quy chế thi đua khen thưởng
+quy chế văn thư lưu trữ
+quy chế bảo vệ bí mật nhà nước
+quy chế tổ chức
+quy chế thi
+quy chế tuyển sinh
+quy chế đánh giá
+quy định
+quy định chi tiết
+quy định về
+quy định của pháp luật
+quy định hiện hành
+quy định này
+quy định tại
+quy định chung
+quy định cụ thể
+quy định mới
+quy định thời hạn
+quy định thủ tục
+quy trình
+quy trình xử lý
+quy trình giải quyết
+quy trình thực hiện
+quy trình nghiệp vụ
+quy trình kỹ thuật
+quy trình công nghệ
+quy trình ban hành
+quy trình xét duyệt
+quy trình tiếp nhận
+quy trình quản lý
+quy mô
+quy mô dân số
+quy mô đầu tư
+quy mô lớn
+quy phạm
+quy phạm pháp luật
+quy tắc
+quy tắc ứng xử
+quy tắc chung
+quy tụ
+quy đổi
+quy ước
+quy luật
+quy ra
+quy hoạch phát triển kinh tế xã hội
+môi trường
+môi trường làm việc
+môi trường đầu tư
+môi trường kinh doanh
+môi trường sống
+môi trường mạng
+môi trường nước
+môi trường không khí
+môi trường biển
+môi trường đô thị
+môi trường nông thôn
+môi trường xanh
+bảo vệ môi trường
+ô nhiễm môi trường
+ứng phó biến đổi khí hậu
+biến đổi khí hậu
+xâm nhập mặn
+hạn hán
+hạn hán và xâm nhập mặn
+thiên tai
+thiên tai dịch bệnh
+thiên nhiên
+thiên hạ
+thiệt hại
+thiệt hại do thiên tai
+thiệt hại do bão
+thiệt hại về người
+thiệt hại về tài sản
+thiệt hại về nhà ở
+thiệt hại kinh tế
+thiệt thòi
+nông nghiệp
+nông nghiệp và phát triển nông thôn
+nông nghiệp công nghệ cao
+nông nghiệp hữu cơ
+nông nghiệp sạch
+nông thôn
+nông thôn mới
+nông thôn mới nâng cao
+nông thôn mới kiểu mẫu
+nông dân
+nông sản
+nông sản sạch
+nông nghiệp bền vững
+nông lâm thủy sản
+nông trường
+nông hộ
+nông cụ
+nông dân sản xuất giỏi
+thủy sản
+thủy lợi
+thủy điện
+thủy văn
+thủy hải sản
+thủy cầm
+thủy triều
+thủy phi cơ
+thủy thủ
+thủy phân
+thủy tinh
+thủy đạo
+thủy lợi nội đồng
+thủy sản nuôi trồng
+đê điều
+đê bao
+đê biển
+đê sông
+kè sông
+kè biển
+sạt lở
+sạt lở bờ sông
+sạt lở bờ biển
+sạt lở đất
+cống đập
+cống ngăn mặn
+cống ngăn triều
+cống thoát nước
+hệ thống thủy lợi
+hệ thống thoát nước
+hệ thống cấp nước
+hệ thống điện
+hệ thống thông tin
+hệ thống chính trị
+hệ thống văn bản
+hệ thống quản lý chất lượng
+hệ thống quản lý văn bản
+hệ thống pháp luật
+hệ thống ngân hàng
+hệ thống giáo dục
+hệ thống tài khoản
+hệ thống lưu trữ
+hệ thống an sinh xã hội
+hệ thống camera
+hệ thống thông tin quản lý
+giao thông nông thôn
+giao thông đường bộ
+giao thông đường thủy
+giao thông đô thị
+giao thông thủy
+cầu đường
+cầu vượt
+cầu vượt sông
+cầu cống
+cầu giao thông
+cầu bắc qua
+cầu rạch miễu
+cầu cổ chiên
+cầu hàm luông
+cầu tân phú
+cầu bến tre
+cầu thuyền
+phà
+bến phà
+bến xe
+bến bãi
+bến cảng
+bến đò
+bến thủy
+đường bộ
+đường thủy nội địa
+đường tỉnh
+đường huyện
+đường xã
+đường liên xã
+đường liên thôn
+đường quốc lộ
+đường cao tốc
+đường sắt
+đường hàng không
+đường dây
+đường dẫn
+đường ống
+đường bê tông
+đường nhựa
+đường đất
+đường nông thôn
+đường nội đồng
+đường trục chính
+đường dây nóng
+phương tiện
+phương tiện thủy
+phương tiện giao thông
+phương tiện đường bộ
+phương tiện vận tải
+phương tiện thông tin đại chúng
+phương tiện làm việc
+phương tiện cá nhân
+phương tiện cơ giới
+phương tiện thủy nội địa
+phương tiện phòng cháy chữa cháy
+phương tiện cứu hộ
+phương tiện đi lại
+phương tiện kỹ thuật
+phương án
+phương án phòng chống
+phương án thực hiện
+phương án bố trí
+phương án đầu tư
+phương án sản xuất
+phương án kinh doanh
+phương án tuyển dụng
+phương án phối hợp
+phương án ứng phó
+phương hướng
+phương hướng nhiệm vụ
+phương hướng mục tiêu
+phương pháp
+phương pháp giảng dạy
+phương pháp làm việc
+phương thức
+phương thức thanh toán
+phương thức hoạt động
+phương châm
+phương diện
+phương tiện truyền thông
+phương trình
+vận tải
+vận tải hành khách
+vận tải hàng hóa
+vận tải thủy
+vận tải đường bộ
+vận chuyển
+vận hành
+vận động
+vận động quần chúng
+vận động quyên góp
+vận động viên
+vận dụng
+vận mệnh
+vận may
+# ---- Đơn vị hành chính, địa danh ----
+tỉnh
+tỉnh bến tre
+tỉnh ủy
+tỉnh ủy bến tre
+tỉnh đoàn
+tỉnh đội
+tỉnh thành
+tỉnh lộ
+ủy ban nhân dân
+ủy ban nhân dân tỉnh
+ủy ban nhân dân tỉnh bến tre
+ủy ban nhân dân huyện
+ủy ban nhân dân xã
+ủy ban nhân dân thành phố
+ủy ban nhân dân phường
+ủy ban nhân dân thị trấn
+ủy ban nhân dân cấp tỉnh
+ủy ban nhân dân cấp huyện
+ủy ban nhân dân cấp xã
+ủy ban mặt trận tổ quốc việt nam
+ủy ban mặt trận tổ quốc
+ủy ban thường vụ quốc hội
+ủy ban kiểm tra
+ủy ban dân tộc
+ủy ban quốc gia
+ủy ban chứng khoán
+ủy ban về
+ủy quyền
+ủy viên
+ủy viên ban chấp hành
+ủy viên ban thường vụ
+ủy viên thường trực
+ủy viên hội đồng
+ủy viên trung ương
+ủy thác
+ủy nhiệm
+chủ tịch
+chủ tịch ủy ban nhân dân
+chủ tịch ủy ban nhân dân tỉnh
+chủ tịch hội đồng nhân dân
+chủ tịch nước
+chủ tịch quốc hội
+chủ tịch công đoàn
+chủ tịch hội
+chủ tịch mặt trận tổ quốc
+chủ tịch hội đồng
+chủ tịch hội liên hiệp phụ nữ
+chủ trì
+chủ trì phối hợp
+chủ trương
+chủ trương đầu tư
+chủ đầu tư
+chủ nhiệm
+chủ nhiệm đề tài
+chủ nhiệm ủy ban
+chủ nhiệm văn phòng
+chủ quản
+chủ yếu
+chủ động
+chủ đề
+chủ sở hữu
+chủ nhà
+chủ hộ
+chủ tọa
+chủ thể
+chủ lực
+chủ nghĩa
+phó chủ tịch
+phó chủ tịch ủy ban nhân dân
+phó chủ tịch thường trực
+phó giám đốc
+phó giám đốc sở
+phó trưởng phòng
+phó chánh văn phòng
+phó bí thư
+phó bí thư thường trực
+phó thủ tướng
+phó thủ tướng chính phủ
+phó hiệu trưởng
+phó chủ nhiệm
+phó tổng giám đốc
+phó viện trưởng
+phó cục trưởng
+phó chi cục trưởng
+phó ban
+phó trưởng ban
+phó tổ trưởng
+phó đội trưởng
+chánh văn phòng
+chánh thanh tra
+chánh án
+chánh án tòa án nhân dân
+trưởng phòng
+trưởng ban
+trưởng ban chỉ đạo
+trưởng ban tổ chức
+trưởng đoàn
+trưởng ấp
+trưởng thôn
+trưởng khu phố
+trưởng công an
+trưởng khoa
+trưởng bộ môn
+trưởng chi nhánh
+trưởng tổ
+trưởng nhóm
+trưởng đại diện
+trưởng trạm
+trưởng đài
+trưởng đoàn đại biểu
+thủ trưởng
+thủ trưởng cơ quan
+thủ trưởng đơn vị
+thủ tướng
+thủ tướng chính phủ
+thủ tục
+thủ tục hành chính
+thủ tục hải quan
+thủ tục đầu tư
+thủ tục đăng ký
+thủ tục giải quyết
+thủ tục cấp phép
+thủ tục xét duyệt
+thủ tục thanh toán
+thủ tục kế toán
+thủ công
+thủ đô
+thủ quỹ
+thủ kho
+thủ phạm
+thủ đoạn
+thủ khoa
+huyện
+huyện ủy
+huyện đội
+huyện đoàn
+huyện đảo
+huyện ba tri
+huyện bình đại
+huyện châu thành
+huyện chợ lách
+huyện giồng trôm
+huyện mỏ cày bắc
+huyện mỏ cày nam
+huyện thạnh phú
+thành phố bến tre
+thành phố
+thành phố hồ chí minh
+thành phố hà nội
+thành phố cần thơ
+thành phố đà nẵng
+thành phố hải phòng
+thành phố trực thuộc trung ương
+thành phố thuộc tỉnh
+thành ủy
+thành đoàn
+thành lập
+thành lập ban
+thành lập hội đồng
+thành lập tổ
+thành lập đoàn
+thành lập đoàn kiểm tra
+thành lập ban chỉ đạo
+thành lập tổ công tác
+thành lập hội đồng tuyển dụng
+thành viên
+thành viên ban chỉ đạo
+thành viên hội đồng
+thành viên tổ công tác
+thành phần
+thành phần tham dự
+thành phần hồ sơ
+thành phần kinh tế
+thành tích
+thành tích xuất sắc
+thành tích đạt được
+thành công
+thành quả
+thành tựu
+thành phố trực thuộc
+thành thị
+thành ngữ
+thành phẩm
+thành tiền
+thành lập mới
+thành lập lại
+thị xã
+thị trấn
+thị trường
+thị trường lao động
+thị trường tài chính
+thị trường bất động sản
+thị thực
+thị phạm
+thị sát
+thị lực
+xã
+xã phường thị trấn
+xã mỏ cày
+xã tân thành bình
+xã thạnh phú
+xã an thạnh
+xã phước hiệp
+xã minh đức
+xã định thủy
+xã hương mỹ
+xã tân phú tây
+xã thành an
+xã khánh thạnh tân
+xã cẩm sơn
+xã nhuận phú tân
+xã phú mỹ
+xã ngãi đăng
+xã thạnh ngãi
+xã phước mỹ trung
+xã tân bình
+xã tân hội
+xã tân lợi thạnh
+xã tân thiềng
+xã bình thắng
+xã bình khánh
+xã vĩnh thành
+xã tân xuân
+xã hưng nhượng
+xã mỹ chánh
+xã tam phước
+phường
+phường phú khương
+phường phú tân
+phường 1
+phường 2
+phường 3
+phường 4
+phường 5
+phường 6
+phường 7
+phường 8
+phường an hội
+phường sơn đông
+phường phú thọ
+phường bến tre
+phường phú hưng
+phường bình phú
+phường tân thủy
+phường mỹ thạnh
+phường phú tân
+ấp
+ấp 1
+ấp 2
+ấp 3
+ấp 4
+ấp 5
+ấp 6
+ấp 7
+ấp 8
+ấp 9
+ấp 10
+khu phố
+khu phố 1
+khu phố 2
+khu phố 3
+khu vực
+khu vực nông thôn
+khu vực biên giới
+khu vực đô thị
+khu vực miền núi
+khu công nghiệp
+khu công nghiệp giao long
+khu công nghiệp an hiệp
+khu công nghiệp phong nẫm
+khu công nghiệp châu giang
+khu chế xuất
+khu kinh tế
+khu dân cư
+khu du lịch
+khu bảo tồn
+khu di tích
+khu tái định cư
+khu đô thị
+khu hành chính
+khu nhà ở
+khu điều trị
+khu vui chơi
+khu vực kinh tế
+mỏ cày bắc
+mỏ cày nam
+mỏ cày
+ba tri
+bình đại
+châu thành
+chợ lách
+giồng trôm
+thạnh phú
+bến tre
+cổ chiên
+hàm luông
+sông tiền
+sông hậu
+sông mê kông
+đồng bằng sông cửu long
+đồng bằng sông cửu long
+miền tây
+miền nam
+miền bắc
+miền trung
+miền núi
+việt nam
+nước cộng hòa xã hội chủ nghĩa việt nam
+trung ương
+trung ương đảng
+trung quốc
+hoa kỳ
+nhật bản
+hàn quốc
+singapore
+thái lan
+campuchia
+lào
+liên hợp quốc
+liên minh châu âu
+liên bang nga
+# ---- Pháp luật, Đảng, đoàn thể ----
+pháp luật
+pháp luật lao động
+pháp luật hiện hành
+pháp luật về
+pháp luật việt nam
+pháp lý
+pháp lệnh
+pháp chế
+pháp nhân
+pháp quy
+pháp y
+pháp quyền
+pháp định
+pháp trị
+phổ biến giáo dục pháp luật
+phổ biến pháp luật
+phổ biến
+phổ thông
+phổ cập
+phổ cập giáo dục
+phổ cập giáo dục tiểu học
+phổ cập giáo dục mầm non
+phổ biến kiến thức
+luật
+luật lao động
+luật lưu trữ
+luật đất đai
+luật xây dựng
+luật đấu thầu
+luật bảo hiểm xã hội
+luật bảo hiểm y tế
+luật người cao tuổi
+luật người khuyết tật
+luật trẻ em
+luật thi đua khen thưởng
+luật cán bộ công chức
+luật viên chức
+luật tổ chức chính quyền địa phương
+luật ngân sách nhà nước
+luật doanh nghiệp
+luật đầu tư
+luật thuế
+luật giáo dục
+luật bình đẳng giới
+luật phòng chống tham nhũng
+luật xử lý vi phạm hành chính
+luật tố tụng
+luật hình sự
+luật dân sự
+luật hôn nhân và gia đình
+luật khiếu nại
+luật tố cáo
+luật tiếp cận thông tin
+luật an toàn vệ sinh lao động
+luật việc làm
+luật dạy nghề
+luật giao thông đường bộ
+luật bảo vệ môi trường
+luật sư
+luật gia
+luật định
+luật pháp
+bộ luật
+bộ luật lao động
+bộ luật dân sự
+bộ luật hình sự
+bộ luật tố tụng
+điều
+điều 1
+điều 2
+điều 3
+khoản
+khoản 1
+khoản 2
+điểm a
+điểm b
+điểm c
+điểm d
+điểm đ
+theo điểm
+theo khoản
+theo điều
+theo quy định tại khoản
+theo quy định tại điều
+tại khoản
+tại điểm
+tại điều
+chương
+chương i
+chương ii
+chương iii
+mục
+phụ lục
+phụ lục kèm theo
+phụ lục i
+phụ lục ii
+phụ cấp
+phụ cấp chức vụ
+phụ cấp thâm niên
+phụ cấp khu vực
+phụ cấp trách nhiệm
+phụ cấp ưu đãi
+phụ cấp độc hại
+phụ cấp kiêm nhiệm
+phụ nữ
+phụ trách
+phụ trách chung
+phụ trách công tác
+phụ lục văn bản
+phụ trợ
+phụ huynh
+phụ huynh học sinh
+vi phạm
+vi phạm hành chính
+vi phạm pháp luật
+vi phạm kỷ luật
+vi phạm quy định
+vi phạm hợp đồng
+vi phạm nghiêm trọng
+xử lý
+xử lý vi phạm
+xử lý vi phạm hành chính
+xử lý kỷ luật
+xử lý văn bản
+xử lý hồ sơ
+xử lý công việc
+xử lý nghiêm
+xử lý kịp thời
+xử lý dứt điểm
+xử lý rác thải
+xử lý nước thải
+xử phạt
+xử phạt vi phạm hành chính
+xử phạt hành chính
+xử phạt nghiêm
+xử trí
+xử án
+khiếu nại
+khiếu nại tố cáo
+khiếu nại và tố cáo
+khiếu kiện
+khiếu kiện đông người
+khiếu nại lần đầu
+giải quyết khiếu nại
+giải quyết khiếu nại tố cáo
+tố cáo
+tố tụng
+tố tụng hành chính
+tố tụng dân sự
+tố tụng hình sự
+tiếp công dân
+tiếp công dân định kỳ
+tiếp dân
+tiếp nhận
+tiếp nhận hồ sơ
+tiếp nhận và trả kết quả
+tiếp nhận và giải quyết
+tiếp nhận văn bản
+tiếp nhận thông tin
+tiếp nhận công dân
+tiếp nhận đơn thư
+tiếp nhận phản ánh kiến nghị
+tiếp thu
+tiếp thu ý kiến
+tiếp tục
+tiếp tục thực hiện
+tiếp tục triển khai
+tiếp tục đẩy mạnh
+tiếp tục nâng cao
+tiếp tục hoàn thiện
+tiếp tục duy trì
+tiếp tục phát huy
+tiếp cận
+tiếp cận thông tin
+tiếp cận dịch vụ
+tiếp cận giáo dục
+tiếp xúc
+tiếp xúc cử tri
+tiếp đón
+tiếp sức
+tiếp viên
+tiếp nối
+tiếp quản
+tiếp thị
+trả lời
+trả lời kiến nghị
+trả lời chất vấn
+trả lời cử tri
+trả lời công dân
+trả lời văn bản
+trả kết quả
+trả lương
+trả nợ
+trả lại
+trả tiền
+trả phép
+trả hồ sơ
+phản ánh
+phản ánh kiến nghị
+phản hồi
+phản biện
+phản ứng
+phản đối
+phản bác
+phản ánh của
+kiến nghị
+kiến nghị cử tri
+kiến nghị của cử tri
+kiến nghị đề xuất
+kiến nghị xử lý
+kiến nghị giải quyết
+kiến nghị sửa đổi bổ sung
+kiến nghị thanh tra
+kiến thức
+kiến thức chuyên môn
+kiến thức quản lý nhà nước
+kiến thức pháp luật
+kiến trúc
+kiến tạo
+kiến thiết
+kiến giải
+cử tri
+cử tri đại diện
+cử tri tỉnh
+cử nhân
+cử đi học
+cử cán bộ
+cử người
+cử đại biểu
+cử tham dự
+đại biểu
+đại biểu quốc hội
+đại biểu hội đồng nhân dân
+đại biểu dự
+đại biểu tham dự
+đại biểu đại hội
+đại hội
+đại hội đảng
+đại hội đại biểu
+đại hội công đoàn
+đại hội đoàn
+đại hội hội phụ nữ
+đại hội nhiệm kỳ
+đại hội thi đua yêu nước
+đại hội thể dục thể thao
+đại hội cổ đông
+đại diện
+đại diện cho
+đại diện theo pháp luật
+đại diện cơ quan
+đại học
+đại học quốc gia
+đại học cần thơ
+đại học trà vinh
+đại học tiền giang
+đại cương
+đại chúng
+đại dịch
+đại lý
+đại tá
+đại úy
+đại tướng
+đại đoàn kết
+đại đoàn kết toàn dân tộc
+đại sứ
+đại sứ quán
+đảng
+đảng bộ
+đảng bộ tỉnh
+đảng bộ cơ sở
+đảng bộ khối
+đảng viên
+đảng ủy
+đảng cộng sản việt nam
+đảng đoàn
+đảng cầm quyền
+đảng phí
+đoàn
+đoàn thể
+đoàn thanh niên
+đoàn thanh niên cộng sản hồ chí minh
+đoàn viên
+đoàn viên công đoàn
+đoàn viên thanh niên
+đoàn kiểm tra
+đoàn công tác
+đoàn giám sát
+đoàn đại biểu
+đoàn đại biểu quốc hội
+đoàn thanh tra
+đoàn kết
+đoàn tụ
+đoàn xiếc
+đoàn ca múa
+đoàn văn công
+mặt trận
+mặt trận tổ quốc
+mặt trận tổ quốc việt nam
+mặt trận tổ quốc việt nam tỉnh
+mặt trận tổ quốc việt nam cấp xã
+mặt bằng
+mặt trước
+mặt sau
+mặt hàng
+mặt tích cực
+mặt hạn chế
+mặt khác
+mặt nước
+mặt đường
+cựu chiến binh
+cựu giáo chức
+cựu thanh niên xung phong
+cựu tù chính trị
+cách mạng
+cách mạng công nghiệp
+cách mạng tháng tám
+cách mạng khoa học kỹ thuật
+cách thức
+cách làm
+cách tính
+cách chức
+cách ly
+cách ly y tế
+kháng chiến
+kháng chiến chống pháp
+kháng chiến chống mỹ
+kháng chiến chống mỹ cứu nước
+kháng chiến chống mỹ cứu nước
+kháng chiến chống mỹ
+kháng nghị
+kháng cáo
+kháng thể
+kháng sinh
+kháng cự
+chiến sĩ
+chiến sĩ thi đua
+chiến sĩ thi đua cấp tỉnh
+chiến sĩ thi đua cơ sở
+chiến sĩ thi đua toàn quốc
+chiến sĩ cách mạng
+chiến sĩ công an
+chiến thắng
+chiến lược
+chiến lược phát triển
+chiến lược quốc gia
+chiến dịch
+chiến tranh
+chiến trường
+chiến đấu
+chiến công
+chiến binh
+chiến khu
+chiến hạm
+chiến thuật
+quân đội
+quân đội nhân dân
+quân nhân
+quân khu
+quân sự
+quân sự địa phương
+quân y
+quân dân
+quân khu 9
+bộ đội
+bộ đội biên phòng
+bộ chỉ huy quân sự
+bộ chỉ huy quân sự tỉnh
+bộ chỉ huy
+bộ công an
+bộ nội vụ
+bộ tài chính
+bộ giáo dục và đào tạo
+bộ y tế
+bộ kế hoạch và đầu tư
+bộ tư pháp
+bộ thông tin và truyền thông
+bộ nông nghiệp và phát triển nông thôn
+bộ tài nguyên và môi trường
+bộ giao thông vận tải
+bộ xây dựng
+bộ trưởng
+bộ máy
+bộ máy nhà nước
+bộ máy tổ chức
+bộ phận
+bộ phận một cửa
+bộ phận tiếp nhận và trả kết quả
+bộ phận văn thư
+bộ phận lưu trữ
+bộ phận kế toán
+bộ môn
+bộ sưu tập
+bộ hồ sơ
+bộ tiêu chí
+bộ tiêu chuẩn
+bộ chỉ số
+bộ thủ tục hành chính
+bộ quy tắc
+một cửa
+một cửa liên thông
+một cửa điện tử
+cơ chế một cửa
+cơ chế
+cơ chế chính sách
+cơ chế phối hợp
+cơ chế tự chủ
+cơ chế giám sát
+cơ chế quản lý
+cơ cấu
+cơ cấu tổ chức
+cơ cấu lại
+cơ cấu lao động
+cơ cấu kinh tế
+cơ cấu nguồn vốn
+cơ cấu nhân sự
+cơ cấu cây trồng
+cơ hội
+cơ hội việc làm
+cơ khí
+cơ động
+cơ bản
+cơ sở
+cơ quan đơn vị địa phương
+cải cách
+cải cách hành chính
+cải cách thủ tục hành chính
+cải cách tiền lương
+cải cách tư pháp
+cải cách bộ máy
+cải thiện
+cải thiện môi trường đầu tư
+cải tiến
+cải tạo
+cải tạo nâng cấp
+cải tạo sửa chữa
+cải chính
+cải tổ
+nâng cao
+nâng cao chất lượng
+nâng cao năng lực
+nâng cao hiệu quả
+nâng cao nhận thức
+nâng cao trình độ
+nâng cao đời sống
+nâng cao hiệu lực hiệu quả
+nâng cao chất lượng nguồn nhân lực
+nâng cấp
+nâng cấp sửa chữa
+nâng cấp mở rộng
+nâng mức
+nâng chuẩn
+tăng cường
+tăng cường công tác
+tăng cường chỉ đạo
+tăng cường kiểm tra
+tăng cường quản lý
+tăng cường giám sát
+tăng cường phối hợp
+tăng cường trách nhiệm
+tăng cường năng lực
+tăng cường biện pháp
+tăng cường tuyên truyền
+tăng cường ứng dụng
+tăng trưởng
+tăng trưởng kinh tế
+tăng trưởng bền vững
+tăng thu
+tăng chi
+tăng giá
+tăng lương
+tăng ca
+tăng thêm
+tăng tốc
+tăng dần
+tăng mạnh
+đẩy mạnh
+đẩy mạnh tuyên truyền
+đẩy mạnh ứng dụng
+đẩy mạnh cải cách
+đẩy mạnh thực hiện
+đẩy mạnh công tác
+đẩy nhanh
+đẩy nhanh tiến độ
+đẩy lùi
+đảm bảo
+đảm bảo an toàn
+đảm bảo chất lượng
+đảm bảo tiến độ
+đảm bảo quyền lợi
+đảm nhiệm
+đảm nhận
+đảm đương
+đảm bảo an ninh
+đảm bảo an sinh xã hội
+đảm bảo an toàn giao thông
+nhiệm vụ
+nhiệm vụ trọng tâm
+nhiệm vụ chính trị
+nhiệm vụ được giao
+nhiệm vụ chủ yếu
+nhiệm vụ giải pháp
+nhiệm vụ và giải pháp
+nhiệm vụ trọng tâm năm
+nhiệm vụ thường xuyên
+nhiệm vụ đột xuất
+nhiệm vụ cụ thể
+nhiệm kỳ
+nhiệm kỳ này
+nhiệm kỳ qua
+nhiệm kỳ mới
+nhiệm sở
+nhiệm ý
+giải pháp
+giải pháp thực hiện
+giải pháp phòng ngừa
+giải pháp chủ yếu
+giải pháp trọng tâm
+giải pháp đồng bộ
+giải pháp tăng cường
+giải pháp nâng cao
+giải pháp phát triển
+giải pháp tổ chức thực hiện
+giải pháp cụ thể
+giải pháp khả thi
+giải pháp kỹ thuật
+giải pháp công nghệ
+giải pháp khắc phục
+giải quyết
+giải quyết thủ tục hành chính
+giải quyết chế độ
+giải quyết kiến nghị
+giải quyết công việc
+giải quyết dứt điểm
+giải quyết theo thẩm quyền
+giải quyết hồ sơ
+giải quyết tranh chấp
+giải quyết việc làm
+giải quyết tồn đọng
+giải thích
+giải trình
+giải thưởng
+giải thể
+giải phóng
+giải phóng mặt bằng
+giải ngân
+giải ngân vốn
+giải ngân vốn đầu tư công
+giải đáp
+giải đáp thắc mắc
+giải tỏa
+giải trí
+giải thể thao
+giải nhất
+giải nhì
+giải ba
+giải khuyến khích
+giải tán
+biện pháp
+biện pháp cụ thể
+biện pháp phòng ngừa
+biện pháp xử lý
+biện pháp khắc phục
+biện pháp thực hiện
+biện pháp quản lý
+biện pháp kỹ thuật
+biện pháp thi công
+biện pháp bảo đảm
+biện pháp ngăn chặn
+biện pháp hành chính
+biện pháp phòng chống
+biện luận
+biện chứng
+biện hộ
+# ---- Cụm thường gặp trong trích yếu văn bản ----
+về việc
+về việc đề nghị
+về việc phê duyệt
+về việc thành lập
+về việc ban hành
+về việc triển khai
+về việc tổ chức
+về việc thực hiện
+về việc cử
+về việc cho phép
+về việc cấp
+về việc điều chỉnh
+về việc bổ sung
+về việc giao
+về việc khen thưởng
+về việc công nhận
+về việc hỗ trợ
+về việc gia hạn
+về việc tăng cường
+về việc báo cáo
+về việc kiện toàn
+về việc đăng ký
+về việc xin chủ trương
+về việc chuyển
+về việc trả lời
+về việc xác nhận
+về việc đính chính
+về việc hướng dẫn
+về việc sửa đổi
+về việc thanh toán
+về việc tạm ứng
+về việc nghiệm thu
+về việc phân bổ
+về việc giao dự toán
+về việc điều động
+về việc bổ nhiệm
+về việc nghỉ hưu
+về việc nâng bậc lương
+về việc thực hiện chế độ
+về việc công khai
+về việc xử lý
+về việc giải quyết
+về việc tiêu hủy
+về việc lập
+về việc xây dựng
+về việc rà soát
+về việc kiểm tra
+về việc tổng hợp
+về việc chuẩn bị
+về việc đẩy mạnh
+về việc phối hợp
+về việc cung cấp
+về việc gửi
+về việc mời
+về việc tham gia
+về việc sử dụng
+về việc đầu tư
+về việc mua sắm
+về việc bàn giao
+về việc tiếp nhận
+về việc cấp phát
+v/v
+v/v đề nghị
+trên địa bàn
+trên địa bàn tỉnh
+trên địa bàn tỉnh bến tre
+trên địa bàn huyện
+trên địa bàn xã
+trên địa bàn thành phố
+trên địa bàn các huyện
+trên địa bàn quản lý
+trên địa bàn tỉnh năm
+trong năm
+trong năm học
+trong thời gian
+trong thời gian tới
+trong giai đoạn
+trong tháng
+trong quý
+trong kỳ
+trong nước
+trong lĩnh vực
+trong phạm vi
+trong trường hợp
+trong đó
+trong khi
+trong quá trình
+trong quá trình thực hiện
+trong công tác
+trong hoạt động
+đối với
+đối với các
+đối với người
+đối với hồ sơ
+đối với cán bộ
+đối với công tác
+đối với trường hợp
+đối với đơn vị
+đối với những
+đối ngoại
+đối nội
+đối tượng
+đối tượng chính sách
+đối tượng bảo trợ xã hội
+đối tượng được hưởng
+đối tượng áp dụng
+đối tượng thụ hưởng
+đối tượng ưu tiên
+đối tượng tuyển dụng
+đối tượng tham gia
+đối tượng khó khăn
+đối chiếu
+đối thoại
+đối ứng
+đối tác
+đối phó
+tình hình
+tình hình thực hiện
+tình hình kinh tế xã hội
+tình hình an ninh trật tự
+tình hình tuyển dụng
+tình hình lao động
+tình hình giải quyết
+tình hình thu chi
+tình hình hoạt động
+tình hình triển khai
+tình hình dịch bệnh
+tình hình thiên tai
+tình hình sản xuất
+tình hình đời sống
+tình hình nhân sự
+tình hình tài chính
+tình hình thu nhập
+tình hình chung
+tình hình mới
+tình hình thực tế
+tình hình hiện nay
+tình hình việc làm
+tình trạng
+tình trạng sức khỏe
+tình trạng hôn nhân
+tình nguyện
+tình nguyện viên
+tình nghĩa
+tình thương
+tình huống
+tình cảm
+tình báo
+kết quả thực hiện nhiệm vụ
+nhu cầu
+nhu cầu đào tạo
+nhu cầu học nghề
+nhu cầu việc làm
+nhu cầu sử dụng
+nhu cầu nhân lực
+nhu cầu thực tế
+nhu cầu thiết yếu
+nhu cầu vốn
+nhu cầu kinh phí
+khảo sát
+khảo sát nhu cầu
+khảo sát nhu cầu đào tạo
+khảo sát thực tế
+khảo sát địa hình
+khảo sát hiện trạng
+khảo sát đánh giá
+khảo sát thị trường
+khảo sát lấy ý kiến
+khảo sát ý kiến
+khảo sát việc làm
+khảo sát thu thập
+khảo sát điều tra
+khảo sát chất lượng
+khảo sát lập dự án
+khảo cứu
+khảo thí
+khảo nghiệm
+khảo cổ
+nghiệp vụ
+nghiệp vụ chuyên môn
+nghiệp vụ công tác
+nghiệp vụ văn thư
+nghiệp vụ lưu trữ
+nghiệp vụ hành nghề
+nghiệp vụ công chứng
+nghiệp vụ kế toán
+nghiệp vụ thanh tra
+nghiệp vụ quản lý
+nghiệp vụ sư phạm
+nghiệp vụ thống kê
+nghiệp vụ tín dụng
+nghiệp vụ ngân hàng
+nghiệp vụ hành chính
+nghiệp vụ tổ chức
+nghiệp vụ cán bộ
+nghiệp đoàn
+nghiệp dư
+hành nghề
+hành nghề luật sư
+hành nghề công chứng
+hành nghề y
+hành nghề khám chữa bệnh
+hành nghề dược
+hành nghề kế toán
+hành nghề tư vấn
+hành chính
+hành chính công
+hành chính sự nghiệp
+hành chính nhà nước
+hành chính quản trị
+hành chính tư pháp
+hành chính tổng hợp
+hành chính văn phòng
+hành chính nhân sự
+hành chính một cửa
+hành động
+hành lang
+hành lang pháp lý
+hành trình
+hành vi
+hành vi vi phạm
+hành khách
+hành quyết
+hành tinh
+hành quân
+hành lý
+nghề nghiệp
+nghề nghiệp chuyên môn
+nghề cá
+nghề truyền thống
+nghề thủ công
+nghề làng nghề
+làng nghề
+làng nghề truyền thống
+làng nghề dừa
+làng nghề kẹo dừa
+làng văn hóa
+làng quê
+làng xã
+dừa
+cây dừa
+trái dừa
+kẹo dừa
+nước dừa
+sản phẩm dừa
+sản phẩm ocop
+chương trình ocop
+chương trình mục tiêu
+chương trình mục tiêu quốc gia
+chương trình mục tiêu quốc gia giảm nghèo bền vững
+chương trình mục tiêu quốc gia xây dựng nông thôn mới
+chương trình mục tiêu quốc gia phát triển kinh tế xã hội vùng đồng bào dân tộc thiểu số
+chương trình hành động
+chương trình công tác
+chương trình phối hợp
+chương trình đào tạo
+chương trình tổng thể
+chương trình phát triển
+chương trình đề án
+chương trình hỗ trợ
+chương trình dạy nghề
+chương trình giáo dục
+chương trình giáo dục phổ thông
+chương trình khung
+chương trình nghị sự
+chương trình hội nghị
+chương trình làm việc
+chương trình kiểm tra
+chương trình giám sát
+chương trình tập huấn
+chương trình bồi dưỡng
+chương trình hành động quốc gia
+chương trình quốc gia
+chương trình truyền hình
+chương trình nghệ thuật
+chương trình phần mềm
+chương trình ứng dụng
+tập huấn
+tập huấn nghiệp vụ
+tập huấn công tác
+tập huấn chuyên môn
+tập huấn kỹ năng
+tập huấn cán bộ
+tập huấn giáo viên
+tập huấn hướng dẫn
+tập huấn phổ biến
+tập huấn bồi dưỡng
+tập huấn cho cán bộ
+tập huấn văn thư lưu trữ
+tập huấn quản lý
+tập huấn phòng chống
+tập huấn triển khai
+tập huấn trực tuyến
+tập huấn tại chỗ
+tập sự
+tập thể
+tập thể lãnh đạo
+tập thể cán bộ
+tập thể lao động xuất sắc
+tập thể và cá nhân
+tập trung
+tập trung chỉ đạo
+tập trung nguồn lực
+tập quán
+tập đoàn
+tập đoàn kinh tế
+tập hợp
+tập luyện
+tập tục
+tập san
+tập hồ sơ
+tập tài liệu
+tập thơ
+tập đọc
+tập viết
+tập thể dục
+học sinh
+học sinh giỏi
+học sinh sinh viên
+học sinh khuyết tật
+học sinh nghèo
+học sinh trung học
+học sinh tiểu học
+học sinh mầm non
+học sinh lớp
+học sinh dân tộc
+học sinh bán trú
+học sinh nội trú
+học phí
+học phí và các khoản thu
+học bổng
+học bổng khuyến khích học tập
+học tập
+học tập và làm theo tấm gương đạo đức hồ chí minh
+học tập suốt đời
+học tập kinh nghiệm
+học tập nghiên cứu
+học viên
+học viên cao học
+học viên học nghề
+học vấn
+học vị
+học hàm
+học kỳ
+học kỳ i
+học kỳ ii
+học nghề
+học thuật
+học lực
+học sinh phổ thông
+năm học
+năm học mới
+năm học này
+năm học qua
+năm học tới
+năm học hiện tại
+năm học trước
+năm tài chính
+năm ngân sách
+năm báo cáo
+năm kế hoạch
+năm sau
+năm trước
+năm nay
+năm qua
+năm tới
+năm gần đây
+năm thứ
+năm thứ nhất
+năm thứ hai
+năm công tác
+năm đầu
+năm cuối
+năm nhuận
+năm âm lịch
+năm dương lịch
+quý
+quý i
+quý ii
+quý iii
+quý iv
+quý tỵ
+quý mão
+quý sửu
+quý hợi
+quý dậu
+quý mùi
+quý ông
+quý bà
+quý vị
+quý khách
+quý báu
+quý trọng
+quý cơ quan
+quý đơn vị
+quý công ty
+giáp tý
+giáp tuất
+giáp thân
+giáp ngọ
+giáp thìn
+giáp dần
+ất sửu
+ất hợi
+ất dậu
+ất mùi
+ất tỵ
+ất mão
+bính dần
+bính tý
+bính tuất
+bính thân
+bính ngọ
+bính thìn
+đinh mão
+đinh sửu
+đinh hợi
+đinh dậu
+đinh mùi
+đinh tỵ
+mậu thìn
+mậu tý
+mậu tuất
+mậu thân
+mậu ngọ
+mậu dần
+kỷ tỵ
+kỷ mão
+kỷ sửu
+kỷ hợi
+kỷ dậu
+kỷ mùi
+canh ngọ
+canh dần
+canh thìn
+canh tý
+canh tuất
+canh thân
+tân mùi
+tân mão
+tân sửu
+tân hợi
+tân dậu
+tân tỵ
+nhâm thân
+nhâm dần
+nhâm thìn
+nhâm tý
+nhâm tuất
+nhâm ngọ
+quý tỵ
+năm quý tỵ
+năm giáp thìn
+năm ất tỵ
+năm bính ngọ
+năm canh tý
+năm tân sửu
+năm nhâm dần
+năm quý mão
+tháng
+tháng giêng
+tháng chạp
+tháng một
+tháng hai
+tháng ba
+tháng tư
+tháng năm
+tháng sáu
+tháng bảy
+tháng tám
+tháng chín
+tháng mười
+tháng mười một
+tháng mười hai
+tháng đầu năm
+tháng cuối năm
+tháng cao điểm
+tháng hành động
+tháng công nhân
+tháng thanh niên
+tháng nhân đạo
+tháng an toàn vệ sinh lao động
+tháng vệ sinh an toàn thực phẩm
+tuần
+tuần lễ
+tuần làm việc
+tuần đầu
+tuần cuối
+tuần lễ quốc gia
+tuần lễ an toàn vệ sinh lao động
+quốc gia
+quốc hội
+quốc phòng
+quốc phòng an ninh
+quốc tế
+quốc tịch
+quốc kỳ
+quốc huy
+quốc ca
+quốc lộ
+quốc gia
+quốc doanh
+quốc khánh
+quốc hội khóa
+quốc hội việt nam
+quốc tế lao động
+chính phủ
+chính phủ điện tử
+chính quyền
+chính quyền địa phương
+chính quyền số
+chính quyền cơ sở
+chính quyền các cấp
+chính trị
+chính trị xã hội
+chính trị tư tưởng
+chính trị viên
+chính xác
+chính thức
+chính sách và pháp luật
+chính đáng
+chính tả
+chính kiến
+chính danh
+chính ngạch
+chính ngọ
+chính phủ nước
+cộng hòa
+cộng hòa xã hội chủ nghĩa
+độc lập
+độc lập tự do hạnh phúc
+độc lập tự do
+độc quyền
+độc hại
+độc giả
+độc thân
+độc đáo
+độc lập tự chủ
+hạnh phúc
+hạnh kiểm
+hạnh phúc gia đình
+tự do
+tự chủ
+tự chủ tài chính
+tự chủ tài chính đơn vị sự nghiệp
+tự chủ tự chịu trách nhiệm
+tự kiểm tra
+tự kiểm điểm
+tự đánh giá
+tự nguyện
+tự nhiên
+tự động
+tự động hóa
+tự quản
+tự học
+tự phê bình
+tự phê bình và phê bình
+tự vệ
+tự do hóa
+tự tin
+tự túc
+tự sửa
+tự ý
+tự giác
+tự hào
+tự thân
+tự lực
+tự lập
+# ======== MỞ RỘNG: CỤM TỪ DÀI, MẪU TRÍCH YẾU VĂN BẢN ========
+báo cáo kết quả thực hiện nhiệm vụ năm
+báo cáo kết quả thực hiện nhiệm vụ công tác tháng
+báo cáo kết quả thực hiện nhiệm vụ trọng tâm
+báo cáo tình hình thực hiện nhiệm vụ phát triển kinh tế xã hội
+báo cáo tình hình thực hiện kế hoạch đầu tư công
+báo cáo tình hình thực hiện dự toán ngân sách nhà nước
+báo cáo tổng kết công tác năm và phương hướng nhiệm vụ năm
+báo cáo sơ kết công tác sáu tháng đầu năm
+báo cáo sơ kết công tác sáu tháng đầu năm và phương hướng nhiệm vụ sáu tháng cuối năm
+báo cáo tổng kết công tác thi đua khen thưởng
+báo cáo tổng kết công tác cải cách hành chính
+báo cáo tổng kết công tác văn thư lưu trữ
+báo cáo tổng kết thực hiện chương trình mục tiêu quốc gia
+báo cáo công tác phòng chống thiên tai và tìm kiếm cứu nạn
+báo cáo công tác giải quyết khiếu nại tố cáo
+báo cáo công tác tiếp công dân và giải quyết đơn thư khiếu nại tố cáo
+báo cáo công tác phòng chống tham nhũng
+báo cáo công tác quản lý nhà nước về lao động
+báo cáo công tác người có công với cách mạng
+báo cáo công tác bảo trợ xã hội và bảo vệ chăm sóc trẻ em
+báo cáo công tác giảm nghèo bền vững
+báo cáo công tác dạy nghề và giải quyết việc làm
+báo cáo công tác an toàn vệ sinh lao động
+báo cáo công tác bình đẳng giới và vì sự tiến bộ của phụ nữ
+báo cáo công tác phòng chống tệ nạn xã hội
+báo cáo công tác cai nghiện ma túy
+báo cáo số liệu thống kê lao động việc làm
+báo cáo số liệu hộ nghèo hộ cận nghèo
+báo cáo giải trình kết quả thực hiện
+báo cáo thẩm tra dự án đầu tư
+báo cáo kinh tế kỹ thuật xây dựng công trình
+báo cáo đánh giá tác động môi trường
+báo cáo đề xuất chủ trương đầu tư
+báo cáo nghiên cứu khả thi dự án đầu tư xây dựng
+báo cáo quyết toán vốn đầu tư dự án hoàn thành
+báo cáo kết quả kiểm tra việc thực hiện
+báo cáo kết quả giám sát chuyên đề
+báo cáo kết quả khảo sát nhu cầu đào tạo
+báo cáo kết quả rà soát hộ nghèo hộ cận nghèo
+báo cáo kết quả tuyển dụng công chức viên chức
+báo cáo tình hình tuyển dụng giáo viên trên địa bàn tỉnh
+báo cáo tình hình đời sống nhân dân
+báo cáo tình hình an ninh trật tự
+báo cáo tình hình thiên tai và thiệt hại
+báo cáo nhanh tình hình thiệt hại do thiên tai
+tờ trình về việc đề nghị phê duyệt kế hoạch
+tờ trình về việc đề nghị phê duyệt dự toán kinh phí
+tờ trình về việc đề nghị ban hành quyết định
+tờ trình về việc đề nghị thành lập hội đồng
+tờ trình về việc đề nghị khen thưởng
+tờ trình về việc xin chủ trương đầu tư
+tờ trình về việc xin ý kiến chỉ đạo
+tờ trình về việc đề nghị bổ sung kinh phí
+tờ trình về việc đề nghị điều chỉnh kế hoạch
+tờ trình đề nghị phê duyệt quyết toán
+quyết định về việc ban hành quy chế làm việc
+quyết định về việc ban hành quy chế hoạt động
+quyết định về việc ban hành quy chế văn thư lưu trữ
+quyết định về việc ban hành quy chế chi tiêu nội bộ
+quyết định về việc ban hành kế hoạch công tác năm
+quyết định về việc phê duyệt kế hoạch lựa chọn nhà thầu
+quyết định về việc phê duyệt dự toán kinh phí
+quyết định về việc phê duyệt danh sách đối tượng
+quyết định về việc phê duyệt kết quả tuyển dụng
+quyết định về việc thành lập hội đồng tuyển dụng
+quyết định về việc thành lập ban chỉ đạo
+quyết định về việc thành lập tổ công tác
+quyết định về việc thành lập đoàn kiểm tra
+quyết định về việc thành lập hội đồng tiêu hủy tài liệu hết giá trị
+quyết định về việc bổ nhiệm cán bộ
+quyết định về việc điều động và bổ nhiệm
+quyết định về việc nâng bậc lương thường xuyên
+quyết định về việc nâng lương trước thời hạn
+quyết định về việc nghỉ hưu đối với công chức
+quyết định về việc khen thưởng tập thể và cá nhân
+quyết định về việc công nhận danh hiệu chiến sĩ thi đua
+quyết định về việc cho phép nghỉ việc
+quyết định về việc kỷ luật viên chức
+quyết định về việc trợ cấp một lần
+quyết định về việc hỗ trợ kinh phí
+quyết định về việc giao chỉ tiêu kế hoạch
+quyết định về việc giao dự toán ngân sách
+quyết định về việc thu hồi đất
+quyết định về việc giao đất cho thuê đất
+quyết định về việc cấp giấy phép
+quyết định về việc xử phạt vi phạm hành chính
+quyết định về việc kiểm tra
+quyết định về việc thanh tra
+quyết định về việc tạm đình chỉ công tác
+công văn về việc đề nghị cung cấp thông tin
+công văn về việc đề nghị báo cáo số liệu
+công văn về việc triển khai thực hiện
+công văn về việc tăng cường công tác
+công văn về việc xin ý kiến
+công văn về việc trả lời kiến nghị của cử tri
+công văn về việc đôn đốc thực hiện
+công văn về việc đề nghị hỗ trợ
+công văn về việc hướng dẫn thực hiện
+công văn về việc cử cán bộ tham dự hội nghị
+công văn về việc mời họp
+công văn về việc đề nghị giải quyết
+công văn về việc thực hiện chế độ báo cáo
+công văn về việc phối hợp thực hiện
+kế hoạch triển khai thực hiện nghị quyết
+kế hoạch triển khai thực hiện chỉ thị
+kế hoạch triển khai thực hiện đề án
+kế hoạch triển khai thực hiện chương trình
+kế hoạch tổ chức hội nghị tổng kết
+kế hoạch tổ chức hội nghị tập huấn
+kế hoạch tổ chức kỳ thi tuyển dụng
+kế hoạch tổ chức lễ kỷ niệm
+kế hoạch tổ chức các hoạt động
+kế hoạch tổ chức đoàn đi học tập kinh nghiệm
+kế hoạch kiểm tra công tác văn thư lưu trữ
+kế hoạch kiểm tra việc thực hiện chính sách
+kế hoạch thực hiện chương trình mục tiêu quốc gia
+kế hoạch thực hiện cải cách hành chính
+kế hoạch thực hiện công tác thi đua khen thưởng
+kế hoạch thực hiện chuyển đổi số
+kế hoạch phòng chống thiên tai
+kế hoạch phòng chống dịch bệnh
+kế hoạch phát triển kinh tế xã hội
+kế hoạch phát triển nguồn nhân lực
+kế hoạch đào tạo bồi dưỡng cán bộ công chức viên chức
+kế hoạch đào tạo nghề cho lao động nông thôn
+kế hoạch lựa chọn nhà thầu
+kế hoạch đầu tư công trung hạn
+kế hoạch sử dụng đất năm
+kế hoạch tuyển dụng viên chức
+kế hoạch tuyển dụng công chức
+kế hoạch giảm nghèo
+kế hoạch công tác năm
+kế hoạch công tác tháng
+kế hoạch công tác tuần
+kế hoạch thanh tra năm
+kế hoạch tiếp công dân
+kế hoạch hỗ trợ người có công về nhà ở
+thông báo kết quả kỳ thi tuyển dụng
+thông báo kết quả xét tuyển viên chức
+thông báo danh sách thí sinh đủ điều kiện dự thi
+thông báo lịch thi
+thông báo mời họp
+thông báo nghỉ lễ
+thông báo kết luận của chủ tịch ủy ban nhân dân tỉnh
+thông báo ý kiến chỉ đạo của
+thông báo tuyển dụng viên chức
+thông báo tuyển dụng công chức
+thông báo về việc điều chỉnh
+thông báo về việc thay đổi địa chỉ
+thông báo về việc tạm ngừng
+thông báo về việc tổ chức
+thông báo phân bổ chỉ tiêu
+thông báo giá
+thông báo kết quả lựa chọn nhà thầu
+biên bản họp xét duyệt hồ sơ
+biên bản họp hội đồng
+biên bản họp giao ban
+biên bản bàn giao tài liệu
+biên bản bàn giao công việc
+biên bản kiểm tra công tác
+biên bản làm việc với
+biên bản nghiệm thu hoàn thành công trình
+biên bản nghiệm thu khối lượng
+biên bản thanh lý hợp đồng
+biên bản tiêu hủy tài liệu hết giá trị
+biên bản xác minh
+biên bản vi phạm hành chính
+biên bản ghi nhớ
+danh sách cán bộ công chức viên chức
+danh sách người có công với cách mạng
+danh sách đối tượng bảo trợ xã hội
+danh sách hộ nghèo hộ cận nghèo
+danh sách người lao động
+danh sách thí sinh dự thi
+danh sách đề nghị khen thưởng
+danh sách tham dự hội nghị
+danh sách học viên
+danh sách trúng tuyển
+danh sách đại biểu
+danh sách nhận tiền
+danh mục tài liệu hết giá trị
+danh mục tài liệu hết thời hạn bảo quản
+danh mục hồ sơ
+danh mục hồ sơ công việc
+danh mục thủ tục hành chính
+danh mục tài sản
+danh mục dự án
+danh mục vị trí việc làm
+danh mục nghề đào tạo
+danh mục thiết bị
+danh mục văn bản quy phạm pháp luật
+danh mục mã số
+danh hiệu thi đua
+danh hiệu lao động tiên tiến
+danh hiệu chiến sĩ thi đua cơ sở
+danh hiệu gia đình văn hóa
+danh hiệu khu phố văn hóa
+danh hiệu ấp văn hóa
+danh hiệu đơn vị
+danh nghĩa
+danh sách trích ngang
+đề nghị cung cấp thông tin
+đề nghị cung cấp số liệu
+đề nghị phối hợp thực hiện
+đề nghị báo cáo kết quả
+đề nghị xem xét giải quyết
+đề nghị hướng dẫn thực hiện
+đề nghị hỗ trợ kinh phí
+đề nghị khen thưởng cho
+đề nghị chấp thuận
+đề nghị gia hạn thời gian
+đề nghị cử cán bộ tham dự
+đề nghị bố trí kinh phí
+đề nghị điều chỉnh bổ sung
+đề nghị giải quyết chế độ
+đề nghị công nhận
+đề nghị cấp giấy chứng nhận
+đề nghị thẩm định
+đề nghị phê duyệt
+đề nghị xác nhận
+đề nghị trả lời bằng văn bản
+đề nghị các sở ban ngành
+đề nghị các đơn vị
+đề nghị ủy ban nhân dân các huyện thành phố
+sở lao động thương binh và xã hội tỉnh bến tre
+sở nội vụ tỉnh bến tre
+sở tài chính tỉnh bến tre
+sở kế hoạch và đầu tư tỉnh bến tre
+sở giáo dục và đào tạo tỉnh bến tre
+sở y tế tỉnh bến tre
+sở văn hóa thể thao và du lịch tỉnh bến tre
+sở nông nghiệp và phát triển nông thôn tỉnh bến tre
+sở tài nguyên và môi trường tỉnh bến tre
+sở giao thông vận tải tỉnh bến tre
+sở xây dựng tỉnh bến tre
+sở công thương tỉnh bến tre
+sở khoa học và công nghệ tỉnh bến tre
+sở thông tin và truyền thông tỉnh bến tre
+sở tư pháp tỉnh bến tre
+sở ngoại vụ tỉnh bến tre
+sở dân tộc
+văn phòng ủy ban nhân dân tỉnh bến tre
+văn phòng đoàn đại biểu quốc hội và hội đồng nhân dân tỉnh
+thanh tra tỉnh bến tre
+công an tỉnh bến tre
+bộ chỉ huy quân sự tỉnh bến tre
+bảo hiểm xã hội tỉnh bến tre
+kho bạc nhà nước bến tre
+cục thống kê tỉnh bến tre
+cục thuế tỉnh bến tre
+ngân hàng nhà nước chi nhánh tỉnh bến tre
+trung tâm dịch vụ việc làm bến tre
+trung tâm bảo trợ xã hội bến tre
+trung tâm công tác xã hội
+trung tâm điều dưỡng người có công
+trung tâm giáo dục nghề nghiệp
+trung tâm giáo dục thường xuyên
+trung tâm y tế
+trung tâm văn hóa
+trung tâm văn hóa thể thao
+trung tâm hành chính công
+trung tâm phục vụ hành chính công
+trung tâm công nghệ thông tin
+trung tâm lưu trữ lịch sử
+trung tâm lưu trữ
+trung tâm khuyến nông
+trung tâm dạy nghề
+trung tâm hỗ trợ
+trung tâm tư vấn
+trung tâm kiểm soát bệnh tật
+trung tâm phát triển quỹ đất
+trung tâm quan trắc
+trung tâm thông tin
+trung tâm đào tạo
+trung tâm thương mại
+trung tâm thể dục thể thao
+trường học
+trường mầm non
+trường tiểu học
+trường trung học cơ sở
+trường trung học phổ thông
+trường trung cấp
+trường cao đẳng
+trường đại học
+trường chuyên
+trường dân tộc nội trú
+trường bồi dưỡng cán bộ
+trường chính trị
+trường chính trị tỉnh
+trường cao đẳng bến tre
+trường đạt chuẩn quốc gia
+trường học thân thiện
+trường học an toàn
+trường học xanh sạch đẹp
+# ---- Hành động - đối tượng (động từ + danh từ thường gặp) ----
+thực hiện tốt
+thực hiện đầy đủ
+thực hiện nghiêm
+thực hiện kịp thời
+thực hiện đồng bộ
+thực hiện hiệu quả
+thực hiện đúng
+thực hiện theo
+thực hiện việc
+thực hiện các
+thực hiện chế độ
+thực hiện công tác
+thực hiện trách nhiệm
+thực hiện quy trình
+thực hiện thủ tục
+thực hiện nhiệm vụ được giao
+thực hiện đúng tiến độ
+thực hiện đúng quy trình
+thực hiện đúng quy định của pháp luật
+thực hiện nghiêm túc chỉ đạo
+thực hiện có hiệu quả các
+triển khai thực hiện
+triển khai nhiệm vụ
+triển khai kế hoạch
+triển khai các biện pháp
+triển khai đồng bộ
+triển khai kịp thời
+triển khai quyết liệt
+triển khai thí điểm
+triển khai đến
+triển khai xuống
+triển khai rộng rãi
+triển khai ứng dụng
+triển khai dự án
+triển khai chương trình
+triển khai nghị quyết
+triển khai chỉ thị
+triển khai công tác
+triển khai nhiệm vụ năm
+chấp hành
+chấp hành nghiêm
+chấp hành pháp luật
+chấp hành quy định
+chấp hành kỷ luật
+chấp hành chỉ đạo
+chấp hành án
+chấp thuận
+chấp nhận
+chấp thuận chủ trương
+chấp thuận đầu tư
+tham mưu
+tham mưu giúp việc
+tham mưu cho
+tham mưu ủy ban nhân dân
+tham mưu ban hành
+tham mưu xây dựng
+tham mưu tổ chức
+tham mưu đề xuất
+tham gia
+tham gia bảo hiểm
+tham gia đóng góp
+tham gia ý kiến
+tham gia hội nghị
+tham gia đoàn công tác
+tham gia thực hiện
+tham gia đầy đủ
+tham gia tích cực
+tham dự
+tham dự hội nghị
+tham dự cuộc họp
+tham dự kỳ thi
+tham dự lớp tập huấn
+tham dự đầy đủ
+tham khảo
+tham khảo ý kiến
+tham khảo tài liệu
+tham quan
+tham quan học tập
+tham quan học tập kinh nghiệm
+tham nhũng
+tham vấn
+tham luận
+tham vọng
+phối hợp
+phối hợp thực hiện
+phối hợp chặt chẽ
+phối hợp với
+phối hợp triển khai
+phối hợp kiểm tra
+phối hợp tổ chức
+phối hợp giải quyết
+phối hợp xử lý
+phối hợp liên ngành
+phối hợp giữa các
+phối hợp tuyên truyền
+phối hợp đồng bộ
+phối hợp thường xuyên
+phối hợp hiệu quả
+tuyên truyền
+tuyên truyền phổ biến
+tuyên truyền vận động
+tuyên truyền pháp luật
+tuyên truyền miệng
+tuyên truyền trên các phương tiện thông tin đại chúng
+tuyên truyền rộng rãi
+tuyên truyền kỷ niệm
+tuyên truyền về
+tuyên dương
+tuyên dương khen thưởng
+tuyên giáo
+tuyên bố
+tuyên thệ
+tuyên án
+tuyên thệ nhậm chức
+nâng cao nhận thức
+nâng cao ý thức trách nhiệm
+nâng cao năng lực quản lý
+nâng cao chất lượng đội ngũ
+nâng cao chất lượng đào tạo
+nâng cao chất lượng dịch vụ
+nâng cao chất lượng công tác
+nâng cao hiệu quả công tác
+nâng cao hiệu quả sử dụng
+nâng cao hiệu lực hiệu quả quản lý nhà nước
+nâng cao đời sống vật chất và tinh thần
+nâng cao trình độ chuyên môn nghiệp vụ
+nâng cao năng lực cạnh tranh
+nâng cao năng suất lao động
+đẩy mạnh công tác tuyên truyền
+đẩy mạnh ứng dụng công nghệ thông tin
+đẩy mạnh cải cách thủ tục hành chính
+đẩy mạnh thực hiện
+đẩy mạnh phát triển
+đẩy mạnh giải ngân
+đẩy mạnh xã hội hóa
+đẩy mạnh chuyển đổi số
+hoàn thành
+hoàn thành tốt nhiệm vụ
+hoàn thành xuất sắc nhiệm vụ
+hoàn thành nhiệm vụ
+hoàn thành kế hoạch
+hoàn thành chỉ tiêu
+hoàn thành đúng tiến độ
+hoàn thành trước thời hạn
+hoàn thành công việc
+hoàn thành chương trình
+hoàn thành nghĩa vụ
+hoàn thiện
+hoàn thiện hồ sơ
+hoàn thiện thủ tục
+hoàn thiện cơ chế
+hoàn thiện hệ thống
+hoàn thiện dự thảo
+hoàn thiện quy trình
+hoàn trả
+hoàn tất
+hoàn tất thủ tục
+hoàn tất hồ sơ
+hoàn tiền
+hoàn cảnh
+hoàn cảnh khó khăn
+hoàn cảnh đặc biệt
+hoàn chỉnh
+hoàn chỉnh hồ sơ
+hoàn chỉnh dự thảo
+rà soát
+rà soát hộ nghèo
+rà soát văn bản
+rà soát thủ tục hành chính
+rà soát đánh giá
+rà soát bổ sung
+rà soát đối tượng
+rà soát danh sách
+rà soát lại
+rà soát quy hoạch
+rà soát số liệu
+đánh giá
+đánh giá kết quả
+đánh giá chất lượng
+đánh giá hiệu quả
+đánh giá tình hình
+đánh giá tác động
+đánh giá xếp loại
+đánh giá cán bộ
+đánh giá viên chức
+đánh giá thực trạng
+đánh giá năng lực
+đánh giá rủi ro
+đánh giá nhận xét
+đánh giá cuối năm
+đánh giá định kỳ
+đánh giá sơ bộ
+đánh giá mức độ hài lòng
+đánh giá tổng thể
+xếp loại
+xếp loại thi đua
+xếp loại chất lượng
+xếp loại viên chức
+xếp loại hoàn thành tốt nhiệm vụ
+xếp loại hoàn thành xuất sắc nhiệm vụ
+xếp loại đảng viên
+xếp hạng
+xếp lương
+xếp ngạch
+xếp thứ
+xếp lịch
+phân công
+phân công nhiệm vụ
+phân công trách nhiệm
+phân công công việc
+phân loại
+phân loại tài liệu
+phân loại hồ sơ
+phân loại đối tượng
+phân bổ
+phân bổ kinh phí
+phân bổ chỉ tiêu
+phân bổ dự toán
+phân bổ vốn
+phân bổ nguồn lực
+phân cấp
+phân cấp quản lý
+phân cấp phân quyền
+phân tích
+phân tích đánh giá
+phân tích số liệu
+phân phối
+phân phát
+phân hiệu
+phân viện
+phân xưởng
+phân khu
+phân định
+phân quyền
+phân tán
+phân biệt
+phân biệt đối xử
+kiện toàn
+kiện toàn tổ chức bộ máy
+kiện toàn ban chỉ đạo
+kiện toàn hội đồng
+kiện toàn nhân sự
+kiện toàn tổ công tác
+kiện toàn lại
+kiện tụng
+đôn đốc
+đôn đốc thực hiện
+đôn đốc kiểm tra
+đôn đốc nhắc nhở
+đôn đốc các đơn vị
+đôn đốc việc thực hiện
+nhắc nhở
+nhắc lại
+nhắc đến
+chấn chỉnh
+chấn chỉnh việc
+chấn chỉnh công tác
+chấn chỉnh lề lối làm việc
+chấn chỉnh kỷ luật kỷ cương
+chấn chỉnh tồn tại hạn chế
+khắc phục
+khắc phục hạn chế
+khắc phục tồn tại
+khắc phục khó khăn
+khắc phục hậu quả
+khắc phục sai sót
+khắc phục tình trạng
+khắc phục thiệt hại
+khắc phục kịp thời
+khó khăn
+khó khăn vướng mắc
+khó khăn trong
+khó khăn về
+khó khăn thách thức
+khó khăn tồn tại
+khó khăn hạn chế
+khó khăn do
+vướng mắc
+vướng mắc phát sinh
+vướng mắc trong quá trình thực hiện
+vướng mắc về
+tháo gỡ khó khăn
+tháo gỡ vướng mắc
+tháo gỡ
+tồn tại hạn chế
+tồn tại và hạn chế
+tồn tại nguyên nhân
+tồn đọng
+tồn kho
+tồn quỹ
+tồn dư
+tồn tại
+hạn chế
+hạn chế về
+hạn chế trong
+hạn chế và nguyên nhân
+hạn chế nguyên nhân
+hạn chế tối đa
+hạn mức
+hạn ngạch
+hạn hán
+hạn định
+nguyên nhân
+nguyên nhân chủ quan
+nguyên nhân khách quan
+nguyên nhân hạn chế
+nguyên nhân và giải pháp
+nguyên tắc
+nguyên tắc chung
+nguyên tắc quản lý
+nguyên tắc tập trung dân chủ
+nguyên tắc tự phê bình và phê bình
+nguyên vật liệu
+nguyên liệu
+nguyên văn
+nguyên thủ
+nguyên đơn
+nguyên trạng
+nguyên nhiệm
+nguyên chủ tịch
+nguyên phó chủ tịch
+nguyên giám đốc
+nguyên bí thư
+nguồn lực
+nguồn nhân lực
+nguồn nhân lực chất lượng cao
+nguồn vốn
+nguồn kinh phí
+nguồn thu
+nguồn ngân sách
+nguồn tài chính
+nguồn gốc
+nguồn nước
+nguồn điện
+nguồn cung
+nguồn tin
+nguồn dữ liệu
+nguồn lực tài chính
+nguồn lực đầu tư
+kinh nghiệm hay
+kinh nghiệm quý
+bài học kinh nghiệm
+rút kinh nghiệm
+học tập kinh nghiệm
+trao đổi kinh nghiệm
+chia sẻ kinh nghiệm
+sơ kết
+sơ kết công tác
+sơ kết sáu tháng
+sơ kết năm
+sơ kết thực hiện
+sơ yếu lý lịch
+sơ đồ
+sơ đồ tổ chức
+sơ cấp
+sơ bộ
+sơ tuyển
+sơ cứu
+sáu tháng
+sáu tháng đầu năm
+sáu tháng cuối năm
+chín tháng
+chín tháng đầu năm
+cả năm
+cả nước
+cả hệ thống chính trị
+cả tỉnh
+cùng kỳ
+cùng kỳ năm trước
+so với cùng kỳ
+so với cùng kỳ năm trước
+so với kế hoạch
+so với năm trước
+so với chỉ tiêu
+so với mục tiêu
+so với quy định
+so sánh
+so sánh đối chiếu
+đạt được
+đạt chuẩn
+đạt chỉ tiêu
+đạt tỷ lệ
+đạt kết quả
+đạt thành tích
+đạt danh hiệu
+đạt yêu cầu
+đạt mục tiêu
+đạt kế hoạch
+đạt giải
+vượt chỉ tiêu
+vượt kế hoạch
+vượt mức
+vượt khó
+vượt qua
+vượt trội
+vượt quá
+vượt sông
+vượt thẩm quyền
+vượt định mức
+tỷ lệ
+tỷ lệ hộ nghèo
+tỷ lệ hộ cận nghèo
+tỷ lệ lao động qua đào tạo
+tỷ lệ thất nghiệp
+tỷ lệ tham gia bảo hiểm
+tỷ lệ giải ngân
+tỷ lệ hoàn thành
+tỷ lệ phần trăm
+tỷ lệ tăng
+tỷ lệ giảm
+tỷ trọng
+tỷ giá
+tỷ đồng
+triệu đồng
+nghìn đồng
+việt nam đồng
+đồng thời
+đồng bộ
+đồng ý
+đồng chí
+đồng kính gửi
+đồng chủ trì
+đồng nghiệp
+đồng bào
+đồng bào dân tộc thiểu số
+đồng bào dân tộc khmer
+đồng bào tôn giáo
+đồng ruộng
+đồng tiền
+đồng thuận
+đồng hành
+đồng cảm
+đồng loạt
+đồng đều
+đồng phục
+# ---- Liên từ, cụm nối, cụm trạng ngữ ----
+bên cạnh đó
+ngoài ra
+tuy nhiên
+do đó
+vì vậy
+vì thế
+cho nên
+mặc dù
+mặc dầu
+tuy vậy
+nếu như
+nếu không
+nếu có
+nếu cần thiết
+khi cần thiết
+khi có
+khi đó
+khi thực hiện
+khi tiến hành
+sau khi
+sau đó
+sau này
+sau cùng
+trước khi
+trước đây
+trước mắt
+trước hết
+trước tiên
+đồng thời với
+cùng với
+cùng nhau
+cùng lúc
+cùng thời điểm
+cùng với đó
+tại cuộc họp
+tại hội nghị
+tại kỳ họp
+tại địa phương
+tại đơn vị
+tại chỗ
+tại các
+tại buổi làm việc
+tại buổi lễ
+tại điều
+tại khoản
+tại điểm
+tại thời điểm
+tại văn bản
+tại công văn
+tại quyết định
+tại thông báo
+theo đó
+theo ý kiến
+theo đề nghị
+theo báo cáo
+theo thông báo
+theo kết quả
+theo chương trình
+theo lịch
+theo phân công
+theo phân cấp
+theo mẫu quy định
+theo đúng quy định
+theo đúng thời hạn
+theo đúng tiến độ
+theo đúng trình tự
+theo từng giai đoạn
+theo từng năm
+theo từng quý
+theo từng tháng
+theo định kỳ
+theo hàng năm
+theo hằng năm
+theo nhu cầu
+theo yêu cầu của
+theo quy trình
+theo thực tế
+theo thẩm quyền được giao
+đến nay
+đến hết
+đến ngày
+đến năm
+đến cuối năm
+đến thời điểm
+đến thời điểm hiện nay
+đến nay đã
+từ ngày
+từ năm
+từ tháng
+từ đầu năm
+từ đầu năm đến nay
+từ đầu năm đến
+từ nay đến
+từ nay đến cuối năm
+từ đó
+từ khi
+từ trước đến nay
+kể từ ngày
+kể từ khi
+kể từ ngày ký
+kể từ ngày ban hành
+kể từ ngày có hiệu lực
+có hiệu lực
+có hiệu lực kể từ ngày
+có hiệu lực thi hành
+có hiệu quả
+có giá trị
+có giá trị pháp lý
+có thẩm quyền
+có trách nhiệm
+có liên quan
+có mặt
+có đủ điều kiện
+có đủ
+có nhu cầu
+có nguyện vọng
+có công
+có công với cách mạng
+có tên
+có tên trong danh sách
+có thể
+có thể là
+có thể thực hiện
+có ý kiến
+có ý nghĩa
+có chức năng
+có quyền
+có nghĩa vụ
+có kế hoạch
+có biện pháp
+có căn cứ
+có xác nhận của
+có xác nhận
+có chữ ký
+không thuộc
+không thuộc thẩm quyền
+không đủ điều kiện
+không đạt yêu cầu
+không có
+không có hiệu lực
+không có giá trị
+không thực hiện
+không đúng
+không đúng quy định
+không đảm bảo
+không phù hợp
+không hợp lệ
+không quá
+không dưới
+không muộn hơn
+không chậm hơn
+không làm
+không được
+không được phép
+không thể
+không xác định
+không thời hạn
+không ảnh hưởng
+chưa có
+chưa thực hiện
+chưa đạt
+chưa đủ điều kiện
+chưa hoàn thành
+chưa kịp thời
+chưa đảm bảo
+chưa rõ
+chưa phù hợp
+chưa đồng bộ
+chưa thống nhất
+đã được
+đã có
+đã thực hiện
+đã hoàn thành
+đã ban hành
+đã triển khai
+đã phê duyệt
+đã nộp
+đã gửi
+đã xác nhận
+đã nghỉ hưu
+đã mất
+đã chết
+đã qua đào tạo
+đã tốt nghiệp
+đã đăng ký
+đã được cấp
+đang thực hiện
+đang triển khai
+đang hoàn thiện
+đang chờ
+đang xử lý
+đang giải quyết
+đang công tác
+đang làm việc
+đang hưởng
+đang điều trị
+đang học
+sẽ thực hiện
+sẽ triển khai
+sẽ tổ chức
+sẽ gửi
+sẽ báo cáo
+sẽ có
+cần thiết
+cần phải
+cần thực hiện
+cần có
+cần quan tâm
+cần lưu ý
+cần chú ý
+cần sớm
+cần tiếp tục
+cần được
+cần xem xét
+cần bổ sung
+cần điều chỉnh
+cần khắc phục
+phải thực hiện
+phải có
+phải đảm bảo
+phải được
+phải nộp
+phải báo cáo
+được phép
+được giao
+được hưởng
+được cấp
+được duyệt
+được phê duyệt
+được công nhận
+được khen thưởng
+được tặng
+được bổ nhiệm
+được tuyển dụng
+được hỗ trợ
+được miễn
+được giảm
+được ủy quyền
+được thành lập
+được ban hành
+được sửa đổi bổ sung
+được thay thế
+được áp dụng
+được tính
+được xác định
+được xem xét
+bị thương
+bị bệnh
+bị mất
+bị hư hỏng
+bị ảnh hưởng
+bị thiệt hại
+bị xử phạt
+bị kỷ luật
+bị thu hồi
+bị đình chỉ
+bị hủy
+tất cả
+tất cả các
+tất cả mọi
+toàn bộ
+toàn tỉnh
+toàn thể
+toàn diện
+toàn dân
+toàn quốc
+toàn huyện
+toàn xã
+toàn ngành
+toàn khóa
+toàn văn
+toàn cầu
+các cấp
+các cấp các ngành
+các ngành
+các sở ngành
+các sở ban ngành
+các sở ban ngành đoàn thể
+các cơ quan
+các cơ quan đơn vị
+các đơn vị
+các đơn vị trực thuộc
+các đơn vị liên quan
+các địa phương
+các huyện thành phố
+các xã phường thị trấn
+các tổ chức
+các tổ chức chính trị xã hội
+các thành viên
+các bộ ngành
+các hội đoàn thể
+các doanh nghiệp
+các trường
+các phòng ban
+các phòng chuyên môn
+các tổ chức đoàn thể
+những người
+những trường hợp
+những vấn đề
+những nội dung
+những khó khăn
+một số
+một số nội dung
+một số vấn đề
+một số khó khăn
+một số giải pháp
+một số trường hợp
+một số kết quả
+một số kiến nghị
+một số tồn tại
+một số lưu ý
+một số quy định
+một số điểm
+một lần
+một cách
+một cách đồng bộ
+một cách hiệu quả
+một cách kịp thời
+một phần
+một nửa
+một số địa phương
+mỗi năm
+mỗi tháng
+mỗi quý
+mỗi lần
+mỗi người
+mỗi cá nhân
+mỗi đơn vị
+mỗi cơ quan
+mỗi cán bộ
+hằng năm
+hàng năm
+hàng tháng
+hàng quý
+hằng tháng
+hằng quý
+hằng ngày
+hàng ngày
+hàng tuần
+thường xuyên
+thường kỳ
+thường niên
+thường trú
+thường trực
+thường vụ
+thường tạm trú
+thường dân
+định kỳ
+định kỳ hàng năm
+định kỳ hàng tháng
+định kỳ hàng quý
+định hướng
+định hướng phát triển
+định mức
+định mức kinh tế kỹ thuật
+định danh
+định giá
+định dạng
+đột xuất
+đột phá
+đột ngột
+khẩn cấp
+khẩn trương
+khẩn cấp và đột xuất
+kịp thời
+kịp thời chỉ đạo
+kịp thời báo cáo
+kịp thời xử lý
+kịp thời thông tin
+nghiêm túc
+nghiêm túc thực hiện
+nghiêm túc chấp hành
+nghiêm túc triển khai
+nghiêm cấm
+nghiêm trọng
+nghiêm minh
+nghiêm chỉnh
+nghiêm chỉnh chấp hành
+chặt chẽ
+chặt chẽ và hiệu quả
+chặt chẽ giữa
+chính xác
+chính xác kịp thời
+chính xác đầy đủ
+đầy đủ
+đầy đủ kịp thời
+đầy đủ hồ sơ
+đầy đủ thông tin
+đầy đủ các
+đúng thời hạn
+đúng quy định
+đúng quy trình
+đúng đối tượng
+đúng tiến độ
+đúng thẩm quyền
+đúng thời gian
+đúng mục đích
+đúng chế độ
+đúng hạn
+đúng giờ
+đúng sự thật
+rõ ràng
+rõ ràng minh bạch
+minh bạch
+minh bạch công khai
+công khai dân chủ
+công khai minh bạch trong
+dân chủ
+dân chủ công khai
+dân số
+dân số và kế hoạch hóa gia đình
+dân tộc
+dân tộc thiểu số
+dân tộc khmer
+dân tộc hoa
+dân tộc kinh
+dân sự
+dân sinh
+dân cư
+dân vận
+dân vận khéo
+dân trí
+dân quân
+dân quân tự vệ
+dân biểu
+dân gian
+dân ca
+dân tộc học
+# ---- Văn hóa, thể thao, du lịch, thông tin ----
+văn hóa thể thao và du lịch
+sở văn hóa thể thao và du lịch
+thể dục thể thao
+thể thao
+thể thao quần chúng
+thể thao thành tích cao
+thể thao học đường
+thể chất
+thể lực
+thể hiện
+thể loại
+thể lệ
+thể thức
+thể thức và kỹ thuật trình bày văn bản
+thể thức văn bản
+kỹ thuật trình bày
+kỹ thuật
+kỹ năng
+kỹ năng sống
+kỹ năng mềm
+kỹ sư
+kỹ thuật viên
+kỹ thuật số
+kỹ lưỡng
+kỹ càng
+du lịch
+du lịch sinh thái
+du lịch cộng đồng
+du lịch văn hóa
+du lịch nông nghiệp
+du lịch biển
+du lịch miệt vườn
+du lịch bền vững
+du khách
+du xuân
+du học
+du học sinh
+du nhập
+di tích
+di tích lịch sử
+di tích lịch sử văn hóa
+di tích cấp quốc gia
+di tích cấp tỉnh
+di sản
+di sản văn hóa
+di sản văn hóa phi vật thể
+di sản văn hóa vật thể
+di dời
+di chuyển
+di chúc
+di cư
+di truyền
+lễ hội
+lễ hội truyền thống
+lễ kỷ niệm
+lễ khai mạc
+lễ bế mạc
+lễ khánh thành
+lễ khởi công
+lễ trao
+lễ trao giải
+lễ ra mắt
+lễ tổng kết
+lễ phát động
+lễ chào cờ
+lễ viếng
+lễ tang
+lễ cưới
+lễ nghi
+lễ tân
+lễ vật
+lịch sử
+lịch sử đảng
+lịch sử địa phương
+lịch sử văn hóa
+lịch làm việc
+lịch công tác
+lịch họp
+lịch thi
+lịch trình
+lịch âm
+lịch dương
+lịch sự
+nghệ thuật
+nghệ thuật biểu diễn
+nghệ sĩ
+nghệ nhân
+nghệ nhân ưu tú
+nghệ sĩ nhân dân
+nghệ sĩ ưu tú
+báo chí xuất bản
+xuất bản
+xuất bản phẩm
+xuất khẩu
+xuất nhập khẩu
+xuất hiện
+xuất sắc
+xuất phát
+xuất xứ
+xuất ngũ
+xuất cảnh
+xuất trình
+xuất toán
+xuất kho
+xuất hóa đơn
+thư viện
+thư viện tỉnh
+thư viện sách
+thư viện điện tử
+thư viện huyện
+thư viện xã
+thư ký
+thư ký cuộc họp
+thư mời
+thư cảm ơn
+thư điện tử
+thư tín
+thư pháp
+bảo tàng
+bảo tàng tỉnh
+bảo tàng bến tre
+bảo tàng lịch sử
+nhà bảo tàng
+thông tin điện tử
+cổng thông tin điện tử
+cổng thông tin điện tử tỉnh
+cổng dịch vụ công
+cổng dịch vụ công quốc gia
+cổng dịch vụ công trực tuyến
+dịch vụ công
+dịch vụ công trực tuyến
+dịch vụ công trực tuyến mức độ
+dịch vụ công ích
+dịch vụ việc làm
+dịch vụ hành chính công
+dịch vụ viễn thông
+dịch vụ bưu chính
+dịch vụ bưu chính công ích
+dịch vụ tư vấn
+dịch vụ y tế
+dịch vụ du lịch
+dịch vụ vận tải
+dịch vụ giáo dục
+dịch vụ xã hội
+dịch vụ khách hàng
+dịch vụ ăn uống
+dịch vụ thương mại
+dịch vụ tài chính
+dịch vụ ngân hàng
+dịch vụ thanh toán
+dịch vụ lưu trú
+bưu chính viễn thông
+bưu điện
+bưu điện tỉnh
+bưu điện huyện
+bưu điện văn hóa xã
+bưu chính
+bưu kiện
+bưu phẩm
+bưu thiếp
+viễn thông
+viễn thông bến tre
+truyền hình
+truyền hình bến tre
+đài truyền hình
+đài phát thanh
+đài phát thanh và truyền hình
+đài phát thanh và truyền hình bến tre
+đài tiếng nói việt nam
+đài truyền thanh
+đài truyền thanh huyện
+đài truyền thanh xã
+truyền thông
+truyền thông giáo dục
+truyền thông về
+truyền thông đại chúng
+truyền thông xã hội
+truyền thanh
+truyền thống
+truyền thống cách mạng
+truyền thống văn hóa
+truyền thống uống nước nhớ nguồn
+truyền đạt
+truyền nhiễm
+truyền tải
+truyền dẫn
+truyền hình trực tiếp
+truyền hình trực tuyến
+truyền bá
+truyền cảm hứng
+# ---- Công nghệ thông tin, chuyển đổi số ----
+chuyển đổi số
+chuyển đổi số quốc gia
+chuyển đổi số trong
+chuyển đổi số toàn diện
+chuyển đổi số tỉnh
+chuyển đổi mô hình
+chuyển đổi cơ cấu
+chuyển đổi mục đích
+chuyển đổi nghề
+chuyển giao
+chuyển giao công nghệ
+chuyển giao nhiệm vụ
+chuyển hồ sơ
+chuyển công tác
+chuyển nơi công tác
+chuyển ngạch
+chuyển sinh hoạt đảng
+chuyển khoản
+chuyển tiền
+chuyển phát
+chuyển phát nhanh
+chuyển tiếp
+chuyển biến
+chuyển động
+chuyển nhượng
+chuyển đến
+chuyển đi
+chuyển giao quyền
+ứng dụng
+ứng dụng công nghệ thông tin
+ứng dụng công nghệ
+ứng dụng khoa học kỹ thuật
+ứng dụng khoa học công nghệ
+ứng dụng di động
+ứng dụng phần mềm
+ứng dụng trí tuệ nhân tạo
+ứng phó
+ứng phó sự cố
+ứng phó khẩn cấp
+ứng phó với biến đổi khí hậu
+ứng trước
+ứng cử
+ứng viên
+ứng xử
+phần mềm
+phần mềm quản lý
+phần mềm quản lý văn bản
+phần mềm kế toán
+phần mềm ứng dụng
+phần mềm tạo biên mục
+phần mềm văn phòng
+phần mềm diệt virus
+phần mềm hệ thống
+phần cứng
+phần mềm một cửa
+phần mềm quản lý hồ sơ
+phần mềm quản lý nhân sự
+phần mềm quản lý cán bộ
+phần việc
+phần trăm
+phần lớn
+phần còn lại
+phần đầu
+phần cuối
+phần nội dung
+phần mở đầu
+phần kết luận
+phần thưởng
+phần thi
+phần vốn
+phần diện tích
+phần dư
+phần thu
+phần chi
+hệ điều hành
+hệ thống phần mềm
+hệ thống thông tin điện tử
+hệ thống quản lý văn bản và điều hành
+hệ thống một cửa điện tử
+hệ thống dịch vụ công trực tuyến
+hệ thống thư điện tử công vụ
+hệ thống hội nghị truyền hình
+hệ thống mạng
+hệ thống máy chủ
+hệ thống báo cáo
+hệ thống chỉ tiêu
+hệ thống thống kê
+hệ thống số liệu
+hệ số
+hệ số lương
+hệ số phụ cấp
+hệ số điều chỉnh
+hệ thống tổ chức
+hệ đào tạo
+hệ chính quy
+hệ vừa làm vừa học
+hệ liên thông
+hệ cao đẳng
+hệ trung cấp
+máy tính
+máy tính xách tay
+máy tính để bàn
+máy in
+máy photocopy
+máy scan
+máy quét
+máy chủ
+máy chiếu
+máy móc
+máy móc thiết bị
+máy bay
+máy phát điện
+máy bơm
+máy điều hòa
+máy fax
+máy ảnh
+máy ghi âm
+máy chấm công
+máy tính bảng
+dữ liệu
+dữ liệu điện tử
+dữ liệu lớn
+dữ liệu quốc gia
+dữ liệu dân cư
+dữ liệu tài liệu lưu trữ
+dữ liệu số
+dữ liệu gốc
+dữ liệu đầu vào
+dữ liệu đầu ra
+dữ liệu cá nhân
+dữ liệu chuyên ngành
+cơ sở dữ liệu quốc gia về dân cư
+cơ sở dữ liệu quốc gia về bảo hiểm
+cơ sở dữ liệu người có công
+cơ sở dữ liệu hộ nghèo
+cơ sở dữ liệu lao động
+cơ sở dữ liệu bảo trợ xã hội
+cơ sở dữ liệu cán bộ công chức viên chức
+cơ sở dữ liệu tài liệu lưu trữ
+cơ sở dữ liệu đất đai
+số hóa
+số hóa tài liệu
+số hóa tài liệu lưu trữ
+số hóa hồ sơ
+số hóa dữ liệu
+số hóa văn bản
+tài liệu số hóa
+tài liệu điện tử
+văn bản điện tử
+hồ sơ điện tử
+chữ ký số chuyên dùng
+chứng thư số
+chứng thực
+chứng thực bản sao từ bản chính
+chứng thực chữ ký
+chứng thực điện tử
+chứng minh
+chứng minh nhân dân
+chứng nhận
+chứng nhận đủ điều kiện
+chứng nhận đăng ký
+chứng nhận quyền sở hữu
+chứng nhận chất lượng
+chứng chỉ
+chứng chỉ hành nghề
+chứng chỉ tiếng anh
+chứng chỉ tin học
+chứng chỉ bồi dưỡng
+chứng chỉ nghề
+chứng cứ
+chứng từ
+chứng từ kế toán
+chứng từ gốc
+chứng từ thanh toán
+chứng khoán
+chứng tỏ
+chứng kiến
+căn cước công dân
+căn cước
+căn cước điện tử
+thẻ căn cước công dân
+thẻ căn cước
+thẻ bảo hiểm
+thẻ bảo hiểm y tế
+thẻ người có công
+thẻ hội viên
+thẻ đảng viên
+thẻ cán bộ
+thẻ nhớ
+thẻ ngân hàng
+thẻ atm
+thẻ tín dụng
+mã số
+mã số thuế
+mã số bảo hiểm xã hội
+mã số định danh
+mã số hồ sơ
+mã số đơn vị
+mã số cá nhân
+mã số học sinh
+mã số doanh nghiệp
+mã số đơn vị có quan hệ với ngân sách
+mã vạch
+mã hóa
+mã bưu chính
+mật khẩu
+mật mã
+mật báo
+mật thám
+tài khoản người dùng
+tài khoản ngân hàng
+tài khoản cá nhân
+tài khoản điện tử
+tài khoản định danh điện tử
+tài khoản vneid
+định danh điện tử
+ứng dụng vneid
+
+# ======== MỞ RỘNG 2: LỄ TẾT, AN SINH, GIÁO DỤC, Y TẾ, ĐỜI SỐNG ========
+# ---- Lễ, tết, ngày kỷ niệm ----
+tết nguyên đán
+tết dương lịch
+tết trung thu
+tết đoan ngọ
+tết thanh minh
+tết hàn thực
+tết cổ truyền
+tết nguyên tiêu
+tết thiếu nhi
+tết trồng cây
+tết đến xuân về
+chúc tết
+thăm và chúc tết
+thăm hỏi chúc tết
+quà tết
+tặng quà tết
+tặng quà tết cho hộ nghèo
+tặng quà tết cho người có công
+tặng quà cho gia đình chính sách
+tặng quà cho người cao tuổi
+tặng quà cho trẻ em có hoàn cảnh khó khăn
+quà tết cho đối tượng bảo trợ xã hội
+mừng đảng mừng xuân
+đón tết
+đón xuân
+vui xuân đón tết
+vui tết an toàn
+nghỉ tết nguyên đán
+nghỉ lễ quốc khánh
+nghỉ lễ giỗ tổ hùng vương
+nghỉ lễ 30 tháng 4 và 1 tháng 5
+nghỉ lễ 2 tháng 9
+ngày giỗ tổ hùng vương
+ngày quốc khánh
+ngày quốc tế lao động
+ngày quốc tế phụ nữ
+ngày phụ nữ việt nam
+ngày thương binh liệt sĩ 27 tháng 7
+ngày nhà giáo việt nam
+ngày thầy thuốc việt nam
+ngày doanh nhân việt nam
+ngày quốc tế thiếu nhi
+ngày quốc tế người cao tuổi
+ngày quốc tế người khuyết tật
+ngày người cao tuổi việt nam
+ngày người khuyết tật việt nam
+ngày gia đình việt nam
+ngày pháp luật việt nam
+ngày hội đại đoàn kết toàn dân tộc
+ngày hội việc làm
+ngày hội văn hóa
+ngày chuyển đổi số quốc gia
+ngày lưu trữ việt nam
+ngày an toàn vệ sinh lao động
+ngày bảo hiểm y tế việt nam
+ngày bảo hiểm xã hội việt nam
+ngày dân số thế giới
+ngày môi trường thế giới
+ngày nước thế giới
+ngày sách và văn hóa đọc
+kỷ niệm ngày thành lập
+kỷ niệm ngày sinh
+kỷ niệm ngày mất
+kỷ niệm ngày truyền thống
+kỷ niệm ngày thương binh liệt sĩ
+kỷ niệm ngày nhà giáo việt nam
+kỷ niệm ngày quốc khánh
+kỷ niệm 50 năm
+kỷ niệm 75 năm
+kỷ niệm 70 năm
+kỷ niệm 60 năm
+kỷ niệm 30 năm
+kỷ niệm 20 năm
+lễ trao tặng
+lễ trao bằng
+lễ tuyên dương
+lễ ra quân
+lễ động thổ
+lễ truy điệu
+lễ tưởng niệm
+lễ dâng hương
+lễ hội dừa
+tháng hành động quốc gia
+đợt cao điểm
+đợt thi đua cao điểm
+# ---- Người có công, an sinh xã hội (bổ sung) ----
+đền ơn đáp nghĩa
+uống nước nhớ nguồn
+chăm sóc đời sống người có công
+chính sách ưu đãi người có công
+chế độ ưu đãi người có công
+chế độ ưu đãi người có công với cách mạng
+trợ cấp ưu đãi người có công
+trợ cấp hằng tháng
+trợ cấp thường xuyên
+trợ cấp xã hội hằng tháng
+trợ cấp mai táng phí
+trợ cấp đột xuất
+trợ cấp ưu đãi giáo dục
+trợ cấp tiền tuất
+trợ cấp người phục vụ
+phụ cấp đặc thù
+phụ cấp lưu động
+phụ cấp thu hút
+phụ cấp công vụ
+phụ cấp thâm niên vượt khung
+phụ cấp thâm niên nghề
+mai táng phí
+chế độ mai táng phí
+hưởng chế độ
+hưởng trợ cấp
+hưởng chế độ ưu đãi
+hưởng chế độ bảo hiểm xã hội
+hưởng chế độ thai sản
+hưởng chế độ ốm đau
+hưởng lương hưu
+hưởng bảo hiểm thất nghiệp
+điều chỉnh mức hưởng
+điều chỉnh mức trợ cấp
+điều chỉnh mức chuẩn trợ cấp
+điều chỉnh lương hưu
+điều chỉnh trợ cấp
+nâng mức chuẩn
+mức chuẩn trợ cấp
+mức chuẩn nghèo
+mức chuẩn cận nghèo
+mức lương tối thiểu vùng
+mức đóng bảo hiểm xã hội
+mức hỗ trợ
+mức thu nhập bình quân
+thu nhập bình quân đầu người
+bình quân đầu người
+hộ thoát nghèo bền vững
+hộ nghèo đa chiều
+hộ cận nghèo đa chiều
+hộ nghèo theo chuẩn nghèo đa chiều
+hộ nghèo thuộc diện chính sách
+hộ nghèo có người có công
+hộ nghèo neo đơn
+hộ nghèo khó khăn về nhà ở
+hộ nghèo về thu nhập
+hộ nghèo về thiếu hụt
+hộ mới thoát nghèo
+hộ phát sinh nghèo
+rà soát hộ nghèo hộ cận nghèo
+rà soát hộ nghèo cuối năm
+điều tra hộ nghèo hộ cận nghèo
+điều tra thu nhập
+phúc tra kết quả rà soát
+danh sách hộ nghèo
+danh sách hộ cận nghèo
+danh sách hộ thoát nghèo
+sổ hộ nghèo
+xóa đói giảm nghèo
+chương trình giảm nghèo
+hỗ trợ giảm nghèo
+hỗ trợ sinh kế
+hỗ trợ sản xuất
+hỗ trợ việc làm
+hỗ trợ học nghề
+hỗ trợ vay vốn
+hỗ trợ lãi suất
+hỗ trợ nhà ở
+hỗ trợ xây dựng nhà ở
+hỗ trợ sửa chữa nhà ở
+hỗ trợ xây nhà tình thương
+hỗ trợ xây nhà đại đoàn kết
+hỗ trợ nhà ở cho người có công
+hỗ trợ nhà ở cho hộ nghèo
+hỗ trợ tiền điện
+hỗ trợ tiền ăn
+hỗ trợ chi phí học tập
+hỗ trợ chi phí mai táng
+hỗ trợ chi phí điều trị
+hỗ trợ kinh phí
+hỗ trợ khẩn cấp
+hỗ trợ đột xuất
+hỗ trợ gạo
+hỗ trợ lương thực
+hỗ trợ thiên tai
+hỗ trợ khắc phục hậu quả thiên tai
+hỗ trợ người dân bị ảnh hưởng
+hỗ trợ người dân gặp khó khăn
+hỗ trợ người lao động
+hỗ trợ người lao động mất việc làm
+hỗ trợ người khuyết tật
+hỗ trợ người cao tuổi
+hỗ trợ người nghèo
+hỗ trợ trẻ em mồ côi
+hỗ trợ trẻ em có hoàn cảnh đặc biệt
+hỗ trợ đào tạo
+hỗ trợ đào tạo nghề
+hỗ trợ chi phí đào tạo
+cứu trợ đột xuất
+cứu trợ xã hội
+cứu trợ khẩn cấp
+cứu đói
+cứu đói giáp hạt
+gạo cứu đói
+gạo cứu trợ
+tiếp nhận hàng cứu trợ
+phân bổ hàng cứu trợ
+quỹ đền ơn đáp nghĩa
+quỹ an sinh xã hội
+quỹ vì người nghèo
+quỹ khuyến học
+quỹ bảo hiểm xã hội
+quỹ bảo hiểm y tế
+quỹ bảo hiểm thất nghiệp
+quỹ hỗ trợ việc làm
+quỹ quốc gia về việc làm
+quỹ phòng chống thiên tai
+quỹ khắc phục hậu quả bom mìn
+vận động quỹ
+vận động ủng hộ
+vận động đóng góp
+vận động tài trợ
+vận động xã hội hóa
+vận động nhân dân
+vận động người dân tham gia
+vận động hộ nghèo
+vận động học sinh bỏ học trở lại trường
+nhà chung cư xã hội
+nhà ở cho hộ nghèo
+nhà ở cho người thu nhập thấp
+nhà ở riêng lẻ
+nhà ở dột nát
+xóa nhà tạm
+xóa nhà tạm nhà dột nát
+nhà tạm dột nát
+xây mới nhà ở
+sửa chữa nhà ở
+cải tạo nhà ở
+bàn giao nhà
+bàn giao nhà tình nghĩa
+bàn giao nhà đại đoàn kết
+bàn giao nhà tình thương
+khánh thành nhà
+trao nhà
+trao tặng nhà
+trao nhà tình nghĩa
+trao nhà đại đoàn kết
+trao tặng nhà tình thương
+trao tặng sổ tiết kiệm
+trao tặng xe lăn
+trao tặng xe lắc
+trao tặng học bổng
+trao tặng quà
+trao quà
+trao học bổng
+trao bằng khen
+trao giấy khen
+trao tặng bằng khen
+trao tặng giấy khen
+trao tặng huy chương
+trao tặng huân chương
+trao tặng kỷ niệm chương
+trao tặng danh hiệu
+trao tặng danh hiệu bà mẹ việt nam anh hùng
+truy tặng danh hiệu
+truy tặng huân chương
+truy tặng bằng tổ quốc ghi công
+bằng tổ quốc ghi công
+giấy chứng nhận bằng tổ quốc ghi công
+anh hùng lực lượng vũ trang nhân dân
+anh hùng lao động trong thời kỳ đổi mới
+lao động tiên tiến
+tập thể lao động tiên tiến
+đơn vị tiên tiến
+đơn vị xuất sắc
+đơn vị quyết thắng
+cờ thi đua
+cờ thi đua của chính phủ
+cờ thi đua của ủy ban nhân dân tỉnh
+bằng khen của bộ trưởng
+giấy khen của giám đốc sở
+giấy khen của thủ trưởng đơn vị
+huân chương lao động hạng nhất
+huân chương lao động hạng nhì
+huân chương lao động hạng ba
+huân chương độc lập hạng nhất
+huân chương độc lập hạng nhì
+huân chương độc lập hạng ba
+huân chương kháng chiến hạng nhất
+huân chương kháng chiến hạng nhì
+huân chương kháng chiến hạng ba
+huân chương chiến thắng
+huân chương quân công
+huân chương bảo vệ tổ quốc
+huân chương hữu nghị
+huân chương sao vàng
+huân chương hồ chí minh
+huy chương kháng chiến
+huy chương kháng chiến hạng nhất
+huy chương kháng chiến hạng nhì
+huy chương chiến sĩ vẻ vang
+huy chương vì sự nghiệp
+kỷ niệm chương vì sự nghiệp
+kỷ niệm chương vì thế hệ trẻ
+kỷ niệm chương vì sự nghiệp bảo vệ an ninh tổ quốc
+danh hiệu vinh dự nhà nước
+nhà giáo nhân dân
+nhà giáo ưu tú
+thầy thuốc nhân dân
+thầy thuốc ưu tú
+nghệ nhân nhân dân
+thương binh loại b
+thương binh hạng một
+thân nhân liệt sĩ
+thân nhân người có công
+người hoạt động cách mạng
+người hoạt động cách mạng trước ngày 1 tháng 1 năm 1945
+người hoạt động cách mạng từ ngày 1 tháng 1 năm 1945 đến trước tổng khởi nghĩa
+người hoạt động kháng chiến
+người hoạt động kháng chiến bị nhiễm chất độc hóa học
+người hoạt động kháng chiến giải phóng dân tộc
+người hoạt động kháng chiến bị địch bắt tù đày
+người có công giúp đỡ cách mạng
+người tham gia kháng chiến
+người tham gia kháng chiến chống mỹ
+người tham gia kháng chiến chống pháp
+người tham gia chiến tranh bảo vệ tổ quốc
+nạn nhân chất độc da cam
+nạn nhân chất độc da cam dioxin
+con đẻ của người hoạt động kháng chiến
+con đẻ của người hoạt động kháng chiến bị nhiễm chất độc hóa học
+con của liệt sĩ
+con của thương binh
+vợ liệt sĩ
+chồng liệt sĩ
+cha mẹ liệt sĩ
+mẹ liệt sĩ
+người thờ cúng liệt sĩ
+thờ cúng liệt sĩ
+xác nhận liệt sĩ
+xác nhận thương binh
+xác nhận người có công
+xác nhận hồ sơ
+xác nhận thông tin
+xác nhận danh sách
+xác nhận nhập ngũ
+xác nhận tình trạng hôn nhân
+giám định lại thương tật
+giám định mức suy giảm khả năng lao động
+hội đồng giám định y khoa
+tỷ lệ tổn thương cơ thể
+tỷ lệ suy giảm khả năng lao động
+tỷ lệ thương tật
+tỷ lệ hộ nghèo giảm
+tỷ lệ có việc làm
+tỷ lệ tham gia bảo hiểm xã hội
+tỷ lệ bao phủ bảo hiểm y tế
+tỷ lệ trẻ em suy dinh dưỡng
+tỷ lệ học sinh bỏ học
+tỷ lệ huy động trẻ em
+tỷ lệ chuyên cần
+tỷ lệ đạt
+# ---- Giáo dục (bổ sung) ----
+phổ cập giáo dục mầm non cho trẻ năm tuổi
+phổ cập giáo dục trung học cơ sở
+phổ cập giáo dục trung học
+phổ cập giáo dục xóa mù chữ
+phổ cập giáo dục mầm non trẻ năm tuổi
+phổ thông trung học
+phổ thông dân tộc nội trú
+phổ biến chủ trương
+phổ biến chính sách
+phổ biến quy định
+phổ quát
+giáo dục trung học cơ sở
+giáo dục trung học phổ thông
+giáo dục hòa nhập
+giáo dục quốc phòng và an ninh
+giáo dục truyền thống
+giáo dục giới tính
+sở giáo dục và đào tạo
+ngành giáo dục
+năm học 2023 2024
+năm học 2024 2025
+năm học 2025 2026
+khai giảng năm học mới
+tổng kết năm học
+sơ kết học kỳ
+học kỳ một
+học kỳ hai
+tuyển sinh vào lớp mười
+tuyển sinh vào lớp một
+tuyển sinh mầm non
+tuyển sinh đại học
+thi tốt nghiệp trung học phổ thông
+kỳ thi tốt nghiệp trung học phổ thông
+kỳ thi học sinh giỏi
+kỳ thi chọn học sinh giỏi
+kỳ thi tuyển sinh
+kết quả học tập
+kết quả xếp loại
+học sinh giỏi cấp tỉnh
+học sinh giỏi quốc gia
+học sinh dân tộc thiểu số
+học sinh có hoàn cảnh khó khăn
+học sinh nghèo vượt khó
+học sinh bỏ học
+học sinh lưu ban
+học sinh trung học cơ sở
+học sinh trung học phổ thông
+trẻ mầm non
+trẻ mẫu giáo
+trẻ mẫu giáo năm tuổi
+trẻ em năm tuổi
+trẻ em dưới sáu tuổi
+trẻ em từ ba đến sáu tuổi
+trẻ em mồ côi cả cha lẫn mẹ
+trẻ em bị bỏ rơi
+trẻ em bị bạo lực
+trẻ em lao động sớm
+trẻ em làm việc nặng nhọc
+trẻ em nhiễm hiv
+trẻ em có hoàn cảnh đặc biệt khó khăn
+trẻ em có nguy cơ rơi vào hoàn cảnh đặc biệt
+trẻ em suy dinh dưỡng
+trẻ em đuối nước
+phòng chống đuối nước
+phòng chống tai nạn thương tích trẻ em
+phòng chống xâm hại trẻ em
+phòng chống bạo lực học đường
+chăm sóc và nuôi dưỡng trẻ em
+nuôi dưỡng trẻ em
+nhận nuôi con nuôi
+con nuôi
+cha mẹ nuôi
+đăng ký nuôi con nuôi
+cơ sở giáo dục mầm non
+cơ sở giáo dục nghề nghiệp
+cơ sở trợ giúp xã hội
+cơ sở chăm sóc người cao tuổi
+cơ sở cai nghiện ma túy
+cơ sở cai nghiện bắt buộc
+cơ sở điều trị nghiện
+nhóm trẻ độc lập
+nhóm trẻ gia đình
+lớp mẫu giáo độc lập
+trường phổ thông
+trường phổ thông dân tộc nội trú
+trường dạy nghề
+trường lớp
+trường chuẩn quốc gia
+công nhận trường đạt chuẩn quốc gia
+kiểm định chất lượng giáo dục
+đảm bảo chất lượng giáo dục
+nâng cao chất lượng giáo dục
+nâng cao chất lượng dạy và học
+đổi mới phương pháp dạy học
+đổi mới giáo dục
+chương trình giáo dục phổ thông mới
+chương trình giáo dục mầm non
+sách giáo khoa
+sách giáo khoa mới
+giáo viên trung học cơ sở
+giáo viên trung học phổ thông
+giáo viên dạy giỏi
+giáo viên biên chế
+bồi dưỡng giáo viên
+cán bộ quản lý giáo dục
+hiệu trưởng
+hiệu phó
+hội đồng sư phạm
+đội ngũ nhà giáo
+giảm học phí
+hỗ trợ học phí
+miễn giảm học phí
+sinh viên
+sinh viên đại học
+sinh viên cao đẳng
+sinh viên nghèo vượt khó
+học viên các lớp
+khuyến học
+khuyến tài
+khuyến học khuyến tài
+xã hội học tập
+gia đình hiếu học
+dòng họ hiếu học
+cộng đồng học tập
+thư viện trường học
+thư viện thân thiện
+thư viện cộng đồng
+# ---- Y tế, dân số, bảo hiểm (bổ sung) ----
+y tế thôn bản
+y tế tư nhân
+y tế cộng đồng
+sở y tế
+trung tâm y tế huyện
+trạm y tế
+trạm y tế xã
+trạm y tế phường
+bệnh viện đa khoa tỉnh
+bệnh viện đa khoa khu vực
+bệnh viện huyện
+bệnh viện nhi
+bệnh viện phụ sản
+bệnh viện y học cổ truyền
+bệnh viện tâm thần
+bệnh viện điều dưỡng và phục hồi chức năng
+phòng khám
+phòng khám đa khoa
+phòng khám tư nhân
+khám bệnh chữa bệnh
+khám chữa bệnh bảo hiểm y tế
+khám chữa bệnh miễn phí
+khám sức khỏe miễn phí
+khám sàng lọc
+tư vấn sức khỏe
+chăm sóc sức khỏe ban đầu
+chăm sóc sức khỏe người cao tuổi
+chăm sóc sức khỏe người có công
+chăm sóc sức khỏe bà mẹ trẻ em
+chăm sóc sức khỏe sinh sản
+chăm sóc sức khỏe nhân dân
+bảo vệ sức khỏe
+nâng cao sức khỏe
+bảo hiểm y tế tự nguyện
+bảo hiểm y tế bắt buộc
+bảo hiểm y tế học sinh sinh viên
+bảo hiểm y tế cho người nghèo
+bảo hiểm y tế cho trẻ em dưới sáu tuổi
+bảo hiểm y tế cho người cao tuổi
+bảo hiểm y tế cho người có công
+cấp thẻ bảo hiểm y tế
+cấp thẻ bảo hiểm y tế cho người nghèo
+đổi thẻ bảo hiểm y tế
+gia hạn thẻ bảo hiểm y tế
+mua thẻ bảo hiểm y tế
+đóng bảo hiểm y tế
+tham gia bảo hiểm y tế
+tham gia bảo hiểm xã hội
+tham gia bảo hiểm thất nghiệp
+tham gia bảo hiểm xã hội tự nguyện
+bảo hiểm xã hội một lần
+bảo hiểm bệnh nghề nghiệp
+bảo hiểm nông nghiệp
+chốt sổ bảo hiểm xã hội
+cấp sổ bảo hiểm xã hội
+điều chỉnh thông tin bảo hiểm xã hội
+giải quyết chế độ bảo hiểm xã hội
+giải quyết hưởng bảo hiểm xã hội một lần
+thời gian đóng bảo hiểm xã hội
+truy thu bảo hiểm xã hội
+nợ bảo hiểm xã hội
+trốn đóng bảo hiểm xã hội
+chậm đóng bảo hiểm xã hội
+kiểm tra việc đóng bảo hiểm xã hội
+chế độ dưỡng sức
+chế độ tai nạn lao động
+chế độ bệnh nghề nghiệp
+chế độ nghỉ hưu
+chế độ nghỉ phép
+chế độ nghỉ việc
+chế độ chính sách đối với người có công
+chế độ chính sách đối với cán bộ
+chế độ chính sách đối với người lao động
+vắc xin
+tiêm chủng
+tiêm chủng mở rộng
+tiêm vắc xin
+tiêm chủng phòng covid 19
+tiêm chủng cho trẻ em
+phòng chống dịch covid 19
+phòng chống dịch sốt xuất huyết
+phòng chống dịch bệnh truyền nhiễm
+phòng chống bệnh lây nhiễm
+phòng chống hiv aids
+phòng chống lao
+phòng chống buôn bán người
+phòng chống thiên tai và tìm kiếm cứu nạn
+phòng cháy chữa cháy và cứu nạn cứu hộ
+phòng chống bạo lực trên cơ sở giới
+phòng chống tác hại của thuốc lá
+phòng chống tai nạn giao thông
+phòng chống tai nạn thương tích
+phòng ngừa tai nạn giao thông
+phòng ngừa tội phạm
+phòng ngừa dịch bệnh
+ngộ độc thực phẩm
+vệ sinh môi trường nông thôn
+nước sạch và vệ sinh môi trường
+nước sạch nông thôn
+nước sinh hoạt
+nước sinh hoạt hợp vệ sinh
+nhà tiêu hợp vệ sinh
+dân số và phát triển
+chính sách dân số
+chính sách dân số và kế hoạch hóa gia đình
+kế hoạch hóa gia đình
+sức khỏe sinh sản và kế hoạch hóa gia đình
+mất cân bằng giới tính khi sinh
+tỷ số giới tính khi sinh
+tuổi thọ trung bình
+già hóa dân số
+người cao tuổi neo đơn
+người cao tuổi cô đơn
+người cao tuổi từ đủ 80 tuổi trở lên
+người cao tuổi từ đủ 80 tuổi
+người từ đủ 80 tuổi trở lên
+chúc thọ người cao tuổi
+mừng thọ người cao tuổi
+chúc thọ mừng thọ
+hội người cao tuổi việt nam
+hội người khuyết tật
+hội nạn nhân chất độc da cam
+hội cựu thanh niên xung phong
+hội bảo trợ người khuyết tật và trẻ mồ côi
+hội bảo vệ quyền trẻ em
+hội đông y
+# ---- Lao động, việc làm, đào tạo nghề (bổ sung) ----
+lao động là người khuyết tật
+lao động là người nước ngoài
+lao động nước ngoài tại việt nam
+lao động đi làm việc ở nước ngoài
+lao động theo hợp đồng
+lao động thời vụ
+lao động phổ thông
+lao động có trình độ
+lao động qua đào tạo
+lao động bị mất việc làm
+lao động thất nghiệp
+lao động trong độ tuổi
+lao động trong độ tuổi lao động
+lực lượng lao động
+cung cầu lao động
+cung lao động
+cầu lao động
+thông tin thị trường lao động
+cơ sở dữ liệu thị trường lao động
+cơ sở dữ liệu người lao động
+sàn giao dịch việc làm lưu động
+phiên giao dịch việc làm
+tư vấn giới thiệu việc làm
+tư vấn học nghề
+tư vấn hướng nghiệp
+giới thiệu việc làm cho người lao động
+tạo việc làm mới
+giải quyết việc làm cho người lao động
+tạo việc làm và giải quyết việc làm
+tìm kiếm việc làm
+mất việc làm
+người thất nghiệp
+người lao động và người sử dụng lao động
+hợp đồng lao động xác định thời hạn
+hợp đồng lao động không xác định thời hạn
+hợp đồng lao động thời vụ
+hợp đồng làm việc
+chấm dứt hợp đồng lao động
+chấm dứt hợp đồng
+thỏa ước lao động tập thể
+thương lượng tập thể
+nội quy lao động
+đăng ký nội quy lao động
+quy chế dân chủ trong hoạt động của cơ quan
+quan hệ lao động
+quan hệ lao động hài hòa
+quan hệ lao động tiến bộ
+tranh chấp lao động
+tranh chấp lao động tập thể
+giải quyết tranh chấp lao động
+hòa giải tranh chấp lao động
+đình công
+ngừng việc
+tiền lương tối thiểu
+tiền lương tăng thêm
+tiền lương làm thêm giờ
+thang lương bảng lương
+nâng lương trước thời hạn do lập thành tích xuất sắc
+nâng ngạch công chức
+thăng hạng
+thăng hạng chức danh nghề nghiệp
+xếp lương chuyển ngạch
+chuyển xếp lương
+làm thêm giờ
+giờ làm việc
+thời giờ làm việc
+thời giờ nghỉ ngơi
+nghỉ hằng năm
+nghỉ không hưởng lương
+nghỉ việc theo nguyện vọng
+thôi việc
+thôi việc ngay
+thôi việc theo nguyện vọng
+tinh giản biên chế
+tinh giản bộ máy
+tinh giản biên chế theo nghị định
+sắp xếp tổ chức bộ máy
+sắp xếp lại tổ chức
+sắp xếp đơn vị sự nghiệp công lập
+sắp xếp đơn vị hành chính
+sáp nhập
+sáp nhập đơn vị hành chính
+sáp nhập xã
+sáp nhập huyện
+sáp nhập tỉnh
+sáp nhập các phòng
+giải thể đơn vị
+thành lập ban tổ chức
+thành lập đoàn công tác
+thành lập đoàn thanh tra
+thành lập hội đồng thi đua khen thưởng
+kiện toàn ban giám đốc
+đào tạo nghề cho người khuyết tật
+đào tạo nghề cho người có công
+đào tạo nghề trình độ sơ cấp
+đào tạo nghề dưới ba tháng
+đào tạo nghề ngắn hạn
+đào tạo trình độ trung cấp
+đào tạo trình độ cao đẳng
+đào tạo bồi dưỡng cán bộ công chức viên chức
+đào tạo lý luận chính trị
+đào tạo theo đơn đặt hàng
+đào tạo gắn với việc làm
+học nghề cho lao động nông thôn
+học nghề sau khi tốt nghiệp
+dạy nghề cho lao động nông thôn
+dạy nghề cho người khuyết tật
+trung tâm chăm sóc người có công
+trung tâm nuôi dưỡng người già
+trung tâm cai nghiện
+trung tâm giáo dục nghề nghiệp giáo dục thường xuyên
+trung tâm hỗ trợ phát triển
+trung tâm văn hóa thể thao và học tập cộng đồng
+trung tâm học tập cộng đồng
+trung tâm y tế dự phòng
+trung tâm xúc tiến việc làm
+an toàn lao động vệ sinh lao động
+huấn luyện an toàn lao động
+huấn luyện an toàn vệ sinh lao động
+kiểm định máy móc thiết bị
+kiểm định thiết bị có yêu cầu nghiêm ngặt về an toàn lao động
+thanh tra chuyên ngành lao động
+thanh tra việc thực hiện pháp luật lao động
+kiểm tra việc chấp hành pháp luật lao động
+kiểm tra việc thực hiện chính sách
+kiểm tra việc thực hiện chế độ chính sách
+kiểm tra việc thực hiện quy chế
+xử phạt vi phạm hành chính trong lĩnh vực lao động
+# ---- Đời sống, nông thôn mới, môi trường, thiên tai ----
+xã nông thôn mới
+xã nông thôn mới nâng cao
+xã nông thôn mới kiểu mẫu
+huyện nông thôn mới
+xây dựng xã nông thôn mới
+xây dựng khu dân cư kiểu mẫu
+xây dựng vườn mẫu
+phong trào toàn dân đoàn kết xây dựng đời sống văn hóa
+ấp văn hóa
+khu phố văn hóa
+khu dân cư văn hóa
+cơ quan văn hóa
+đơn vị văn hóa
+văn hóa công sở
+nếp sống văn minh
+đô thị văn minh
+đô thị loại hai
+đô thị loại ba
+đô thị loại bốn
+đô thị loại năm
+thành phố trực thuộc tỉnh
+thị xã bến tre
+vùng đồng bằng sông cửu long
+vùng ven biển
+vùng ven sông
+vùng biển đảo
+vùng sâu vùng xa
+vùng khó khăn
+vùng đặc biệt khó khăn
+vùng dân tộc thiểu số và miền núi
+vùng xâm nhập mặn
+vùng nguyên liệu
+vùng sản xuất
+hạn mặn
+lũ lụt
+lũ quét
+bão lũ
+bão số
+áp thấp nhiệt đới
+triều cường
+nước biển dâng
+thích ứng với biến đổi khí hậu
+giảm nhẹ thiên tai
+khắc phục hậu quả thiên tai
+khắc phục hậu quả bão lũ
+khắc phục hậu quả chiến tranh
+khắc phục hậu quả bom mìn
+thiệt hại do bão lũ
+thiệt hại về người và tài sản
+thống kê thiệt hại
+đánh giá thiệt hại
+tìm kiếm cứu nạn
+cứu hộ cứu nạn
+ban chỉ huy phòng chống thiên tai và tìm kiếm cứu nạn
+ban chỉ huy phòng thủ dân sự
+kế hoạch ứng phó
+phương án phòng chống thiên tai
+phương án di dời dân
+di dời dân
+di dời người dân
+sơ tán dân
+sơ tán người dân
+bố trí dân cư
+bố trí sắp xếp dân cư
+cấp giấy chứng nhận quyền sử dụng đất
+cấp giấy chứng nhận quyền sử dụng đất lần đầu
+cấp đổi giấy chứng nhận quyền sử dụng đất
+giấy chứng nhận quyền sử dụng đất quyền sở hữu nhà ở và tài sản khác gắn liền với đất
+quyền sở hữu nhà ở
+sử dụng đất
+đất lúa
+đất trồng cây lâu năm
+đất trồng cây hằng năm
+đất chưa sử dụng
+đất công ích
+đất quốc phòng
+đất an ninh
+sản xuất nông nghiệp
+sản xuất nông nghiệp hàng hóa
+sản xuất lúa
+sản xuất trái cây
+sản xuất kinh doanh
+sản xuất công nghiệp
+sản xuất tiểu thủ công nghiệp
+phát triển nông nghiệp
+phát triển nông thôn
+phát triển nông nghiệp nông thôn
+phát triển nông nghiệp công nghệ cao
+phát triển kinh tế tập thể
+phát triển kinh tế xã hội
+phát triển kinh tế biển
+phát triển kinh tế vườn
+phát triển du lịch
+phát triển du lịch sinh thái
+phát triển du lịch cộng đồng
+phát triển ngành nghề nông thôn
+phát triển làng nghề
+phát triển hợp tác xã
+phát triển doanh nghiệp
+phát triển đô thị
+phát triển hạ tầng
+phát triển hạ tầng giao thông
+phát triển toàn diện
+phát triển thanh niên
+phát triển đoàn viên
+phát triển đảng viên
+phát triển người tham gia bảo hiểm xã hội
+chuyển đổi cơ cấu cây trồng
+chuyển đổi cơ cấu kinh tế
+chuyển đổi cơ cấu lao động
+chuyển đổi sang
+cây ăn trái
+cây ăn quả
+cây giống
+cây trồng
+cây trồng vật nuôi
+vật nuôi
+chăn nuôi
+chăn nuôi heo
+chăn nuôi gia súc gia cầm
+chăn nuôi bò
+nuôi trồng thủy sản
+nuôi tôm
+nuôi tôm nước lợ
+nuôi cá
+nuôi cá tra
+nuôi nghêu
+nuôi nghêu ven biển
+nuôi trồng và khai thác thủy sản
+khai thác thủy sản
+đánh bắt thủy sản
+đánh bắt xa bờ
+đánh bắt hải sản
+ngư dân
+tàu cá
+tàu đánh bắt xa bờ
+chống khai thác hải sản bất hợp pháp
+chống khai thác iuu
+cảng cá
+khu neo đậu tránh trú bão
+neo đậu tàu thuyền
+dừa sáp
+dừa xiêm
+dừa uống nước
+dừa khô
+dừa nguyên liệu
+chỉ xơ dừa
+than thiêu kết
+sản phẩm từ dừa
+chế biến dừa
+chế biến thủy sản
+chế biến nông sản
+chế biến thực phẩm
+chế biến sâu
+chuỗi giá trị
+chuỗi liên kết
+liên kết sản xuất
+liên kết sản xuất và tiêu thụ
+liên kết sản xuất tiêu thụ sản phẩm
+tiêu thụ sản phẩm
+tiêu thụ nông sản
+xúc tiến thương mại
+xúc tiến đầu tư
+xúc tiến đầu tư thương mại và du lịch
+xuất khẩu nông sản
+xuất khẩu thủy sản
+xuất khẩu lao động
+nhập khẩu
+thương mại điện tử
+thương mại dịch vụ
+thương mại và dịch vụ
+chương trình mỗi xã một sản phẩm
+sản phẩm công nghiệp nông thôn tiêu biểu
+sản phẩm đặc trưng
+sản phẩm đạt chuẩn
+đặc sản địa phương
+thương hiệu
+thương hiệu địa phương
+nhãn hiệu tập thể
+chỉ dẫn địa lý
+truy xuất nguồn gốc
+hợp tác xã nông nghiệp
+hợp tác xã kiểu mới
+tổ hợp tác sản xuất
+liên hiệp hợp tác xã
+hộ kinh doanh cá thể
+kinh tế hộ gia đình
+kinh tế nhà nước
+kinh tế xanh
+kinh tế tuần hoàn
+tăng trưởng xanh
+tổng sản phẩm trên địa bàn
+tổng thu ngân sách
+tổng chi ngân sách
+tổng vốn đầu tư
+thu nhập bình quân
+giá trị sản xuất
+giá trị gia tăng
+giá trị tổng sản phẩm
+chỉ số giá tiêu dùng
+chỉ số sản xuất công nghiệp
+chỉ số phát triển con người
+chỉ tiêu kinh tế xã hội
+chỉ tiêu chủ yếu
+chỉ tiêu phấn đấu
+chỉ tiêu giao
+chỉ tiêu nhiệm vụ
+# ---- Hành chính, văn thư, lưu trữ (bổ sung) ----
+giao nộp tài liệu
+giao nộp hồ sơ
+giao nhận hồ sơ
+giao nhận tài liệu
+biên bản giao nhận hồ sơ
+biên bản giao nhận tài liệu
+mục lục hồ sơ nộp lưu
+bảng kê tài liệu
+bảng kê hồ sơ tài liệu
+danh mục hồ sơ cơ quan
+danh mục tài liệu hết thời hạn lưu trữ
+danh mục tài liệu trùng lặp
+tài liệu hết thời hạn lưu trữ
+tài liệu lưu trữ điện tử
+tài liệu lưu trữ quý hiếm
+tài liệu lưu trữ có giá trị
+tài liệu hành chính
+tài liệu chuyên môn nghiệp vụ
+tài liệu xây dựng cơ bản
+tài liệu khoa học công nghệ
+tài liệu nghe nhìn
+tài liệu phim ảnh
+tài liệu ghi âm
+tài liệu bản đồ
+tài liệu gốc
+tài liệu bản chính
+tài liệu bản sao
+tài liệu tuyên truyền
+tài liệu học tập
+tài liệu cuộc họp
+tài liệu kèm theo
+tài liệu đính kèm
+hồ sơ liệt sĩ
+hồ sơ thương binh
+hồ sơ bệnh binh
+hồ sơ hưởng chế độ
+hồ sơ đề nghị khen thưởng
+hồ sơ đề nghị xét tặng
+hồ sơ đề nghị công nhận
+hồ sơ đề nghị cấp
+hồ sơ đề nghị giải quyết
+hồ sơ đề nghị hỗ trợ
+hồ sơ thanh quyết toán
+hồ sơ kế toán
+hồ sơ hoàn công
+hồ sơ thủ tục hành chính
+hồ sơ một cửa
+hồ sơ trực tuyến
+hồ sơ giấy
+hồ sơ gốc
+hồ sơ hội nghị
+hồ sơ đại hội
+hồ sơ kiểm tra
+hồ sơ thanh tra
+hồ sơ tố cáo
+hồ sơ khiếu nại
+hồ sơ xử lý
+hồ sơ vụ việc
+hồ sơ vụ án
+hồ sơ đất đai
+hồ sơ địa chính
+hồ sơ quy hoạch
+hồ sơ kỹ thuật
+hồ sơ thiết bị
+hồ sơ nhân sự
+hồ sơ đảng viên
+hồ sơ đoàn viên
+hồ sơ học sinh
+hồ sơ sinh viên
+hồ sơ bệnh án
+hồ sơ sức khỏe
+hồ sơ tuyển sinh
+hồ sơ dự thi
+hồ sơ dự tuyển
+hồ sơ xét tuyển
+hồ sơ xin việc
+hồ sơ xin nghỉ hưu
+hồ sơ xin cấp phép
+hồ sơ xin phép
+thời hạn bảo quản 70 năm
+thời hạn bảo quản 50 năm
+thời hạn bảo quản 20 năm
+thời hạn bảo quản 15 năm
+thời hạn bảo quản 10 năm
+thời hạn bảo quản 5 năm
+bảo quản tài liệu
+bảo quản hồ sơ
+bảo quản vĩnh viễn
+chỉnh lý tài liệu
+chỉnh lý hồ sơ
+chỉnh lý tài liệu tồn đọng
+chỉnh lý tài liệu lưu trữ
+chỉnh lý khoa học
+chỉnh lý sơ bộ
+lập hồ sơ
+lập hồ sơ công việc
+lập hồ sơ hiện hành
+hồ sơ hiện hành
+thu thập hồ sơ
+thu thập tài liệu
+thu thập hồ sơ tài liệu
+xác định giá trị tài liệu
+xác định thời hạn bảo quản
+hủy tài liệu hết giá trị
+hội đồng xác định giá trị tài liệu
+quyết định hủy tài liệu
+phông lưu trữ sở lao động thương binh và xã hội
+phông lưu trữ ủy ban nhân dân tỉnh
+phông lưu trữ sở nội vụ
+sưu tầm tài liệu
+số hóa thủ tục hành chính
+cơ sở dữ liệu dùng chung
+cơ sở dữ liệu lưu trữ
+cơ sở dữ liệu về người có công
+cơ sở dữ liệu dân cư
+cơ sở dữ liệu bảo hiểm
+kho lưu trữ cơ quan
+kho tài liệu
+phòng lưu trữ
+phòng đọc
+phòng tư liệu
+giá kệ
+hộp hồ sơ
+hộp đựng tài liệu
+cặp hồ sơ
+bìa hồ sơ
+nhãn hộp
+nhãn hồ sơ
+trang bìa
+số lượng tờ
+số lượng trang
+số thứ tự hồ sơ
+số hộp
+số kệ
+số ký hiệu hồ sơ
+số và ký hiệu văn bản
+mã hồ sơ
+mã định danh
+mã định danh điện tử
+mã số định danh cá nhân
+mã số người nộp
+tờ số
+từ tờ
+từ tờ số
+đến tờ
+đến tờ số
+tờ bìa
+tờ phụ lục
+thời gian tài liệu
+thời gian bảo quản
+thời gian hoàn thành
+thời gian giải quyết
+thời gian xử lý
+thời gian giữ chức vụ
+thời gian đào tạo
+thời gian thử việc
+thời gian đóng bảo hiểm
+thời gian hưởng chế độ
+thời gian hiệu lực
+thời gian áp dụng
+thời gian có hiệu lực
+thời gian công bố
+thời gian lấy ý kiến
+thời gian niêm yết
+thời gian nộp hồ sơ
+thời gian nhận hồ sơ
+thời gian trả kết quả
+ngày tháng năm văn bản
+ngày tháng năm ban hành
+ngày tháng năm của văn bản
+ngày có hiệu lực
+ngày gửi
+ngày đi
+ngày nhập ngũ
+ngày xuất ngũ
+ngày tháng năm sinh
+ngày hy sinh
+ngày từ trần
+ngày mất
+ngày công lao động
+ngày công tác
+ngày thứ bảy
+ngày chủ nhật
+ngày thường
+ngày cuối cùng
+ngày đầu tiên
+ngày hôm nay
+ngày hôm qua
+ngày mai
+ngày kia
+ngày nay
+ngày xưa
+ngày càng
+ngày đêm
+mỗi ngày
+mỗi tuần
+hằng tuần
+đầu năm
+cuối năm
+giữa năm
+đầu tháng
+cuối tháng
+giữa tháng
+đầu quý
+cuối quý
+đầu tuần
+cuối tuần
+quý một
+quý hai
+quý ba
+quý bốn
+quý i năm
+quý ii năm
+quý iii năm
+quý iv năm
+năm ngoái
+năm sinh
+năm tuổi
+năm mươi
+năm năm
+năm lần
+năm nhất
+năm hai
+năm ba
+nhiệm kỳ 2020 2025
+nhiệm kỳ 2021 2026
+nhiệm kỳ 2025 2030
+nhiệm kỳ 2026 2031
+giai đoạn
+giai đoạn 2021 2025
+giai đoạn 2021 2030
+giai đoạn 2026 2030
+giai đoạn 2016 2020
+giai đoạn 2011 2015
+giai đoạn 2022 2025
+giai đoạn 2023 2025
+giai đoạn đến năm 2030
+giai đoạn một
+giai đoạn hai
+giai đoạn i
+giai đoạn ii
+định hướng đến năm 2030
+tầm nhìn đến năm 2045
+tầm nhìn đến năm 2050
+# ---- Bổ sung đợt 2: thủ tục, quy trình, chế độ, thanh tra, cải cách hành chính ----
+cắt giảm thủ tục hành chính
+đơn giản hóa thủ tục hành chính
+công khai thủ tục hành chính
+niêm yết thủ tục hành chính
+cơ chế một cửa liên thông
+dịch vụ công trực tuyến mức độ 3
+dịch vụ công trực tuyến mức độ 4
+trả kết quả giải quyết
+thời gian giải quyết hồ sơ
+hồ sơ quá hạn
+hồ sơ trễ hẹn
+phiếu hẹn trả kết quả
+phiếu tiếp nhận hồ sơ
+phiếu kiểm soát quá trình giải quyết hồ sơ
+sổ theo dõi hồ sơ
+sổ theo dõi kết quả giải quyết
+chỉ số cải cách hành chính
+chỉ số hài lòng của người dân
+chỉ số năng lực cạnh tranh cấp tỉnh
+chỉ số chuyển đổi số
+kế hoạch cải cách hành chính
+chương trình tổng thể cải cách hành chính
+cải cách thể chế
+cải cách tổ chức bộ máy
+cải cách chế độ công vụ
+cải cách tài chính công
+xây dựng chính quyền điện tử
+xây dựng chính quyền số
+văn bản số hóa
+hệ thống thông tin một cửa điện tử
+liên thông văn bản
+trục liên thông văn bản quốc gia
+gửi nhận văn bản điện tử
+cơ sở dữ liệu chuyên ngành
+kết nối chia sẻ dữ liệu
+an toàn thông tin mạng
+bảo mật thông tin
+khai thác sử dụng tài liệu
+phục vụ độc giả
+đọc tài liệu lưu trữ
+sao chụp tài liệu
+chứng thực tài liệu
+chứng thực hợp đồng giao dịch
+bản sao có chứng thực
+bản sao điện tử
+bản vẽ hoàn công
+bản vẽ thiết kế
+bản đồ địa chính
+bản đồ quy hoạch
+bản đồ hiện trạng
+bản đồ hành chính
+bản đồ địa giới hành chính
+hồ sơ địa giới hành chính
+đường địa giới
+mốc địa giới
+tranh chấp địa giới
+điều chỉnh địa giới hành chính
+thành lập đơn vị hành chính
+chia tách đơn vị hành chính
+giải thể cơ quan
+giải thể hội đồng
+chấm dứt hoạt động
+sáp nhập cơ quan
+hợp nhất cơ quan
+tổ chức lại
+kiện toàn tổ chức
+kiện toàn ban chấp hành
+củng cố tổ chức
+sắp xếp lại trụ sở
+tinh gọn bộ máy
+biên chế công chức
+biên chế sự nghiệp
+biên chế được giao
+chỉ tiêu biên chế
+số lượng người làm việc
+bản mô tả công việc
+khung năng lực
+cơ cấu ngạch công chức
+cơ cấu viên chức
+đề án tinh giản biên chế
+chức năng nhiệm vụ quyền hạn
+chức năng nhiệm vụ
+quy chế quản lý tài sản
+quy chế tiếp công dân
+quy chế đánh giá cán bộ
+quy chế bổ nhiệm cán bộ
+quy chế làm việc của ủy ban nhân dân
+quy chế làm việc của ban chỉ đạo
+nội quy cơ quan
+nội quy tiếp công dân
+nội quy phòng cháy chữa cháy
+phòng cháy và chữa cháy
+phương án chữa cháy
+diễn tập chữa cháy
+diễn tập phòng thủ
+diễn tập khu vực phòng thủ
+kiểm tra an toàn phòng cháy chữa cháy
+đoàn kiểm tra liên ngành
+quyết định thanh tra
+thông báo kết luận thanh tra
+báo cáo kết quả thanh tra
+thanh tra theo kế hoạch
+thanh tra việc chấp hành pháp luật
+thanh tra trách nhiệm
+kế hoạch thanh tra
+biên bản xử phạt
+biên bản kiểm kê tài sản
+biên bản đối chiếu
+biên bản đối chiếu công nợ
+biên bản hủy tài liệu
+biên bản bàn giao công tác
+biên bản bàn giao hồ sơ
+xử lý kết quả thanh tra
+xử lý sau thanh tra
+quyết định xử phạt
+quyết định xử phạt vi phạm hành chính
+quyết định cưỡng chế
+quyết định thi hành kỷ luật
+quyết định miễn nhiệm
+quyết định nâng lương
+quyết định giao đất
+quyết định thu hồi đất
+quyết định cho thuê đất
+quyết định giao chỉ tiêu
+quyết định giao dự toán
+quyết định điều chỉnh
+quyết định sửa đổi
+quyết định bãi bỏ
+quyết định hủy bỏ
+quyết định đình chỉ
+quyết định tạm đình chỉ
+quyết định công bố
+quyết định chuyển đổi
+quyết định cử
+quyết định cử đi học
+quyết định cử đi công tác
+giải quyết tố cáo
+giải quyết đơn thư
+giải quyết phản ánh kiến nghị
+xử lý đơn thư khiếu nại
+đơn xin nghỉ hưu
+đơn xin chuyển công tác
+đơn xin gia hạn
+đơn xin hỗ trợ
+đơn xin miễn giảm
+đơn xin trợ cấp
+đơn đề nghị hưởng chế độ
+đơn đề nghị giải quyết
+đơn đề nghị cấp
+đơn đề nghị xác nhận
+tiếp công dân thường xuyên
+sổ tiếp công dân
+phòng tiếp công dân
+ban tiếp công dân
+trách nhiệm tiếp công dân
+thông báo kết quả giải quyết
+thông báo thụ lý
+thông báo tiếp nhận
+thông báo không thụ lý
+trả lời đơn
+trả lời ý kiến cử tri
+trả lời kiến nghị của cử tri
+ý kiến cử tri
+báo cáo tiếp xúc cử tri
+chất vấn đại biểu
+kỳ họp hội đồng nhân dân
+kỳ họp bất thường
+kỳ họp chuyên đề
+kỳ họp thứ nhất
+kỳ họp thứ hai
+kỳ họp thứ ba
+kỳ họp cuối năm
+kỳ họp giữa năm
+nghị quyết kỳ họp
+nghị quyết chuyên đề
+nghị quyết của hội đồng nhân dân tỉnh
+nghị quyết của hội đồng nhân dân huyện
+nghị quyết của hội đồng nhân dân xã
+nghị quyết của tỉnh ủy
+nghị quyết của huyện ủy
+nghị quyết của đảng ủy
+nghị quyết của chi bộ
+nghị quyết hội nghị
+nghị quyết đại hội
+nghị quyết đại hội đảng bộ
+nghị quyết phiên họp
+đại biểu dự họp
+đại biểu chính thức
+đại biểu khách mời
+khách mời
+thành phần mời họp
+giấy mời dự
+thư mời họp
+thư mời tham dự
+giấy triệu tập
+giấy chứng nhận quyền sở hữu nhà ở
+giấy chứng nhận đủ điều kiện
+giấy chứng nhận đăng ký doanh nghiệp
+giấy chứng nhận đầu tư
+giấy chứng nhận đăng ký hộ kinh doanh
+giấy chứng nhận hộ cận nghèo
+giấy chứng nhận thương binh
+giấy chứng nhận gia đình liệt sĩ
+giấy chứng nhận người hoạt động kháng chiến
+giấy khai tử
+giấy xác nhận tình trạng hôn nhân
+giấy xác nhận cư trú
+giấy phép khai thác
+giấy phép sử dụng
+giấy phép môi trường
+giấy cam kết
+giấy biên nhận hồ sơ
+giấy đề nghị tạm ứng
+giấy rút dự toán ngân sách
+giấy nộp tiền vào ngân sách nhà nước
+giấy báo có
+giấy báo nợ
+giấy thanh toán tạm ứng
+giấy thanh toán công tác phí
+giấy tờ tùy thân
+giấy tờ hợp lệ
+giấy tờ chứng minh
+giấy tờ có liên quan
+giấy tờ pháp lý
+giấy tờ về nhà đất
+hợp đồng thuê khoán
+hợp đồng thuê đất
+hợp đồng thuê nhà
+hợp đồng thuê tài sản
+hợp đồng cung cấp dịch vụ
+hợp đồng nguyên tắc
+hợp đồng thế chấp
+hợp đồng tín dụng
+hợp đồng trách nhiệm
+phụ lục hợp đồng
+nghiệm thu hợp đồng
+gia hạn hợp đồng
+ký kết hợp đồng
+thỏa thuận hợp tác
+thỏa thuận khung
+bản ghi nhớ
+bản kê khai tài sản
+bản kê khai tài sản thu nhập
+bản đánh giá
+bản tóm tắt
+bản thuyết minh dự án
+bản trình bày
+bản sao quyết định
+bản sao hồ sơ
+phiếu đề nghị
+phiếu đề xuất
+phiếu trình
+phiếu trình giải quyết công việc
+phiếu chuyển
+phiếu gửi
+phiếu báo
+phiếu thu
+phiếu chi
+phiếu nhập kho
+phiếu xuất kho
+phiếu lương
+phiếu bầu
+phiếu góp ý
+phiếu khảo sát
+phiếu đánh giá
+phiếu nhận xét
+phiếu lấy ý kiến
+phiếu lấy ý kiến cán bộ
+phiếu tín nhiệm
+phiếu điều tra
+phiếu thống kê
+phiếu kê khai
+tờ trình dự án
+tờ trình dự thảo
+tờ trình của ủy ban nhân dân
+tờ trình của sở
+tờ trình của phòng
+công văn đề nghị
+công văn đôn đốc
+công văn hướng dẫn
+công văn trả lời
+công văn chỉ đạo
+công văn triển khai
+công văn xin ý kiến
+công văn giải trình
+công văn đề xuất
+công văn nhắc nhở
+công văn chấn chỉnh
+công văn phúc đáp
+công văn thông báo
+công văn mời họp
+công văn báo cáo
+công văn đính chính
+công văn điều chỉnh
+công văn gia hạn
+công văn khẩn
+công văn hỏa tốc
+công văn thượng khẩn
+văn bản khẩn
+văn bản hỏa tốc
+văn bản mật
+văn bản nội bộ
+văn bản quy phạm pháp luật của hội đồng nhân dân
+văn bản hợp nhất
+văn bản hướng dẫn thi hành
+văn bản chỉ đạo điều hành
+văn bản chuyên ngành
+văn bản liên quan
+văn bản kèm theo
+văn bản gốc
+văn bản thay thế
+văn bản sửa đổi bổ sung
+văn bản đã hết hiệu lực
+văn bản còn hiệu lực
+văn bản có hiệu lực
+văn bản trùng lặp
+sổ đăng ký văn bản đến
+sổ đăng ký văn bản đi
+sổ đăng ký văn bản mật
+sổ đăng ký hộ tịch
+sổ đăng ký khai sinh
+sổ đăng ký kết hôn
+sổ đăng ký khai tử
+sổ đăng ký giấy chứng nhận
+sổ địa chính
+sổ mục kê
+sổ theo dõi biến động đất đai
+sổ hộ khẩu
+sổ lao động
+sổ sách kế toán
+sổ cái
+sổ quỹ
+sổ nhật ký chung
+sổ chi tiết
+sổ tài sản cố định
+sổ theo dõi công văn
+sổ giao ban
+sổ họp
+sổ công tác
+sổ ghi chép
+sổ tay công tác
+sổ nhật ký công trình
+sổ theo dõi thi đua khen thưởng
+sổ theo dõi người có công
+sổ theo dõi mộ liệt sĩ
+sổ theo dõi hộ nghèo
+sổ theo dõi trẻ em
+sổ theo dõi đối tượng bảo trợ xã hội
+# ---- Bổ sung đợt 2 (tiếp): chương trình mục tiêu, an sinh, thiên tai, tài sản công, đầu tư ----
+chương trình giảm nghèo bền vững
+chương trình việc làm
+chương trình an sinh xã hội
+chương trình công tác năm
+chương trình công tác quý
+chương trình công tác tháng
+chương trình công tác toàn khóa
+chương trình tín dụng
+chương trình khuyến nông
+chương trình hợp tác
+chương trình quốc gia về bình đẳng giới
+chương trình quốc gia về an toàn vệ sinh lao động
+chương trình bảo vệ trẻ em
+chương trình phòng chống mại dâm
+chương trình phòng chống ma túy
+tổng điều tra dân số và nhà ở
+tổng điều tra kinh tế
+tổng điều tra nông thôn nông nghiệp
+điều tra hộ cận nghèo
+điều tra lao động việc làm
+rà soát hộ cận nghèo
+rà soát đối tượng bảo trợ xã hội
+rà soát người có công
+rà soát hồ sơ
+rà soát nhu cầu
+rà soát nhà ở
+rà soát tiêu chí
+kết quả rà soát
+danh sách hộ tái nghèo
+danh sách hộ nghèo phát sinh
+danh sách đối tượng
+danh sách đối tượng thụ hưởng
+danh sách người có công
+danh sách đề nghị
+danh sách cán bộ
+danh sách công chức
+danh sách viên chức
+danh sách học sinh
+danh sách tham dự
+danh sách chi trả
+danh sách chi trả trợ cấp
+danh sách chi trả chế độ
+danh sách thôi hưởng
+danh sách hưởng trợ cấp
+danh sách tăng giảm
+danh sách điều chỉnh
+danh sách thôi chi trả
+danh sách người khuyết tật
+danh sách người cao tuổi
+danh sách trẻ em
+danh sách trẻ em có hoàn cảnh đặc biệt
+danh sách mẹ và trẻ
+trợ cấp mất việc làm
+trợ cấp xã hội hàng tháng
+trợ cấp tuất hàng tháng
+trợ cấp tuất một lần
+trợ cấp tai nạn lao động
+trợ cấp bệnh nghề nghiệp
+trợ cấp thương tật
+trợ cấp phục vụ
+trợ cấp ưu đãi hàng tháng
+trợ cấp ưu đãi một lần
+trợ cấp nuôi dưỡng hàng tháng
+trợ cấp chăm sóc
+trợ cấp hưu trí
+trợ cấp hưu trí xã hội
+trợ cấp điều dưỡng
+trợ cấp điều trị
+trợ cấp thai sản
+trợ cấp dưỡng sức
+trợ cấp tết
+trợ cấp tết nguyên đán
+trợ cấp gạo
+trợ cấp gạo cứu đói
+cứu trợ
+cứu trợ thiên tai
+hỗ trợ khó khăn đột xuất
+hỗ trợ xây dựng nhà
+hỗ trợ sửa chữa nhà
+hỗ trợ nhà đại đoàn kết
+hỗ trợ nhà tình nghĩa
+hỗ trợ nhà tình thương
+hỗ trợ tiền thuê nhà
+hỗ trợ cây giống
+hỗ trợ con giống
+hỗ trợ vật tư
+hỗ trợ phát triển sản xuất
+hỗ trợ phát triển sinh kế
+hỗ trợ người dân
+hỗ trợ trẻ mồ côi
+hỗ trợ trẻ em
+hỗ trợ gia đình
+hỗ trợ gia đình chính sách
+hỗ trợ kinh phí thực hiện
+hỗ trợ kinh phí tổ chức
+hỗ trợ kinh phí mua sắm
+hỗ trợ kinh phí sửa chữa
+hỗ trợ kinh phí đào tạo
+hỗ trợ từ ngân sách
+hỗ trợ từ ngân sách nhà nước
+hỗ trợ có mục tiêu
+hỗ trợ có mục tiêu từ ngân sách trung ương
+bổ sung có mục tiêu
+bổ sung cân đối
+bổ sung vốn
+bổ sung biên chế
+bổ sung nhân sự
+bổ sung tài liệu
+bổ sung thông tin
+bổ sung giấy tờ
+bổ sung danh mục
+bổ sung ủy viên
+bổ sung thành viên
+bổ sung thành viên ban chỉ đạo
+phòng chống bão lũ
+phòng chống hạn mặn
+phòng chống sạt lở
+phòng chống tham nhũng tiêu cực
+phòng chống cháy rừng
+phòng chống khủng bố
+ứng phó thiên tai
+ứng phó bão
+khắc phục hậu quả bão lụt
+khắc phục sạt lở
+khắc phục tồn tại hạn chế
+khắc phục vi phạm
+thống kê thiệt hại do thiên tai
+báo cáo thiệt hại
+báo cáo nhanh thiệt hại
+báo cáo hàng tháng
+báo cáo hàng quý
+báo cáo sáu tháng
+báo cáo sáu tháng đầu năm
+báo cáo chín tháng
+báo cáo cả năm
+báo cáo tổng kết năm
+báo cáo tổng kết công tác
+báo cáo sơ kết sáu tháng
+báo cáo sơ kết quý
+báo cáo đánh giá tác động
+báo cáo đánh giá kết quả
+báo cáo kết quả thực hiện
+báo cáo tình hình thực hiện
+báo cáo thẩm định
+báo cáo tự kiểm tra
+báo cáo tự đánh giá
+báo cáo kiểm điểm
+báo cáo công khai
+báo cáo công tác năm
+báo cáo công tác tháng
+báo cáo công tác quý
+báo cáo chuyên đề
+báo cáo nghiên cứu tiền khả thi
+báo cáo thống kê lao động
+báo cáo tổng hợp
+báo cáo tóm tắt
+báo cáo nhanh kết quả
+báo cáo bổ sung
+báo cáo kết quả kiểm tra
+báo cáo kết quả giám sát
+báo cáo kết quả điều tra
+báo cáo kết quả khảo sát
+báo cáo kết quả rà soát
+báo cáo kết quả hội nghị
+báo cáo kết quả công tác
+báo cáo kết quả thực hiện nhiệm vụ
+báo cáo thực hiện kế hoạch
+báo cáo thực hiện dự toán
+quản lý tài sản công
+quản lý sử dụng tài sản công
+tài sản cố định
+tài sản vô hình
+tài sản hạ tầng
+tài sản kết cấu hạ tầng
+mua sắm tài sản công
+mua sắm sửa chữa
+mua sắm dịch vụ
+sửa chữa tài sản
+sửa chữa thường xuyên
+sửa chữa lớn
+sửa chữa nhỏ
+sửa chữa trụ sở
+sửa chữa nhà làm việc
+sửa chữa xe ô tô
+sửa chữa thiết bị
+sửa chữa cải tạo
+sửa chữa nâng cấp
+cải tạo trụ sở
+cải tạo nhà làm việc
+nâng cấp cải tạo
+nâng cấp hệ thống
+nâng cấp phần mềm
+thanh lý tài sản cố định
+thanh lý xe ô tô
+thanh lý thiết bị
+thanh lý vật tư
+thanh lý nhà
+thanh lý cây
+kiểm kê tài sản cố định
+kiểm kê quỹ tiền mặt
+kiểm kê kho
+kiểm kê rừng
+kiểm kê tài sản cuối năm
+kiểm kê định kỳ
+điều chuyển tài sản
+điều chuyển tài sản công
+điều chuyển trụ sở
+điều chuyển xe
+bàn giao trụ sở
+bàn giao đất
+bàn giao quỹ
+bàn giao con dấu
+bàn giao nhân sự
+bàn giao mặt bằng
+bàn giao đưa vào sử dụng
+tiếp nhận tài sản
+tiếp nhận bàn giao
+tiếp nhận viên chức
+tiếp nhận công chức
+tiếp nhận không qua thi tuyển
+tiếp nhận hồ sơ nộp lưu
+tiếp nhận vào làm việc
+tiếp nhận người lao động
+tiếp nhận viện trợ
+tiếp nhận tài trợ
+tiếp nhận ủng hộ
+tiếp nhận ủng hộ đồng bào
+tiếp nhận hỗ trợ
+phân bổ ngân sách
+phân bổ nguồn vốn
+phân bổ kế hoạch vốn
+phân cấp ngân sách
+phân cấp quản lý ngân sách
+phân cấp nguồn thu
+phân cấp nhiệm vụ chi
+phân cấp thẩm quyền
+phân công công tác
+phân công phụ trách
+phân công lãnh đạo
+phân công thành viên
+phân công cán bộ
+phân công theo dõi
+phân công trực
+phân công trực tết
+phân công trực ban
+phân công phụ trách địa bàn
+phân công phụ trách lĩnh vực
+phân công theo dõi lĩnh vực
+phân loại hộ
+phân loại đơn vị
+phân loại xã
+phân loại đô thị
+phân loại cán bộ
+phân loại chất lượng
+phân loại đánh giá
+phân loại đánh giá cán bộ
+phân loại đánh giá công chức
+phân loại đánh giá viên chức
+phân loại mức độ
+phân loại rác
+phân loại rác thải
+đánh giá xếp loại công chức
+đánh giá xếp loại viên chức
+đánh giá xếp loại chất lượng
+đánh giá xếp loại chất lượng đảng viên
+đánh giá xếp loại tổ chức đảng
+đánh giá xếp loại hợp tác xã
+đánh giá xếp loại thi đua
+đánh giá xếp loại tập thể
+đánh giá xếp loại cá nhân
+đánh giá chất lượng cán bộ
+đánh giá mức độ hoàn thành nhiệm vụ
+đánh giá kết quả thực hiện
+đánh giá tác động môi trường
+đánh giá hiệu quả sử dụng vốn
+đánh giá hiệu quả đầu tư
+đánh giá giữa kỳ
+đánh giá cuối kỳ
+đánh giá thường niên
+đánh giá hàng năm
+đánh giá hàng tháng
+đánh giá công chức
+đánh giá người lao động
+đánh giá tiêu chí
+đánh giá tiêu chí nông thôn mới
+đánh giá kết quả giảm nghèo
+đánh giá kết quả thực hiện chương trình
+đánh giá nhu cầu
+đánh giá thực hiện
+đánh giá việc thực hiện
+đánh giá toàn diện
+đánh giá khách quan
+tổng hợp ý kiến góp ý
+tổng hợp ý kiến đóng góp
+tổng hợp danh sách
+tổng hợp nhu cầu
+tổng hợp số liệu
+tổng hợp tình hình
+tổng hợp dự toán
+tổng hợp quyết toán
+tổng hợp kinh phí
+tổng hợp nhu cầu kinh phí
+tổng hợp kiến nghị
+tổng hợp phản ánh
+tổng hợp đề xuất
+tổng hợp thông tin
+tổng hợp hồ sơ
+đề xuất chủ trương đầu tư
+đề xuất kinh phí
+đề xuất nhu cầu
+đề xuất danh mục
+đề xuất danh mục dự án
+đề xuất dự án
+đề xuất phương án
+đề xuất giải pháp
+đề xuất kiến nghị
+đề xuất khen thưởng
+đề xuất bổ nhiệm
+đề xuất nhân sự
+đề xuất nhiệm vụ
+đề xuất đặt hàng
+đề xuất điều chỉnh
+đề xuất sửa đổi
+đề xuất hỗ trợ
+đề xuất cơ chế
+đề xuất chính sách
+phương án phân bổ
+phương án triển khai
+phương án xử lý
+phương án giải quyết
+phương án bồi thường
+phương án bồi thường hỗ trợ tái định cư
+phương án sắp xếp
+phương án sắp xếp lại
+phương án tổ chức
+phương án tuyển sinh
+phương án sử dụng
+phương án sử dụng đất
+phương án quy hoạch
+phương án tài chính
+phương án bảo vệ
+phương án bảo vệ an toàn
+phương án đảm bảo an ninh trật tự
+phương án đảm bảo giao thông
+phương án di dời
+phương án sơ tán
+phương án sơ tán dân
+phương án tái định cư
+phương án hỗ trợ
+phương án giá
+phương án giá dịch vụ
+phương án chi trả
+phương án sản xuất kinh doanh
+phương án thiết kế
+phương án kiến trúc
+phương án kỹ thuật
+phương án thi công
+phương án tiếp nhận

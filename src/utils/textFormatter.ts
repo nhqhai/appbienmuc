@@ -133,6 +133,8 @@ const NAME_END_WORDS = new Set([
   // Đơn vị hành chính / từ nối thường đứng ngay sau tên người (không bao giờ là tên đệm/tên gọi).
   'xã', 'huyện', 'tỉnh', 'xóm', 'thôn', 'phường', 'quận', 'trợ', 'khiếu', 'nại', 'thờ', 'cúng',
   'hiện', 'nay', 'không', 'chưa', 'cũng', 'đều', 'thuộc', 'gồm', 'như', 'mà', 'vừa', 'rồi', 'lại',
+  // Động từ chỉ nơi ở / sinh sống / công tác đứng ngay sau tên ("ông Lê Văn Hòa cư ngụ tại...").
+  'ngụ', 'sống', 'nguyên', 'giữ', 'đảm', 'phụ', 'công', 'làm', 'sinh', 'quê', 'cư', 'trú', 'thường', 'từng', 'mới', 'vẫn', 'còn', 'phải', 'cần', 'muốn', 'yêu', 'đề',
 ]);
 const DATE_LEAD_WORDS = new Set(['năm', 'ngày', 'tháng']);
 
@@ -180,7 +182,23 @@ function cutNameAtEndWord(tokens: string[]): number {
   const max = Math.min(tokens.length, 5);
   for (let i = 1; i < max; i++) {
     const t = tokens[i].toLowerCase();
-    if (NAME_END_WORDS.has(t)) return i;
+    if (NAME_END_WORDS.has(t)) {
+      // Từ vừa là động từ vừa có thể là tên gọi (Công, Làm, Thường, Trú, Cư, Sinh, Quê, Sống, Giữ, Phụ, Đảm, Mới, Từng, Còn...):
+      // chỉ coi là hết tên khi KHÔNG phải từ cuối tên có thể, tức là có từ động từ đi kèm phía sau.
+      const next = tokens[i + 1]?.toLowerCase() ?? '';
+      const AMBIG: Record<string, string[]> = {
+        'công': ['tác', 'việc', 'ty', 'tại'], 'làm': ['việc', 'nhiệm', 'tại', 'chủ', 'giám', 'trưởng', 'phó'],
+        'thường': ['trú', 'xuyên', 'ngày'], 'trú': ['tại', 'ở'], 'cư': ['ngụ', 'trú', 'xá'], 'sinh': ['sống', 'ra', 'tại', 'con', 'năm', 'ngày'],
+        'quê': ['quán', 'ở', 'tại', 'hương'], 'sống': ['tại', 'ở', 'cùng', 'với'], 'giữ': ['chức', 'vai', 'nhiệm'],
+        'phụ': ['trách', 'cấp', 'nữ'], 'đảm': ['nhiệm', 'nhận', 'bảo'], 'nguyên': ['là', 'chủ', 'giám', 'phó', 'trưởng', 'bí', 'cán', 'thủ', 'giáo', 'hiệu'],
+        'mới': ['được', 'vừa', 'nghỉ', 'mất', 'chuyển', 'về'], 'từng': ['là', 'giữ', 'làm', 'công', 'tham', 'học'], 'vẫn': [], 'còn': ['sống', 'đang', 'hiện'],
+        'phải': ['nghỉ', 'đi', 'làm', 'chịu'], 'cần': ['được', 'phải'], 'muốn': [], 'yêu': ['cầu', 'nước'],
+      };
+      const amb = AMBIG[t];
+      if (!amb) return i;
+      if (i + 1 >= tokens.length || amb.includes(next)) return i;
+      continue;
+    }
     // Số không bao giờ là một phần của tên: "đỗ văn đình 1945".
     if (/^\d/.test(t)) return i;
     // "năm/ngày/tháng + số" là mốc thời gian; "năm" đứng một mình có thể là tên (Nguyễn Văn Năm).
@@ -212,6 +230,8 @@ const WEAK_PERSON_INDICATORS = [
   'bà mẹ việt nam anh hùng', 'mẹ việt nam anh hùng', 'bà mẹ vnah', 'mẹ vnah',
   'thương binh', 'bệnh binh',
   'nạn nhân',
+  // Giới từ/động từ đứng trước tên người không kèm danh xưng ("đối với lê văn hòa", "cho nguyễn thị lan").
+  'đối với', 'trao cho', 'gửi cho', 'cho', 'của', 'gửi', 'tặng', 'bởi', 'giao cho', 'thông báo cho', 'báo cho',
 ];
 
 // Phần sau từ dẫn dắt yếu có phải tên người không?
@@ -220,6 +240,7 @@ const WEAK_PERSON_INDICATORS = [
 //  - Họ phải thuộc tập họ ĐÃ biết; toàn chữ cái; không dính từ báo hiệu hết tên.
 // Muốn nới (nhận cả tên 2 chữ như "Lê Hùng") thì giảm xuống 2 — chấp nhận nhầm nhiều hơn.
 const WEAK_MIN_NAME_WORDS = 3;
+const PERSON_TITLE_WORDS = new Set(['đồng','đ/c','ông','bà','anh','chị','em','cháu','con','cô','chú','bác','dì','cụ','ngài','hộ','gia','mẹ']);
 function looksLikeWholeLineName(tokens: string[]): boolean {
   if (tokens.length < 2) return false;
   const first = tokens[0].toLowerCase();
@@ -561,12 +582,17 @@ function prepareReplacements(replacements: Record<string, string>): PreparedRepl
     const value = resolvedValue[key];
     const core = `(?<![\\p{L}\\p{N}_])${keyToFlexiblePattern(key)}(?![\\p{L}\\p{N}_])`;
     const re = getCachedRegex(core, 'giu');
-    const { tightLeft, tightRight } = parsed[key];
+    // Giá trị bắt đầu bằng "/" (vd '/CT-TTg') thì tự dính vào chữ đứng trước ("09 /CT-TTg" → "09/CT-TTg"); kết thúc bằng "/" thì dính chữ sau.
+    // Không cần bật cờ "sát" thủ công cho từng mục như trước.
+    const tightLeft = parsed[key].tightLeft || /^\//.test(value.trim());
+    const tightRight = parsed[key].tightRight || /\/$/.test(value.trim());
     // Nuốt khoảng trắng ngang sát khoá (không nuốt xuống dòng). Khoảng trắng ở bên KHÔNG bật cờ được trả lại nguyên vẹn.
     const reTight = tightLeft || tightRight ? getCachedRegex(`([ \\t]*)${core}([ \\t]*)`, 'giu') : undefined;
     let mode: PreparedEntry['mode'];
     if (value === key) mode = 'self';
-    else if (selfRefKeys.has(key) || value.trim().split(/\s+/).length >= 4) mode = 'lock';
+    // Cụm nhiều chữ mà chỉ đổi hoa/thường (quý tỵ → Quý Tỵ) cũng khóa lại: nếu không, khóa ngắn hơn chạy sau ('quý' → 'quý') sẽ hạ "Quý" xuống thành "quý Tỵ".
+    else if (selfRefKeys.has(key) || value.trim().split(/\s+/).length >= 4 ||
+      (/\s/.test(value.trim()) && value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ') === key.normalize('NFC').toLowerCase().replace(/\s+/g, ' '))) mode = 'lock';
     else mode = 'plain';
     return { re, reTight, tightLeft, tightRight, value, mode };
   });
@@ -639,6 +665,37 @@ export function warmUpFormatter(
   };
 }
 
+// ✅ Số lượng 1–9 đứng một mình, theo sau là danh từ đếm ("3 bản", "5 người", "2 hồ sơ") → thêm 0 phía trước ("03 bản").
+// Không đụng số chỉ khóa/niên học/ngày/tháng/quý/điều/khoản/số hiệu... (xét từ đứng ngay trước số), số dính dấu / . , - :,
+// và số đứng trước từ chỉ giờ giấc (giờ, phút, giây) hay đơn vị đo.
+const COUNT_UNITS = [
+  'bản', 'tập', 'người', 'hồ sơ', 'cái', 'bộ', 'quyển', 'cuốn', 'trang', 'tờ', 'đồng chí', 'cán bộ', 'đơn vị', 'cơ quan',
+  'văn bản', 'tài liệu', 'thành viên', 'nhân viên', 'công chức', 'viên chức', 'lần', 'đợt', 'ngày', 'tháng', 'năm', 'hộp',
+  'cặp', 'chiếc', 'xã', 'huyện', 'phường', 'hộ', 'trường', 'lớp', 'phòng', 'ban', 'tổ', 'nhóm', 'đoàn', 'thửa', 'căn', 'ngôi',
+  'bức', 'tấm', 'mẫu', 'phiếu', 'đơn', 'giấy', 'quyết định', 'công văn', 'báo cáo', 'biên bản', 'hợp đồng', 'bìa', 'túi', 'thùng',
+];
+const COUNT_UNIT_RE = new RegExp(
+  '(?<![\\p{L}\\p{N}/.,:\\-])([1-9])(?=[ \\t]+(?:' +
+    COUNT_UNITS.map((u) => u.replace(/ /g, '[ \\t]+')).join('|') +
+    ')(?![\\p{L}\\p{N}_]))',
+  'gu'
+);
+const COUNT_NO_PAD_PREV = new Set([
+  'số', 'khóa', 'khoá', 'lớp', 'quý', 'tháng', 'ngày', 'năm', 'điều', 'khoản', 'điểm', 'chương', 'mục', 'phần', 'tiết', 'thứ',
+  'kỳ', 'kì', 'học', 'niên', 'học kỳ', 'tầng', 'phòng', 'ấp', 'tổ', 'khu', 'đợt', 'lần', 'bậc', 'hạng', 'loại', 'cấp', 'độ',
+  'nhiệm', 'tờ', 'trang', 'bìa', 'hộp', 'cặp', 'tập', 'quyển', 'cuốn', 'phụ', 'lục', 'mẫu', 'biểu', 'bảng', 'hình', 'sơ', 'đồ',
+  'từ', 'đến', 'tới', 'qua', 'vào', 'lúc', 'giờ', 'tuần', 'đường', 'hẻm', 'ngõ', 'ngách', 'thửa', 'tuyến', 'nhà', 'căn', 'xe',
+]);
+function padCountNumbers(text: string): string {
+  if (!text || !/[1-9]/.test(text)) return text;
+  return text.replace(COUNT_UNIT_RE, (m: string, d: string, offset: number) => {
+    const before = text.slice(0, offset);
+    const prev = before.match(/([\p{L}]+)[ \t]*$/u)?.[1]?.toLowerCase();
+    if (prev && COUNT_NO_PAD_PREV.has(prev)) return m;
+    return '0' + d;
+  });
+}
+
 /**
  * Sửa tay có ưu tiên cao nhất (dùng khi lưu ở "Sửa dòng"): chữ HOA người dùng đã chủ ý gõ không bị từ điển
  * kéo về chữ thường. Mục từ điển có chủ đích VIẾT HOA chữ người dùng gõ thường (vd 'báo cáo' → 'Báo cáo')
@@ -692,6 +749,14 @@ function dropDupLeadSlash(value: string, rest: unknown[], adjacent = true): stri
   return value.replace(/^\/+/, '');
 }
 
+const DOC_CODE_LOCK_RE =
+  /(?<![\p{L}\p{N}_\/-])(?:\d+[A-Za-zđ]?)?\/(?:[A-ZĐ]{1,8}(?:-[\p{L}\p{N}]{1,12}){0,3}|[\p{L}Đđ]{1,8}(?:-[\p{L}\p{N}]{1,12}){1,3})(?![\p{L}\p{N}_\/-])/gu;
+
+// KÝ HIỆU VĂN BẢN VIẾT HOA đầy đủ (vd QĐ/TU, 04-KL/TW, 22/2011/QĐ-UBND, TT-BTTTT): phân biệt hoa/thường nên chữ gõ
+// thường như "qđ", "kl" vẫn thay bình thường; chỉ cụm đã viết hoa đúng dạng mã mới được giữ nguyên.
+const DOC_CODE_UPPER_RE =
+  /(?<![\p{L}\p{N}_])(?:\p{N}+[A-Za-zđ]?(?:[\/-]\p{N}+)*[\/-])?[A-ZĐ]{1,8}(?:[\/-][A-ZĐ][\p{L}\p{N}]{0,11}){1,3}(?![\p{L}\p{N}_\/-])/gu;
+
 export function applyReplacements(
   text: string,
   replacements: Record<string, string>,
@@ -709,6 +774,12 @@ export function applyReplacements(
   // chạy sau (vd 'luật' → 'Luật') không viết hoa nhầm bên trong cụm. Các mục sửa chính tả khác vẫn nối chuỗi như cũ.
   const locker = createLocker();
   const keepCase = !!options?.keepManualCase;
+
+  // KÝ HIỆU VĂN BẢN (vd 12/QĐ-UBND, 305a/NĐ-CP, /CT-TTg): khóa nguyên cụm để các mục viết tắt ngắn trong từ điển
+  // (vd 'qđ' → 'Quyết định', 'cp' → 'Chính phủ') không bóc ra thay giữa ký hiệu. Chỉ khóa khi phần chữ sau dấu "/"
+  // là VIẾT HOA hoặc có gạch nối nối tiếp — nên khóa dài như "/Quyết định-UBND" (có dấu cách) vẫn khớp bình thường.
+  result = result.replace(DOC_CODE_LOCK_RE, (m: string) => locker.lock(m));
+  result = result.replace(DOC_CODE_UPPER_RE, (m: string) => locker.lock(m));
 
   // Chạy nhiều lượt để hỗ trợ thay thế NỐI CHUỖI (A → B rồi B → C):
   // vd 'bảo hiểm y tế' → 'BHYT', rồi 'BHYT cựu chiến binh' → câu dài.
@@ -841,6 +912,8 @@ function applyPersonIndicators(text: string, respectManualCase: boolean): string
         return `${prefix}${indWord} ${nameTokens.join(' ')} ${again(restTokens.join(' '))}${trailingWs}`;
       }
       if (!isLikelyPersonName(nameTokens)) return match;
+      // Chữ đầu là danh xưng (đồng chí, ông, bà, hộ...) thì để nhánh từ dẫn dắt mạnh xử lý, không viết hoa danh xưng.
+      if (PERSON_TITLE_WORDS.has(tokens[0].toLowerCase())) return match;
       const restStr = restTokens.length > 0 ? ' ' + again(restTokens.join(' ')) : '';
       return `${prefix}${indWord} ${capitalizeWords(nameTokens.join(' '))}${restStr}${trailingWs}`;
     });
@@ -848,9 +921,123 @@ function applyPersonIndicators(text: string, respectManualCase: boolean): string
   return text;
 }
 
+// ============================================================
+// ✅ CHỨC SẮC / CƠ SỞ TÔN GIÁO — viết hoa tên đứng SAU chức danh hoặc tên cơ sở
+//   "linh mục đặng xuân hải" → "linh mục Đặng Xuân Hải";  "chùa phước hưng" → "chùa Phước Hưng"
+// Muốn thêm chức danh / cơ sở mới: thêm vào các danh sách ngay dưới đây.
+// ============================================================
+/** Chức danh mà tên người đứng sau có thể là pháp danh / tên không họ (Diệu Hòa, Tịnh Liên...). */
+const CLERGY_LOOSE_TITLES = [
+  'đại lão hòa thượng', 'đại lão hoà thượng', 'tổng giám mục', 'giám mục', 'linh mục', 'hồng y', 'mục sư', 'truyền đạo',
+  'thượng tọa', 'thượng toạ', 'hòa thượng', 'hoà thượng', 'đại đức', 'ni trưởng', 'ni sư', 'ni cô', 'sư cô', 'sư bà',
+  'sư ông', 'sư thầy', 'đầu sư', 'chánh phối sư', 'phối sư', 'phó tế', 'phật tử',
+];
+/** Chức danh dễ trùng từ thường: chỉ viết hoa khi phần sau đúng dạng tên (họ quen, tên thánh, "Thích"). */
+const CLERGY_STRICT_TITLES = ['giáo sư', 'giáo hữu', 'lễ sanh', 'chánh trị sự', 'phó trị sự', 'thông sự', 'nữ tu', 'cha'];
+/** Tên cơ sở tôn giáo: các chữ đứng sau là tên riêng (tối đa 4 chữ, dừng ở từ thường / đơn vị hành chính). */
+const WORSHIP_PLACE_TITLES = [
+  'thánh thất', 'thánh tịnh', 'tịnh xá', 'tịnh thất', 'thiền viện', 'thiền tự', 'tu viện', 'nhà thờ', 'thánh đường',
+  'giáo xứ', 'giáo họ', 'họ đạo', 'nhà nguyện', 'hội thánh', 'tổ đình', 'niệm phật đường', 'chùa', 'miếu',
+];
+/** Từ nối giữa chức danh và tên ("linh mục chánh xứ Nguyễn Văn A") — giữ nguyên chữ thường. */
+const CLERGY_CHAIN_WORDS = new Set(['chánh', 'phó', 'xứ', 'sở', 'trụ', 'trì', 'quản', 'nhiệm', 'hạt', 'trưởng', 'dòng', 'đặc', 'trách']);
+/** Tên thánh (công giáo) thường đứng đầu tên: "linh mục Giuse Nguyễn Văn A". */
+const CHRISTIAN_FIRST_NAMES = new Set([
+  'giuse', 'giu-se', 'phêrô', 'phê-rô', 'phaolô', 'phao-lô', 'anrê', 'an-rê', 'gioan', 'gio-an', 'tôma', 'tô-ma', 'phanxicô',
+  'phan-xi-cô', 'micae', 'mi-ca-ê', 'augustinô', 'đaminh', 'đa-minh', 'antôn', 'an-tôn', 'luca', 'lu-ca', 'giacôbê', 'gioakim',
+  'phaolo', 'phero', 'giuse', 'matthêu', 'mátthêu', 'máccô', 'inhaxiô', 'ignatiô', 'xaviê', 'sêbastianô', 'gabriel', 'raphael',
+]);
+const RELIGION_EXTRA_STOP = new Set([
+  'chuyển', 'thực', 'tổ', 'chức', 'hoạt', 'động', 'trách', 'chủ', 'hướng', 'dẫn', 'hôn', 'táng', 'tịch', 'chúc', 'thọ', 'mừng',
+  'hành', 'lễ', 'cầu', 'nguyện', 'xây', 'dựng', 'sửa', 'chữa', 'đăng', 'ký', 'nghị', 'giáo', 'họ', 'chùa', 'thánh', 'thất',
+  'nhà', 'thờ', 'xá', 'thiền', 'ấp', 'khóm', 'trấn', 'thôn', 'mời', 'giấy', 'phép', 'xếp', 'hạng', 'tiếp', 'xác', 'kiểm', 'tra',
+  'giải', 'quyết', 'tố', 'cáo', 'cũ', 'mới', 'này', 'kia', 'đó', 'nào', 'nơi', 'tu', 'bổ', 'cải', 'tạo', 'nâng', 'cấp', 'mở',
+  'rộng', 'di', 'dời', 'đổi', 'nhận', 'hồ', 'định', 'kỷ', 'niệm',
+  'thành', 'phố', 'tp', 'số', 'tờ', 'trang', 'bản', 'cơ', 'vật', 'đất', 'đai',
+  'sử', 'dụng', 'hoặc', 'từ', 'tín', 'đồ',
+  // Động từ / danh từ chung thường đứng ngay sau tên cơ sở trong trích yếu.
+  'tranh', 'chấp', 'hỗ', 'trợ', 'hiến', 'khảo', 'sát', 'lập', 'vận', 'ủng', 'hộ', 'chăm', 'sóc', 'nuôi', 'dưỡng', 'trẻ', 'em',
+  'phối', 'hợp', 'tặng', 'khen', 'quyền', 'kinh', 'phí', 'hạng', 'mục', 'tượng', 'tình', 'hình', 'liên', 'quan', 'việc', 'vụ',
+  'nội', 'dung', 'kết', 'quả', 'báo', 'cáo', 'trình', 'quyết', 'rà', 'soát', 'giám', 'thanh', 'ban', 'bảo', 'tồn', 'phát', 'triển',
+  'cho', 'xã', 'huyện', 'tỉnh', 'phường', 'quận', 'thị',
+]);
+// Tên đứng sau chức danh có thể có "thành/công/hội/..." làm tên đệm hoặc tên → các chữ này KHÔNG dừng tên người (chỉ dừng tên cơ sở).
+const CLERGY_NAME_SAFE = new Set(['thành', 'phố', 'tp', 'hội', 'tịnh', 'phật', 'tử', 'tín', 'đồ', 'cơ', 'vật', 'sử', 'dụng', 'định', 'mới', 'cũ', 'nhận', 'đổi', 'bổ', 'cải', 'tạo', 'mở', 'rộng', 'di', 'cấp', 'nâng', 'tu', 'xá', 'linh', 'hòa', 'hoà']);
+// Chỉ dừng tên NGƯỜI (tên cơ sở như "miếu Bà Chúa Xứ", "chùa Ông" có thể chứa ông/bà) + từ chỉ chức vụ đứng sau tên.
+const CLERGY_PERSON_ONLY_STOP = new Set(['ông', 'bà', 'quy', 'trụ', 'trì', 'chánh', 'phó', 'xứ', 'quản', 'nhiệm', 'hạt', 'dòng', 'đặc']);
+const RELIGION_RUN = '((?:\\s+[\\p{L}\\p{M}]+(?:-[\\p{L}\\p{M}]+)*){0,9})';
+const RELIGION_RE = new RegExp(
+  '(?<![\\p{L}\\p{N}_])(' +
+    [...CLERGY_LOOSE_TITLES, ...CLERGY_STRICT_TITLES, ...WORSHIP_PLACE_TITLES]
+      .sort((a, b) => b.length - a.length).map(escapeRegExp).join('|').replace(/ /g, '\\s+') +
+    ')' + RELIGION_RUN,
+  'giu'
+);
+const CLERGY_LOOSE_SET = new Set(CLERGY_LOOSE_TITLES);
+const ANY_TITLE_SET = new Set([...CLERGY_LOOSE_TITLES, ...CLERGY_STRICT_TITLES, ...WORSHIP_PLACE_TITLES]);
+/** Tại vị trí i có bắt đầu một chức danh / tên cơ sở khác (linh mục, thượng tọa, nhà thờ...) hoặc "viên tịch" không. */
+function startsAnotherTitle(toks: string[], i: number): boolean {
+  const a = toks[i]?.toLowerCase(), b = toks[i + 1]?.toLowerCase();
+  if (!a) return false;
+  if (a === 'viên' && b === 'tịch') return true;
+  return !!b && ANY_TITLE_SET.has(`${a} ${b}`);
+}
+const CLERGY_STRICT_SET = new Set(CLERGY_STRICT_TITLES);
+
+function applyReligiousNames(text: string, respectManualCase: boolean): string {
+  if (!text) return text;
+  return text.replace(RELIGION_RE, (m, titleRaw: string, run: string) => {
+    if (!run) return m;
+    const title = titleRaw.toLowerCase().replace(/\s+/g, ' ');
+    const again = (r: string) => (r ? applyReligiousNames(r, respectManualCase) : '');
+    const tokens = run.trim().split(/\s+/);
+    const low = (t: string) => t.toLowerCase();
+    const isPlace = !CLERGY_LOOSE_SET.has(title) && !CLERGY_STRICT_SET.has(title);
+    let idx = 0;
+    const chain: string[] = [];
+    if (!isPlace) {
+      while (idx < tokens.length - 1 && chain.length < 4 && CLERGY_CHAIN_WORDS.has(low(tokens[idx]))) chain.push(tokens[idx++]);
+    }
+    const cand = tokens.slice(idx);
+    const head = `${titleRaw}${chain.length ? ' ' + chain.join(' ') : ''}`;
+    const unchanged = () => `${titleRaw}${again(run)}`;
+    if (cand.length === 0) return m;
+    if (startsWithUpper(cand[0]) && respectManualCase) return `${head}${cand.length ? ' ' : ''}${cand.slice(0, 1).join(' ')}${again(cand.length > 1 ? ' ' + cand.slice(1).join(' ') : '')}`;
+
+    let len = 0;
+    if (isPlace) {
+      const isStop = (t: string) => NAME_END_WORDS.has(low(t)) || RELIGION_EXTRA_STOP.has(low(t)) || /^(xã|huyện|tỉnh|phường|quận|thị)$/.test(low(t));
+      while (len < Math.min(cand.length, 4) && !isStop(cand[len]) && !startsAnotherTitle(cand, len)) len++;
+      if (len < 1) return unchanged();
+    } else {
+      const first = low(cand[0]);
+      const christian = CHRISTIAN_FIRST_NAMES.has(first);
+      const thich = first === 'thích';
+      const surname = startsWithPersonSurname(cand);
+      if (CLERGY_STRICT_SET.has(title) && !(christian || thich || (title !== 'cha' && surname))) return unchanged();
+      if (title === 'cha' && !christian) return unchanged();
+      const hard = (t: string) => CLERGY_PERSON_ONLY_STOP.has(low(t)) || (RELIGION_EXTRA_STOP.has(low(t)) && !CLERGY_NAME_SAFE.has(low(t)));
+      let cut = cand.length;
+      for (let i = 1; i < cand.length; i++) if (hard(cand[i]) || startsAnotherTitle(cand, i)) { cut = i; break; }
+      if (!(christian || thich || surname) && hard(cand[0])) return unchanged();
+      const pool = cand.slice(0, cut);
+      if (christian || thich || surname) len = cutNameAtEndWord(pool);
+      else {
+        // Pháp danh / tên không họ: dừng ở từ thường, tối đa 4 chữ.
+        while (len < Math.min(pool.length, 4) && !NAME_END_WORDS.has(low(pool[len]))) len++;
+      }
+      if (len < 2) return unchanged();
+    }
+    const nameStr = capitalizeWords(cand.slice(0, len).join(' '));
+    const rest = cand.slice(len);
+    return `${head} ${nameStr}${rest.length ? again(' ' + rest.join(' ')) : ''}`;
+  });
+}
+
 export function formatPersonNamesInText(text: string, respectManualCase = false): string {
   if (!text) return '';
   text = applyPersonIndicators(text, respectManualCase);
+  text = applyReligiousNames(text, respectManualCase);
   const allTokens = text.trim().split(/\s+/);
   if (allTokens.length >= 2 && allTokens.length <= 5) {
     // Chỉ coi cả dòng là TÊN NGƯỜI khi họ KHÔNG trùng từ thường (tránh "vi phạm", "hồ sơ", "đào tạo",
@@ -871,7 +1058,7 @@ export function formatPersonNamesInText(text: string, respectManualCase = false)
 // Chỉ xử lý cặp ngoặc kép ĐỦ CẶP (mở + đóng), nhận cả "..." lẫn “...”.
 // Bỏ qua: chữ đầu đã viết hoa, từ có chữ hoa lẫn bên trong (iPhone, eSign), dấu " là ký hiệu inch (5").
 // ============================================================
-export function capitalizeQuotedPhrases(text: string, onlyClosing?: number | [number, number]): string {
+export function capitalizeQuotedPhrases(text: string, onlyClosing?: number | [number, number], includeOpen?: boolean | 'complete'): string {
   if (!text || !/["“”]/.test(text)) return text;
   const chars = Array.from(text);
   let openIdx = -1;
@@ -894,6 +1081,18 @@ export function capitalizeQuotedPhrases(text: string, onlyClosing?: number | [nu
       }
     }
   }
+  // Dấu mở chưa đóng (đang gõ dở): chữ đầu cụm cũng viết hoa ngay khi chữ đầu tiên đã gõ xong (sau nó có dấu cách / dấu câu)
+  if (includeOpen && openIdx >= 0) {
+    let k = openIdx + 1;
+    while (k < chars.length && /\s/.test(chars[k])) k++;
+    const inRange = !Array.isArray(onlyClosing) || (k >= onlyClosing[0] && k < onlyClosing[1]);
+    if (inRange && k < chars.length && /^\p{Ll}$/u.test(chars[k])) {
+      let e = k;
+      while (e < chars.length && /[\p{L}\p{N}]/u.test(chars[e])) e++;
+      // 'complete' (giọng nói): chữ ở cuối chuỗi cũng tính là xong — chữ tạm sẽ được tính lại ở lần sau.
+      if ((e < chars.length || includeOpen === 'complete') && !/\p{Lu}/u.test(chars.slice(k, e).join(''))) chars[k] = chars[k].toLocaleUpperCase('vi-VN');
+    }
+  }
   for (const [open, close] of pairs) {
     if (typeof onlyClosing === 'number' && close !== onlyClosing) continue;
     if (Array.isArray(onlyClosing) && (close < onlyClosing[0] || close >= onlyClosing[1])) continue;
@@ -908,6 +1107,58 @@ export function capitalizeQuotedPhrases(text: string, onlyClosing?: number | [nu
     chars[k] = chars[k].toLocaleUpperCase('vi-VN');
   }
   return chars.join('');
+}
+
+// ============================================================
+// ✅ SAU DẤU ":" CHỮ CÁI ĐẦU LUÔN VIẾT HOA
+//   ghi chú: nội dung chi tiết  →  ghi chú: Nội dung chi tiết
+// complete=false (đang gõ trong ô nhập): chỉ viết hoa khi chữ đó đã gõ xong (sau nó còn dấu cách / dấu câu). Mặc định true: cuối chuỗi cũng tính là xong (giọng nói, lúc bấm THÊM).
+// Bỏ qua: không có dấu cách sau ":" (10:30, 1:2), email / địa chỉ web / đường dẫn, chữ có chữ hoa lẫn bên trong (iPhone). Chỉ đổi hoa/thường nên độ dài không đổi.
+// ============================================================
+export function capitalizeAfterColon(text: string, complete = true): string {
+  if (!text || !text.includes(':')) return text;
+  const chars = Array.from(text);
+  const joined = text; // chỉ dùng để kiểm tra vùng bảo vệ; ký tự Việt dựng sẵn nên chỉ số trùng với chars
+  let changed = false;
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] !== ':') continue;
+    if (chars.length === joined.length && isProtectedToken(joined, i)) continue;
+    let j = i + 1;
+    if (j >= chars.length || !/[ \t\u00a0]/.test(chars[j])) continue;
+    while (j < chars.length && /[ \t\u00a0]/.test(chars[j])) j++;
+    if (j >= chars.length || !/^\p{Ll}$/u.test(chars[j])) continue;
+    let e = j;
+    while (e < chars.length && /[\p{L}\p{N}]/u.test(chars[e])) e++;
+    if (e >= chars.length && !complete) continue; // chữ còn đang gõ dở
+    if (/\p{Lu}/u.test(chars.slice(j, e).join(''))) continue;
+    chars[j] = chars[j].toLocaleUpperCase('vi-VN');
+    changed = true;
+  }
+  return changed ? chars.join('') : text;
+}
+
+/**
+ * Viết hoa NGAY khi gõ trong ô sửa: chữ đầu cụm ngoặc kép (cả cụm còn đang mở) và chữ sau dấu ":" — nhưng CHỈ đoạn
+ * nằm giữa dấu ngoặc/dấu ":" gần nhất phía trước con trỏ và con trỏ, để không đụng chữ người dùng cố ý viết thường ở chỗ khác.
+ * Chỉ đổi hoa/thường nên độ dài không đổi.
+ */
+export function capitalizeNearCaret(text: string, caret: number): string {
+  if (!text || !/["“”:]/.test(text)) return text;
+  let cap = capitalizeQuotedPhrases(text, undefined, true);
+  cap = capitalizeAfterColon(cap, false);
+  if (cap === text) return text;
+  let lo = -1;
+  for (let i = Math.min(caret, text.length) - 1; i >= 0; i--) {
+    if (/["“”:]/.test(text[i])) { lo = i; break; }
+  }
+  const a = Array.from(text);
+  const b = Array.from(cap);
+  if (a.length !== b.length) return text;
+  const out = a.slice();
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i] && lo >= 0 && i > lo && i <= caret) out[i] = b[i];
+  }
+  return out.join('');
 }
 
 /** Cuối chuỗi `before` đang NẰM TRONG một cụm ngoặc kép chưa đóng? (dùng để quyết định thêm dấu cách khi chèn giọng nói) */
@@ -1255,13 +1506,16 @@ const isWordChar = (c: string | undefined): boolean => !!c && /[\p{L}\p{N}]/u.te
 const FILE_OR_DOMAIN_EXT_RE = /^(pdf|docx?|xlsx?|pptx?|jpe?g|png|zip|rar|txt|com|vn|org|net|gov|edu)$/i;
 
 export function normalizePunctuationSpacing(text: string): string {
-  if (!text || !/[,.;:]/.test(text)) return text;
+  if (!text) return text;
+  // Dấu "/" luôn dính sát hai chữ bên cạnh (09 / QĐ-TTg → 09/QĐ-TTg)
+  if (text.includes('/')) text = text.replace(/[ \t\u00a0]*\/[ \t\u00a0]*/g, '/');
+  if (!/[,.;:]/.test(text)) return text;
   // Khoá email, đường dẫn, địa chỉ web để không bị đụng.
   // ⚠️ Dùng cặp ký tự RIÊNG (\uE002/\uE003), KHÔNG dùng \uE000/\uE001 của createLocker(): hàm này được gọi khi câu
   // đang chứa ô giữ chỗ của từ điển; nếu dùng chung, bước khôi phục ở cuối sẽ nuốt luôn ô của từ điển và thay bằng
   // locked[i] = undefined → chữ "undefined" (vd "tư vấn" + "chấm"/"phẩy").
   const locked: string[] = [];
-  let s = text.replace(/\S*[@/\\]\S*|\bwww\.\S+|\bhttps?:\S+/giu, (m) => {
+  let s = text.replace(/\S*[@\\]\S*|\S*:\/\/\S*|\S*\/\S*\.\p{L}\S*|\bwww\.\S+|\bhttps?:\S+/giu, (m) => {
     locked.push(m);
     return `\uE002${locked.length - 1}\uE003`;
   });
@@ -1432,13 +1686,39 @@ function formatSingleLineForTyping(
   return result;
 }
 
+/**
+ * Ký hiệu văn bản (CT-TTg, QĐ-TTg, NĐ-CP, TT-BLĐTBXH, NQ-HĐND…) đứng sau một số thì phải sát nhau bằng dấu "/":
+ * "09 CT-TTg", "09 /CT-TTg", "09/ CT-TTg" → "09/CT-TTg". Đã đúng dạng (có "/" sát) thì giữ nguyên.
+ */
+export function glueDocCodes(text: string): string {
+  if (!text) return text;
+  return text.replace(
+    /(\d)[ \t]*\/?[ \t]*((?:[A-ZĐ]{1,5})(?:-[A-ZĐ][A-Za-zĐđ]{1,9}){1,3})(?![\p{L}\p{N}])/gu,
+    (_m, d: string, code: string) => `${d}/${code}`
+  );
+}
+
+/** Dãy 8 số liền (ddmmyyyy) là ngày hợp lệ → dd/mm/yyyy; không phải ngày hợp lệ thì giữ nguyên (số thường). */
+export function compactDatesToSlash(text: string): string {
+  return text.replace(/(?<![\d/.,\-–])(\d{2})(\d{2})(\d{4})(?![\d/]|[.,]\d)/g, (all, dd, mm, yyyy) => {
+    const y = parseInt(yyyy, 10);
+    if (y < 1900 || y > 2100) return all;
+    if (validateDayMonth(dd, mm, yyyy)) return all;
+    return `${dd}/${mm}/${yyyy}`;
+  });
+}
+
 function typingPostRules(s: string, tag: string): string {
   const manual = tag === 'm';
+  s = compactDatesToSlash(s);
+  s = s.replace(/(\d)[ \t]+\/(?=\p{L})/gu, '$1/'); // "09 /CT-TTg" → "09/CT-TTg"
+  s = glueDocCodes(s);
   s = normalizeRomanNumerals(convertNumberWords(s), manual);
   s = formatPersonNamesInText(s, manual);
   s = spaceAroundBrackets(s);
   s = normalizePunctuationSpacing(s);
   s = capitalizeQuotedPhrases(s);
+  s = capitalizeAfterColon(s, true);
   return s;
 }
 const typingRiskFilter = makeRiskFilter(typingPostRules);
@@ -1471,6 +1751,7 @@ export function stripAsrPunctuation(input: string): string {
 function tidyDictPunctuationSpacing(text: string): string {
   return text
     .replace(/(\d)[ \t]*:[ \t]*(\d)/g, '$1:$2')
+    .replace(/[ \t]*\/[ \t]*/g, '/') // dấu / luôn dính sát hai bên: "09 / CT-TTg" → "09/CT-TTg"
     .replace(/[ \t]+([,;:.])(?=[ \t]|$)/g, '$1')
     .replace(/([,;:.])[ \t]{2,}/g, '$1 ')
     .replace(/^[ \t]+/, '')
@@ -1615,17 +1896,9 @@ export function formatSpeechRecognitionText(
   const postLocker = createLocker();
   text = lockDictValues(text, speechRiskFilter(text, sortedValues), postLocker);
   text = speechPostRules(text, allowDateComma);
+  text = padCountNumbers(text);
   text = postLocker.restore(text);
-  return capitalizeAfterColon(collapseDoubleSlash(text));
-}
-
-/**
- * Sau dấu ":" (rồi dấu cách) thì viết hoa chữ cái đầu: "kính gửi: ủy ban" → "kính gửi: Ủy ban".
- * Không đụng giờ/tỉ lệ (sau ":" là số) hay địa chỉ web (sau ":" là "/").
- */
-export function capitalizeAfterColon(text: string): string {
-  if (!text || !text.includes(':')) return text;
-  return text.replace(/(:[ \t]+)(\p{Ll})/gu, (_m, head: string, ch: string) => head + ch.toLocaleUpperCase('vi-VN'));
+  return capitalizeAfterColon(collapseDoubleSlash(glueDocCodes(text)));
 }
 
 /**
@@ -1646,6 +1919,29 @@ function collapseMixedPunctuation(text: string): string {
     .replace(/\.{2,}(?![\p{L}\p{N}])/gu, '.');
 }
 
+/**
+ * Tên lặp lại, chỉ khác số: "Thanh Bình 1 - Thanh Bình 2". Giọng nói hay ra "Thanh Bình, một Thanh Bình 2" /
+ * "Thanh Bình một gạch Thanh Bình hai" → "Thanh Bình 1 - Thanh Bình 2". Chỉ đổi khi CÙNG một cụm chữ (1–3 chữ) lặp lại
+ * hai lần với hai số khác nhau (0–99, hoặc chữ một…mười) nên "năm"/"một" thường gặp ở chỗ khác không bị đụng.
+ */
+const NUM_WORD_TO_DIGIT: Record<string, string> = {
+  'không': '0', 'một': '1', 'mốt': '1', 'hai': '2', 'ba': '3', 'bốn': '4', 'tư': '4', 'năm': '5', 'lăm': '5',
+  'sáu': '6', 'bảy': '7', 'bẩy': '7', 'tám': '8', 'chín': '9', 'mười': '10',
+};
+const NUMBERED_NAME_RE = new RegExp(
+  '(?<![\\p{L}\\p{N}_])((?:\\p{L}+\\s+){0,2}\\p{L}+),?\\s+(\\d{1,2}|[\\p{L}]+)\\s*,?\\s*(?:-|–|gạch(?:\\s+ngang)?)?\\s*,?\\s*\\1,?\\s+(\\d{1,2}|[\\p{L}]+)(?![\\p{L}\\p{N}_])',
+  'giu'
+);
+function joinNumberedNames(text: string): string {
+  if (!text) return text;
+  const toDigit = (w: string): string | null => /^\d{1,2}$/.test(w) ? w : (NUM_WORD_TO_DIGIT[w.toLowerCase()] ?? null);
+  return text.replace(NUMBERED_NAME_RE, (m, name: string, n1: string, n2: string) => {
+    const a = toDigit(n1), b = toDigit(n2);
+    if (a === null || b === null || a === b) return m;
+    return `${name} ${a} - ${name} ${b}`;
+  });
+}
+
 /** Các quy tắc tự động chạy sau khi trả giá trị từ điển về (giọng nói). */
 function speechPostRules(input: string, allowDateComma: boolean): string {
   let text = normalizeRomanNumerals(convertNumberWords(input));
@@ -1653,16 +1949,36 @@ function speechPostRules(input: string, allowDateComma: boolean): string {
 
   text = text.replace(/\s*\/\s*/g, '/');
   // Chỉ gộp " - " thành "-" giữa số/chữ viết tắt (2015-2016, NĐ-CP); giữ nguyên "Thương binh - Liệt sĩ".
-  text = text.replace(/(?<=[\d\p{Lu}])\s*-\s*(?=[\d\p{Lu}])/gu, '-');
+  // "Thanh Bình 1 - Thanh Bình 2", "TP - Hà Nội": một bên là TÊN (chữ hoa chữ đầu + chữ thường) → giữ " - ".
+  text = text.replace(/([\p{L}\d]*[\d\p{Lu}])\s*-\s*([\d\p{Lu}][\p{L}\d]*)/gu, (m, a: string, b: string) =>
+    /^[\p{Lu}\d]+$/u.test(a) && /^[\p{Lu}\d]+$/u.test(b) ? `${a}-${b}` : m
+  );
+  text = joinNumberedNames(text);
   text = spaceAroundBrackets(text);
   text = normalizePunctuationSpacing(text);
   text = text.replace(/\s{2,}/g, ' ').trim();
   text = capitalizeQuotedPhrases(text);
+  text = capitalizeAfterColon(text, true);
   text = formatSpokenDatesToSlash(text);
   text = joinAdjacentDateRange(text, allowDateComma);
   return text;
 }
 const speechRiskFilter = makeRiskFilter((s) => speechPostRules(s, true));
+
+/**
+ * Dạng "dd/mm năm yyyy" (kể cả có dấu phẩy Google chèn: "05/06, năm 2012") → "dd/mm/yyyy" cho đồng bộ.
+ * Chỉ đổi khi sau "năm" là một NĂM đủ 4 chữ số và trước ngày/tháng không dính số/dấu "/" khác.
+ *   "05/06 năm 2012" → "05/06/2012"     "5/6, năm 2012" → "05/06/2012"
+ * Ngày/tháng luôn 2 chữ số. Dạng "05/06/2012" có sẵn và "tháng 06/2012" không bị đụng.
+ */
+export function fixDayMonthYear(text: string): string {
+  if (!text || !/năm/i.test(text)) return text;
+  return text.replace(
+    /(?<![\p{L}\p{N}/.-])(3[01]|[12]\d|0?[1-9])\/(1[0-2]|0?[1-9])(?![\p{N}/])\s*,?\s*năm\s+([12]\d{3})(?![\p{N}/])/giu,
+    (_m, d: string, mo: string, y: string) =>
+      `${String(parseInt(d, 10)).padStart(2, '0')}/${String(parseInt(mo, 10)).padStart(2, '0')}/${y}`
+  );
+}
 
 /**
  * Đổi cách đọc ngày tháng (đã ra chữ số) sang dạng gạch chéo, ngày/tháng luôn 2 chữ số.
@@ -1687,9 +2003,14 @@ export function formatSpokenDatesToSlash(text: string): string {
   const p2 = (v: string) => String(parseInt(v, 10)).padStart(2, '0');
 
   let out = text;
+  // 0) "(ngày) năm tháng M năm YYYY": chữ "năm" đầu là SỐ 5 (ngày mùng 5) — nhận ra nhờ "tháng M năm YYYY" theo sau.
+  out = out.replace(
+    new RegExp(`${NOT_BEFORE}(?<!(?:kết|trong|cả|hết|mỗi|từng|cuối|đầu|nửa|giữa|hằng|hàng|qua|sang|cùng|trước|sau|này|nay|ngoái)\\s+)(ngày\\s+)?năm\\s+tháng\\s+${MON}\\s*,?\\s*năm\\s+${YEAR}${NOT_AFTER}`, 'giu'),
+    (_m, ngay, m, y) => `${ngay ? 'ngày ' : ''}05/${p2(m)}/${y}`
+  );
   // 1) [ngày] D tháng M năm YYYY
   out = out.replace(
-    new RegExp(`${NOT_BEFORE}(ngày\\s+)?${DAY}\\s+tháng\\s+${MON}\\s+năm\\s+${YEAR}${NOT_AFTER}`, 'giu'),
+    new RegExp(`${NOT_BEFORE}(ngày\\s+)?${DAY}\\s+tháng\\s+${MON}\\s*,?\\s*năm\\s+${YEAR}${NOT_AFTER}`, 'giu'),
     (_m, ngay, d, m, y) => `${ngay ? 'ngày ' : ''}${p2(d)}/${p2(m)}/${y}`
   );
   // 2a) ngày D tháng M  (có chữ "ngày" → chắc chắn là ngày tháng)
@@ -1703,11 +2024,17 @@ export function formatSpokenDatesToSlash(text: string): string {
     (_m, d, m) => `${p2(d)}/${p2(m)}`
   );
   // 3) tháng M năm YYYY (không đứng ngay sau 1 con số)
+  // Ngoại lệ: số đứng ngay trước là một NĂM ("tháng 7 năm 1945 tháng 7 năm 2012") thì vẫn đổi — đây là hai mốc liền nhau.
   out = out.replace(
-    new RegExp(`${NOT_BEFORE}(?<!\\p{N}\\s+)tháng\\s+${MON}\\s+năm\\s+${YEAR}${NOT_AFTER}`, 'giu'),
-    (_m, m, y) => `tháng ${p2(m)}/${y}`
+    new RegExp(`${NOT_BEFORE}tháng\\s+${MON}\\s+năm\\s+${YEAR}${NOT_AFTER}`, 'giu'),
+    (_m, m, y, offset: number, full: string) => {
+      const before = full.slice(0, offset);
+      if (/\p{N}\s+$/u.test(before) && !/(?<![\p{N}/])(?:19|20)\d{2}\s+$/u.test(before)) return _m;
+      return `tháng ${p2(m)}/${y}`;
+    }
   );
-  return out;
+  // 4) "dd/mm năm yyyy" (ngày/tháng đã ra số) → "dd/mm/yyyy"
+  return fixDayMonthYear(out);
 }
 
 // ============================================================
@@ -1811,7 +2138,7 @@ function mergeSplitDigitRuns(text: string): string {
 }
 
 // Hai năm đọc liền nhau (VD "2012 2013") tự nối thành khoảng thời gian "2012-2013".
-const YEAR_RANGE_MAX_GAP = 50;
+const YEAR_RANGE_MAX_GAP = 100;
 const YEAR_PAT = '(?:19|20)\\d{2}';
 
 // Chrome/Edge vi-VN hay trả số có dấu phân cách hàng nghìn: "2.015", "2,016", "2 015".
@@ -1999,12 +2326,35 @@ function buildRangeMatcher(kind: RangeKind): RangeMatcher {
 const RANGE_MATCHERS = RANGE_KINDS.map(buildRangeMatcher);
 
 /**
+ * Google đôi khi trả ngày đủ ở dạng "27.07.1945" / "27-07-1945". Chỉ khi có HAI ngày như vậy đứng liền nhau
+ * (khả năng cao là khoảng thời gian) mới đổi về dạng gạch chéo để các bước nối khoảng phía sau nhận ra.
+ * Một ngày đơn lẻ giữ nguyên.
+ */
+const DOTTED_DATE_PAIR_RE = new RegExp(
+  `(?<![\\d./-])(${D_DAY})([.-])(${D_MON})\\2(${D_YEAR})` +
+    `(\\s*[,;]\\s*|\\s*\\.\\s+|\\s*[-–]\\s*|\\s+)` +
+    `(${D_DAY})([.-])(${D_MON})\\7(${D_YEAR})(?![\\d./-])`,
+  'g'
+);
+function normalizeDottedDatePairs(text: string): string {
+  if (!/\d[.-]\d{1,2}[.-](?:19|20)\d{2}/.test(text)) return text;
+  return text.replace(DOTTED_DATE_PAIR_RE, (m, d1, _s1, m1, y1, gap, d2, _s2, m2, y2) => {
+    const a = `${d1}/${m1}/${y1}`;
+    const b = `${d2}/${m2}/${y2}`;
+    if (keyFull(a) === null || keyFull(b) === null) return m;
+    return `${padDateTok(a)}${gap}${padDateTok(b)}`;
+  });
+}
+
+/**
  * @param allowComma  true = dấu phẩy giữa hai ngày/tháng/năm (hoặc tháng/năm) được coi là do Google tự chèn
  *   khi nhận giọng → vẫn nối. Phải để false khi người dùng ĐÃ NÓI "phẩy" (đọc liệt kê chủ ý) hoặc khi
  *   nối ở ranh giới giữa hai lần nói (dấu phẩy ở đó không phải do Google chèn).
  */
 export function joinAdjacentDateRange(text: string, allowComma = false): string {
-  if (!text || !/[\/:]/.test(text)) return text;
+  if (!text) return text;
+  text = normalizeDottedDatePairs(text);
+  if (!/[\/:]/.test(text)) return text;
   for (const { kind, pair, before, after } of RANGE_MATCHERS) {
     const re = kind.allowComma && allowComma ? pair.withComma : pair.withoutComma;
     text = text.replace(re, (m, a: string, b: string, offset: number, full: string) => {
@@ -2066,17 +2416,19 @@ export function formatSpokenTimesToColon(text: string): string {
   });
 }
 
-const YEAR_RANGE_RE = new RegExp(`(?<![\\d/-])(${YEAR_PAT})\\s*(?:[-–]\\s*)?(${YEAR_PAT})(?![\\d/-])`, 'g');
-const YEAR_BEFORE_RE = new RegExp(`(?<!\\d)${YEAR_PAT}\\s+$`);
-const YEAR_AFTER_RE = new RegExp(`^\\s+${YEAR_PAT}(?!\\d)`);
+// Google hay chèn dấu phẩy giữa hai năm đọc liền nhau ("2012, 2015") → cũng coi là khoảng năm
+const YEAR_RANGE_RE = new RegExp(`(?<![\\d/-])(${YEAR_PAT})\\s*(?:[-–]\\s*|,\\s*)?(?:năm\\s+)?(${YEAR_PAT})(?![\\d/-])`, 'g');
+const YEAR_BEFORE_RE = new RegExp(`(?<!\\d)${YEAR_PAT}(?:\\s*,\\s*|\\s+)(?:năm\\s+)?$`);
+const YEAR_AFTER_RE = new RegExp(`^(?:\\s*,\\s*|\\s+(?:và\\s+)?)(?:năm\\s+)?${YEAR_PAT}(?!\\d)`);
 
 export function joinAdjacentYearRange(text: string, allowDateComma = false): string {
+  text = fixDayMonthYear(text);
   text = joinAdjacentDateRange(text, allowDateComma);
   // Google tách đôi từng năm: "20 15 20 16" → "2015 2016"
   text = text.replace(/(?<![\d/-])((?:19|20))\s(\d{2})\s((?:19|20))\s(\d{2})(?![\d/-])/g, '$1$2 $3$4');
   return text.replace(YEAR_RANGE_RE, (m, a: string, b: string, offset: number, full: string) => {
     // Phải có ít nhất 1 khoảng trắng hoặc dấu gạch giữa hai năm (tránh nối "20152016" lạ).
-    if (!/[\s\-–]/.test(m)) return m;
+    if (!/[\s\-–,]/.test(m)) return m;
     const gap = Number(b) - Number(a);
     if (gap <= 0 || gap > YEAR_RANGE_MAX_GAP) return m;
     // Dãy 3 năm trở lên (2012 2013 2014) thường là danh sách, không phải khoảng.
@@ -2104,9 +2456,9 @@ export function joinYearRangeAtJunction(before: string, inserted: string, after:
   const bTail = before.slice(bStart);
   const aHead = after.slice(0, aEnd);
   const tail = after.slice(aEnd);
-  const joined = joinAdjacentYearRange(bTail + inserted + aHead);
+  const joined = joinAdjacentYearRange(bTail + inserted + aHead, true);
   // Con trỏ đặt ngay sau phần đã chèn (tính theo chiều dài sau khi nối).
-  const joinedBefore = joinAdjacentYearRange(bTail + inserted);
+  const joinedBefore = joinAdjacentYearRange(bTail + inserted, true);
   const caret = head.length + joinedBefore.length;
   return { text: head + joined + tail, caret: Math.min(caret, head.length + joined.length) };
 }
@@ -2248,6 +2600,13 @@ export function formatCombinedTitle(template: string, fixPart: string, namePart:
   if (template?.trim()) parts.push(template.trim());
   if (fixPart?.trim()) parts.push(fixPart.trim());
   if (namePart?.trim()) parts.push(namePart.trim());
+  // Không có Loại VB (và không có "v/v") → trích yếu đứng đầu nên viết hoa chữ cái đầu cho đẹp.
+  // Có Loại VB thì giữ nguyên (vd "Quyết định v/v ...").
+  if (!template?.trim() && !fixPart?.trim() && parts.length === 1) {
+    const chars = Array.from(parts[0]);
+    chars[0] = chars[0].toLocaleUpperCase('vi');
+    parts[0] = chars.join('');
+  }
   return parts.join(' ')
     .replace(/[^\S\n]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')
@@ -2267,7 +2626,11 @@ export function validateDayMonth(day: string, month: string, yearStr?: string): 
   const d = parseInt(String(day).trim(), 10);
   const m = parseInt(String(month).trim(), 10);
   if (isNaN(d) || isNaN(m)) return 'Ngày và tháng phải là số.';
+  // Văn bản không rõ ngày/tháng: "00/mm/yyyy" (không rõ ngày) và "00/00/yyyy" (không rõ ngày lẫn tháng) là hợp lệ
+  if (d === 0 && m === 0) return '';
+  if (m === 0) return `Tháng "${month}" chỉ được là 00 khi Ngày cũng là 00 (dạng 00/00/yyyy).`;
   if (m < 1 || m > 12) return `Tháng "${month}" không hợp lệ (chỉ từ 01 đến 12).`;
+  if (d === 0) return '';
   const max = getDaysInMonthOf(m, yearStr);
   if (d < 1 || d > max) return `Ngày "${day}" không hợp lệ — tháng ${padZero(m, 2)} chỉ có ${max} ngày.`;
   return '';
@@ -2344,6 +2707,31 @@ export function composeDateString(day: string, month: string, year: string): str
   if (d && m) return y ? `${padZero(d, 2)}/${padZero(m, 2)}/${y}` : `${padZero(d, 2)}/${padZero(m, 2)}`;
   if (m) return y ? `${padZero(m, 2)}/${y}` : padZero(m, 2);
   return y;
+}
+
+/** Tự chèn dấu "/" khi gõ ngày: 25051999 → 25/05/1999 (tối đa dd/mm/yyyy). */
+export function maskDateInput(raw: string): string {
+  const d = (raw || '').replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+/**
+ * Chuẩn hoá ô "Đến ngày" (tuỳ chọn). Chấp nhận dd/mm/yyyy, dd/mm (lấy năm mặc định),
+ * mm/yyyy hoặc yyyy. Trả về chuỗi đã chuẩn hoá hoặc thông báo lỗi.
+ */
+export function resolveEndDate(text: string, defaultYear: string): { value: string; error: string } {
+  const t = (text || '').trim();
+  if (!t) return { value: '', error: '' };
+  let v = t;
+  const dm = t.match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);
+  if (dm && /^\d{4}$/.test(defaultYear || '')) v = `${padZero(dm[1], 2)}/${padZero(dm[2], 2)}/${defaultYear}`;
+  const p = parseDateParts(v);
+  if (!p.year && !p.month) return { value: '', error: 'Ngày kết thúc phải có dạng dd/mm/yyyy (vd 25/05/1999).' };
+  const err = validateDateString(v);
+  if (err) return { value: '', error: err };
+  return { value: composeDateString(p.day, p.month, p.year), error: '' };
 }
 
 /**
@@ -2884,4 +3272,116 @@ export function protectPhraseBreaks(text: string): string {
   s = s.replace(/Nghị\s+định\s+số/gi, 'Nghị\u00A0định\u00A0số');
   s = s.replace(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g, '$1/$2/$3');
   return s;
+}
+/**
+ * ✅ KHÁC THỂ LOẠI VĂN BẢN — phát hiện dòng có thể loại (tpl_part) khác với thể loại chiếm ĐA SỐ trong hồ sơ.
+ * Ví dụ: đa số là "Báo cáo" nhưng có 1 "Công văn" xen vào → dòng "Công văn" bị báo.
+ *
+ *  - So sánh không phân biệt hoa/thường, gộp khoảng trắng; dòng không có thể loại tính là "(không có loại)".
+ *  - Chỉ báo khi hồ sơ có từ 4 dòng trở lên VÀ thể loại đa số chiếm từ 60% trở lên
+ *    (hồ sơ hỗn hợp nhiều thể loại, không có đa số rõ ràng → không báo gì để tránh báo tràn lan).
+ */
+export function computeTplMismatchFlags(
+  items: { tpl_part: string }[]
+): { flags: boolean[]; majorityLabel: string } {
+  const norm = (s: string) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const flags: boolean[] = new Array(items.length).fill(false);
+  if (items.length < 4) return { flags, majorityLabel: '' };
+
+  const counts = new Map<string, { n: number; label: string }>();
+  items.forEach((it) => {
+    const k = norm(it.tpl_part);
+    const cur = counts.get(k);
+    if (cur) cur.n++;
+    else counts.set(k, { n: 1, label: (it.tpl_part || '').replace(/\s+/g, ' ').trim() || '(không có loại)' });
+  });
+  if (counts.size < 2) return { flags, majorityLabel: '' };
+
+  let topKey = '';
+  let top = { n: 0, label: '' };
+  counts.forEach((v, k) => {
+    if (v.n > top.n) { top = v; topKey = k; }
+  });
+  if (top.n / items.length < 0.6) return { flags, majorityLabel: '' };
+
+  items.forEach((it, i) => {
+    if (norm(it.tpl_part) !== topKey) flags[i] = true;
+  });
+  return { flags, majorityLabel: top.label.replace(/\s*v\/v\s*$/i, '').trim() || top.label };
+}
+
+
+/** Xóa khoảng trắng thừa: chỉ giữ 1 dấu cách giữa các chữ, bỏ dấu cách ở đầu. Trả về chữ mới và vị trí con trỏ tương ứng. */
+export function tidySpaces(text: string, caret: number): { text: string; caret: number } {
+  const tidy = (t: string) => t.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/^[ \t\u00a0]+/, '');
+  const out = tidy(text);
+  return { text: out, caret: Math.min(out.length, tidy(text.slice(0, caret)).length) };
+}
+
+
+/** Có phải chữ cần giữ nguyên (email, địa chỉ web, đường dẫn tệp) quanh vị trí idx. */
+function isProtectedToken(t: string, idx: number): boolean {
+  let a = idx; let b = idx;
+  while (a > 0 && !/\s/.test(t[a - 1])) a--;
+  while (b < t.length && !/\s/.test(t[b])) b++;
+  const tok = t.slice(a, b);
+  return /[@\\]/.test(tok) || /^(www\.|https?:|ftp:)/i.test(tok) || /:\/\//.test(tok);
+}
+
+/** Bỏ khoảng trắng hai bên dấu "/" (09 / QĐ-TTg → 09/QĐ-TTg). Trả về chữ mới và vị trí con trỏ tương ứng. */
+export function tidySlash(text: string, caret: number): { text: string; caret: number } {
+  if (!text || !text.includes('/')) return { text, caret };
+  const tidy = (t: string) => t.replace(/[ \t\u00a0]*\/[ \t\u00a0]*/g, '/');
+  const out = tidy(text);
+  return { text: out, caret: Math.min(out.length, tidy(text.slice(0, caret)).length) };
+}
+
+/**
+ * Dấu "," ";" ":" luôn sát chữ trước và cách chữ sau (số liền số như 1,5 và giờ 10:30 giữ nguyên; email / địa chỉ web / đường dẫn không đụng).
+ * Trả về chữ mới và vị trí con trỏ tương ứng.
+ */
+export function tidyCommaSemicolon(text: string, caret: number): { text: string; caret: number } {
+  if (!text || !/[,;:]/.test(text)) return { text, caret };
+  const protectedAt = isProtectedToken;
+  let t = text;
+  let c = caret;
+  // 0) gõ lặp dấu (,,, ;; ::) → chỉ giữ một
+  for (let guard = 0; guard < 50; guard++) {
+    const m = /([,;:])\1+/.exec(t);
+    if (!m || protectedAt(t, m.index)) break;
+    const extra = m[0].length - 1;
+    t = t.slice(0, m.index + 1) + t.slice(m.index + m[0].length);
+    if (c > m.index + 1) c -= Math.min(extra, c - (m.index + 1));
+  }
+  // 1) bỏ dấu cách đứng trước , ; :
+  for (let guard = 0; guard < 50; guard++) {
+    const m = /[ \t\u00a0]+([,;:])/.exec(t);
+    if (!m) break;
+    const idx = m.index;
+    const len = m[0].length - 1;
+    if (protectedAt(t, idx + len)) break;
+    t = t.slice(0, idx) + t.slice(idx + len);
+    if (c > idx) c -= Math.min(len, c - idx);
+  }
+  // 2) thêm 1 dấu cách sau , ; : khi liền chữ (hoặc liền số mà trước dấu không phải số)
+  let out = '';
+  for (let i = 0; i < t.length; i++) {
+    out += t[i];
+    if ((t[i] === ',' || t[i] === ';' || t[i] === ':') && i + 1 < t.length) {
+      const nx = t[i + 1];
+      const prevDigit = i > 0 && /\d/.test(t[i - 1]);
+      if ((/\p{L}/u.test(nx) || (/\d/.test(nx) && !prevDigit)) && !protectedAt(t, i)) {
+        out += ' ';
+        if (c > i) c += 1;
+      }
+    }
+  }
+  return { text: out, caret: Math.min(out.length, Math.max(0, c)) };
+}
+
+/** Dọn dấu cách thừa + dấu , ; : và / trong ô nhập (một lượt). */
+export function tidyTyping(text: string, caret: number): { text: string; caret: number } {
+  const a = tidySpaces(text, caret);
+  const b = tidySlash(a.text, a.caret);
+  return tidyCommaSemicolon(b.text, b.caret);
 }

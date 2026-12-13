@@ -1,14 +1,27 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, Suspense } from 'react';
+import { syllableKey } from './utils/spellCheck';
 import { Header } from './components/Header';
 import { DossierConfigCard } from './components/DossierConfigCard';
 import { FastInputBar } from './components/FastInputBar';
 import { ReviewTable } from './components/ReviewTable';
 import { TemplateManagerModal } from './components/TemplateManagerModal';
 import { SuffixManagerModal } from './components/SuffixManagerModal';
-import { WriteDictManagerModal } from './components/WriteDictManagerModal';
-import { SpeechDictManagerModal } from './components/SpeechDictManagerModal';
+import { DictManagerModal } from './components/DictManagerModal';
+import { SpeechSettingsModal } from './components/SpeechSettingsModal';
+import { OPEN_SPEECH_SETTINGS_EVT } from './utils/speechSettings';
 import { EditRowModal } from './components/EditRowModal';
 import { ExportModal } from './components/ExportModal';
+import { SpellReviewModal } from './components/SpellReviewModal';
+import { FindReplaceModal, ReplaceChange } from './components/FindReplaceModal';
+import { applyFixes, autoFixText, buildFreq, checkText, loadDictionary, SpellDict } from './utils/spellCheck';
+import { SEED_TEXTS } from './utils/spellSeed';
+import { liveFixAll, LiveEnv, LiveResult } from './utils/liveFix';
+import { PlaceModel, buildPlaceModel, minePlaces } from './utils/placeFuzz';
+import { chaOf, findAgencyNode, effectiveDistrict, isMcb, mergeRootPlaces, removeRootPlaces } from './utils/placeDistrict';
+import { learnCorpus, loadCorpus, relearnCorpus } from './utils/spellStore';
+import { buildCaseModel, checkLearnedCase, loadCaseRejected, CaseModel } from './utils/caseLearn';
+import { TAUGHT_WEIGHT, autoFixContext, autoFixTyping, checkContext, checkNoAccent, checkTyping, learnFromEdit, buildModel, corpusFromLearned, loadBanned, loadFixes, loadRejected, loadTaught, rejectFix, PhraseModel } from './utils/spellContext';
+import { applyReplacements } from './utils/textFormatter';
 import { StatusBar } from './components/StatusBar';
 import { BackupModal } from './components/BackupModal';
 import { MiniHeader } from './components/MiniHeader';
@@ -16,6 +29,8 @@ import { ScrollTopButton } from './components/ScrollTopButton';
 import { ScrollBottomButton } from './components/ScrollBottomButton';
 import { ConfirmModal, ConfirmDialogOptions } from './components/ConfirmModal';
 import { BulkAssignModal, BulkAssignPayload } from './components/BulkAssignModal';
+import { RenumberPagesModal } from './components/RenumberPagesModal';
+import { renumberPages, RenumberOptions } from './utils/renumberPages';
 import { ToastNotification, ToastMessage } from './components/ToastNotification';
 
 import { DocumentItem, DossierInfo, AppConfig, SuffixItem, DictionaryBundle } from './types';
@@ -23,17 +38,22 @@ import { DEFAULT_DOSSIER_INFO, DEFAULT_CONFIG, INITIAL_SAMPLE_DOCS } from './uti
 import { dropOrphanSuffixes, loadConfig, saveConfig } from './utils/configStorage';
 import { sortTemplatesAlpha, sortSuffixesAlpha } from './utils/alphaOrder';
 import { computeDelta } from './utils/dictionaryDelta';
-import { CORRECTED_SAMPLE_WEIGHT, LearnedSample, SuffixLearner, codeKey, normalizeName } from './utils/suffixLearner';
+import { CORRECTED_SAMPLE_WEIGHT, LearnedSample, MAX_SAMPLES_PER_TEMPLATE, SuffixLearner, codeKey, normalizeName } from './utils/suffixLearner';
 import {
   addProfile,
+  setProfileParent,
+  loadSuffixSnapshots,
+  saveSuffixSnapshots,
   loadLearnedData,
   loadProfiles,
+  profileSubtreeIds,
   removeProfile,
   renameProfile,
   saveLearnedData,
   saveProfiles,
 } from './utils/suffixLearnerStorage';
 import { exportToExcel, ExportResult } from './utils/excelExporter';
+import { pickFilesToPrint, printMany } from './utils/printSheet';
 import { importFromExcel } from './utils/excelImporter';
 import {
   padZero,
@@ -143,8 +163,49 @@ export default function App() {
   const [isSuffixesOpen, setIsSuffixesOpen] = useState(false);
   const [isLearnerOpen, setIsLearnerOpen] = useState(false);
   const [isWriteDictOpen, setIsWriteDictOpen] = useState(false);
-  const [isSpeechDictOpen, setIsSpeechDictOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isSpellOpen, setIsSpellOpen] = useState(false);
+  const [isSpeechSettingsOpen, setIsSpeechSettingsOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setIsSpeechSettingsOpen(true);
+    window.addEventListener(OPEN_SPEECH_SETTINGS_EVT, open);
+    return () => window.removeEventListener(OPEN_SPEECH_SETTINGS_EVT, open);
+  }, []);
+  const [isFindOpen, setIsFindOpen] = useState(false);
+  const [findSeed, setFindSeed] = useState('');
+  const openFind = () => {
+    const sel = (window.getSelection?.()?.toString() ?? '').trim();
+    const ae = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
+    let picked = sel;
+    if (!picked && ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && typeof ae.selectionStart === 'number' && ae.selectionStart !== ae.selectionEnd) {
+      picked = ae.value.slice(ae.selectionStart, ae.selectionEnd).trim();
+    }
+    setFindSeed(picked.length > 0 && picked.length <= 80 && !/\n/.test(picked) ? picked : '');
+    setIsFindOpen(true);
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        openFind();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Kiểm tra & sửa chính tả luôn bật (khi gõ, khi sửa dòng, khi thêm dòng)
+  const spellAuto = true;
+  const spellDictRef = useRef<SpellDict | null>(null);
+  useEffect(() => {
+    loadDictionary().then((d) => { spellDictRef.current = d; });
+  }, []);
+  // Lần đầu có kho học chính tả riêng: lấy luôn các dòng đang có làm vốn
+  useEffect(() => {
+    try { if (localStorage.getItem('smart_mucluc_spell_corpus_v1') === null) learnCorpus(items.map((it) => it.name_part)); } catch { /* bỏ qua */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [isBackupOpen, setIsBackupOpen] = useState(false);
 
   const [resetToken, setResetToken] = useState(0);
@@ -155,6 +216,7 @@ export default function App() {
   const [confirmOptions, setConfirmOptions] = useState<ConfirmDialogOptions | null>(null);
 
   const [isBulkAssignOpen, setIsBulkAssignOpen] = useState(false);
+  const [isRenumberOpen, setIsRenumberOpen] = useState(false);
   const [quickDay, setQuickDay] = useState('');
   const [quickMonth, setQuickMonth] = useState('');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -189,20 +251,116 @@ export default function App() {
       saveProfiles(next);
       setLearnerProfiles(next);
       setSuffixLearner(new SuffixLearner(loadLearnedData(next.active)));
+      // Danh mục Ký hiệu VB riêng từng bộ học (Loại VB dùng chung): cất danh mục của bộ cũ, nạp danh mục của bộ mới.
+      if (next.active !== learnerProfiles.active) {
+        const snaps = loadSuffixSnapshots();
+        if (next.profiles.some((p) => p.id === learnerProfiles.active)) snaps[learnerProfiles.active] = config.suffixItems;
+        saveSuffixSnapshots(snaps);
+        setConfig((prev) => ({ ...prev, suffixItems: (snaps[next.active] ?? []).map((it) => ({ ...it })) }));
+      }
     },
-    [suffixLearner, learnerProfiles]
+    [suffixLearner, learnerProfiles, config.suffixItems]
   );
+  /**
+   * Bộ học CHA = Tác giả (cơ quan), bộ học CON = Phòng ban. Mỗi lần ĐỔI / TẠO / XOÁ bộ học thì điền sẵn hai ô này
+   * và báo bằng thông báo (không đổi âm thầm). Chữ bạn gõ tay vào ô Tác giả / Phòng ban sau đó vẫn giữ nguyên
+   * cho tới lần đổi bộ học kế tiếp. Bộ "Mặc định" chưa đặt tên thì không đụng tới ô Tác giả.
+   */
+
+  const [autoProfileOn, setAutoProfileOn] = useState<boolean>(() => {
+    try { return localStorage.getItem('smart_mucluc_auto_profile_v1') !== '0'; } catch { return true; }
+  });
+  const toggleAutoProfile = (on: boolean) => {
+    setAutoProfileOn(on);
+    try { localStorage.setItem('smart_mucluc_auto_profile_v1', on ? '1' : '0'); } catch { /* bỏ qua */ }
+  };
+  const syncAuthorFromProfile = (state: typeof learnerProfiles) => {
+    const act = state.profiles.find((p) => p.id === state.active);
+    if (!act) return;
+    const root = chaOf(state) ?? act;
+    if (root.id === 'default' && root.name === 'Mặc định') return;
+    const dept = act.id === root.id ? '' : act.name;
+    setDossier((d) => ({ ...d, author_default: root.name, author_dept_default: dept }));
+    addToast('info', `Tác giả: ${root.name}${dept ? ` · Phòng ban: ${dept}` : ' · (không có phòng ban)'}`, 'Bộ học', 3500);
+  };
   const learnerProfileActions = {
     profiles: learnerProfiles.profiles,
     activeId: learnerProfiles.active,
-    onSwitch: (id: string) => applyProfileState({ ...learnerProfiles, active: id }),
-    onCreate: (name: string) => applyProfileState(addProfile(learnerProfiles, name)),
+    chaId: learnerProfiles.cha,
+    /** id = bộ chọn; chaId = đơn vị (ô Cha) đi kèm — bỏ trống thì tự suy ra từ cây. */
+    onSwitch: (id: string, chaId?: string) => {
+      const { cha: _old, ...rest } = learnerProfiles;
+      const next = { ...rest, active: id, ...(chaId ? { cha: chaId } : {}) };
+      applyProfileState(next);
+      if (id !== learnerProfiles.active || chaId !== learnerProfiles.cha) syncAuthorFromProfile(next);
+      const before = effectiveDistrict(learnerProfiles), after = effectiveDistrict(next);
+      if (before.name !== after.name || before.how !== after.how)
+        addToast('info', after.how === 'theo tên' ? `Ưu tiên địa danh của huyện ${after.name} (theo tên bộ cha).` : `Tên bộ cha chưa có tên huyện → ưu tiên địa danh ${after.name} như mặc định.`, 'Bộ học', 4000);
+    },
+    /** group = tạo đơn vị (hiện ở ô Cha). */
+    onCreate: (name: string, parentId?: string, group?: boolean) => {
+      const next0 = addProfile(learnerProfiles, name, parentId, group);
+      const { cha: _old, ...rest } = next0;
+      const next = group ? { ...rest, cha: next0.active } : rest;
+      applyProfileState(next);
+      syncAuthorFromProfile(next);
+    },
     onRename: (id: string, name: string) => {
+      const oldName = learnerProfiles.profiles.find((p) => p.id === id)?.name ?? '';
       const next = renameProfile(learnerProfiles, id, name);
       saveProfiles(next);
       setLearnerProfiles(next);
+      const newName = next.profiles.find((p) => p.id === id)?.name ?? name;
+      // Ô Tác giả / Phòng ban đang mang đúng tên cũ thì đổi theo (chữ khác do bạn gõ tay thì giữ nguyên)
+      if (oldName && newName !== oldName) {
+        setDossier((d) => ({
+          ...d,
+          author_default: d.author_default === oldName ? newName : d.author_default,
+          author_dept_default: (d.author_dept_default || '') === oldName ? newName : d.author_dept_default,
+        }));
+      }
     },
-    onRemove: (id: string) => applyProfileState(removeProfile(learnerProfiles, id)),
+    onMove: (id: string, parentId: string | undefined) => {
+      const next = setProfileParent(learnerProfiles, id, parentId);
+      saveProfiles(next);
+      setLearnerProfiles(next);
+      if (id === next.active) syncAuthorFromProfile(next);
+    },
+    onRemove: (id: string) => {
+      removeRootPlaces(profileSubtreeIds(learnerProfiles.profiles, id));
+      const next = removeProfile(learnerProfiles, id);
+      applyProfileState(next);
+      if (next !== learnerProfiles) syncAuthorFromProfile(next);
+    },
+    // ---- Gõ thẳng vào ô Tác giả / Phòng ban: thanh Bộ học tự khớp hoặc đề nghị tạo (không ghi đè gì) ----
+    autoCreate: autoProfileOn,
+    onToggleAuto: toggleAutoProfile,
+    authorText: dossier.author_default,
+    deptText: dossier.author_dept_default || '',
+    /** Đổi sang bộ học khớp với chữ đã gõ — KHÔNG đụng tới ô Tác giả / Phòng ban (chữ bạn gõ giữ nguyên). */
+    onSwitchQuiet: (id: string, chaId?: string) => {
+      if (id === learnerProfiles.active) return;
+      const { cha: _old, ...rest } = learnerProfiles;
+      applyProfileState({ ...rest, active: id, ...(chaId ? { cha: chaId } : {}) });
+      const nm = learnerProfiles.profiles.find((p) => p.id === id)?.name ?? '';
+      addToast('info', `Đã chuyển sang bộ học "${nm}" theo chữ bạn gõ ở ô Tác giả / Phòng ban.`, 'Bộ học', 3500);
+    },
+    /** Tạo bộ cha (nếu chưa có) và bộ con (nếu có phòng ban) đúng theo chữ đang gõ; bộ đã có thì dùng lại, không tạo trùng. */
+    onCreatePath: (agency: string, dept: string) => {
+      const normS = (t: string) => t.normalize('NFC').replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase();
+      let st = learnerProfiles;
+      let root = findAgencyNode(st.profiles, agency);
+      if (!root) { st = addProfile(st, agency.trim(), undefined, true); root = st.profiles[st.profiles.length - 1]; }
+      if (dept.trim()) {
+        const sub = new Set(profileSubtreeIds(st.profiles, root.id));
+        const exist = st.profiles.find((p) => sub.has(p.id) && p.id !== root!.id && normS(p.name) === normS(dept));
+        if (exist) st = { ...st, active: exist.id };
+        else st = addProfile(st, dept.trim(), root.id);
+      } else st = { ...st, active: root.id };
+      st = { ...st, cha: root.id };
+      applyProfileState(st);
+      addToast('success', `Đã tạo bộ học: ${agency.trim()}${dept.trim() ? ` › ${dept.trim()}` : ''}. Ô Tác giả / Phòng ban giữ nguyên chữ bạn gõ.`, 'Bộ học', 4000);
+    },
   };
 
   // Từ khoá gắn tay của phiên bản cũ: nạp vào bộ học đúng một lần cho mỗi Loại VB (học luôn bật, không cần thao tác).
@@ -459,6 +617,44 @@ export default function App() {
   };
 
   // ============================================================
+  // ✅ CHUYỂN / SAO CHÉP KÝ HIỆU SANG BỘ HỌC KHÁC (kèm các mẫu đã học của ký hiệu đó)
+  // ============================================================
+  const handleMoveSuffixesToProfile = (moved: SuffixItem[], targetId: string, mode: 'move' | 'copy') => {
+    if (moved.length === 0 || targetId === learnerProfiles.active) return;
+    const keyOf = (x: SuffixItem) => `${x.templateRef}::${x.code}`;
+    // 1) Danh mục ký hiệu của bộ đích
+    const snaps = loadSuffixSnapshots();
+    const target = [...(snaps[targetId] ?? [])];
+    const have = new Set(target.map(keyOf));
+    moved.forEach((m) => { if (!have.has(keyOf(m))) target.push({ ...m }); });
+    snaps[targetId] = target;
+    saveSuffixSnapshots(snaps);
+    // 2) Các mẫu đã học của những ký hiệu này → sang bộ đích
+    const srcData = suffixLearner.getData();
+    const dstData = loadLearnedData(targetId);
+    for (const m of moved) {
+      const k = codeKey(m.code);
+      const samples = (srcData.templates[m.templateRef]?.samples ?? []).filter((s) => s.k === k);
+      if (samples.length === 0) continue;
+      const slot = dstData.templates[m.templateRef] ?? (dstData.templates[m.templateRef] = { samples: [] });
+      slot.samples.push(...samples.map((s) => ({ ...s })));
+      if (slot.samples.length > MAX_SAMPLES_PER_TEMPLATE) slot.samples.splice(0, slot.samples.length - MAX_SAMPLES_PER_TEMPLATE);
+      if (!dstData.enabledTemplates.includes(m.templateRef)) dstData.enabledTemplates.push(m.templateRef);
+    }
+    saveLearnedData(dstData, targetId);
+    // 3) Chuyển (không phải sao chép): gỡ khỏi bộ đang dùng
+    if (mode === 'move') {
+      const gone = new Set(moved.map(keyOf));
+      setConfig((prev) => ({ ...prev, suffixItems: prev.suffixItems.filter((s) => !gone.has(keyOf(s))) }));
+      let removedAny = false;
+      for (const m of moved) if (suffixLearner.removeCode(m.templateRef, codeKey(m.code)) > 0) removedAny = true;
+      if (removedAny) handleSuffixLearnerChanged();
+    }
+    const targetName = learnerProfiles.profiles.find((p) => p.id === targetId)?.name ?? '';
+    addToast('success', `${mode === 'move' ? 'Đã chuyển' : 'Đã sao chép'} ${moved.length} ký hiệu sang bộ học "${targetName}"`, 'Ký hiệu VB', 5000);
+  };
+
+  // ============================================================
   // ✅ XỬ LÝ SUFFIX
   // ============================================================
   const handleSaveSuffixes = (
@@ -551,6 +747,9 @@ export default function App() {
             if (payload.author !== undefined) {
               updated.author = payload.author;
             }
+            if (payload.numByIndex && payload.numByIndex[idx] !== undefined) {
+              updated.num_part = payload.numByIndex[idx];
+            }
             if (payload.tplAndSuffix) {
               updated.tpl_part = payload.tplAndSuffix.tpl;
               updated.suffix_part = payload.tplAndSuffix.suffix;
@@ -564,6 +763,10 @@ export default function App() {
             return updated;
           })
         );
+        // Chỉ đánh dấu khi gán CHỌN LỌC; gán toàn bộ danh sách thì không đánh dấu (tránh nhuộm cả bảng).
+        if (payload.scope !== 'all') {
+          markTouched(payload.indexes.map((i) => items[i]?.id).filter(Boolean) as string[], 'edited');
+        }
         addToast('success', `Đã gán hàng loạt cho ${payload.indexes.length} dòng!`, 'Gán Hàng Loạt');
         setIsBulkAssignOpen(false);
       },
@@ -573,12 +776,8 @@ export default function App() {
   // ============================================================
   // ✅ XỬ LÝ DICTIONARIES
   // ============================================================
-  const handleSaveWriteReplacements = (writeReplacements: Record<string, string>) => {
-    setConfig((prev) => ({ ...prev, writeReplacements }));
-  };
-
-  const handleSaveSpeechReplacements = (speechReplacements: Record<string, string>) => {
-    setConfig((prev) => ({ ...prev, speechReplacements }));
+  const handleSaveDictionaries = (writeReplacements: Record<string, string>, speechReplacements: Record<string, string>) => {
+    setConfig((prev) => ({ ...prev, writeReplacements, speechReplacements }));
   };
 
   // ============================================================
@@ -596,6 +795,7 @@ export default function App() {
       hoso: '',
       year: '',
       author_default: '',
+      author_dept_default: '',
       suffix_default: firstSuffix?.code || '',
       fix_default: '',
       tpl_part: firstTpl,
@@ -642,10 +842,223 @@ export default function App() {
     });
   };
 
+  // ✅ Đánh dấu dòng VỪA SỬA trong bảng review (nhạt dần theo thứ tự sửa; dòng thêm mới không đánh dấu).
+  // editedGroups[0] = lần sửa gần nhất; mỗi nhóm là các id được sửa cùng lúc (vd gán hàng loạt).
+  const MAX_EDIT_GROUPS = 7;
+  const [editedGroups, setEditedGroups] = useState<string[][]>([]);
+  const markTouched = (ids: string[], kind: 'added' | 'edited') => {
+    if (kind !== 'edited' || !ids.length) return;
+    setEditedGroups((g) => {
+      const idSet = new Set(ids);
+      const rest = g.map((grp) => grp.filter((id) => !idSet.has(id))).filter((grp) => grp.length > 0);
+      return [ids, ...rest].slice(0, MAX_EDIT_GROUPS);
+    });
+  };
+  const clearTouched = () => setEditedGroups([]);
+  useEffect(() => {
+    if (items.length === 0) setEditedGroups((g) => (g.length ? [] : g));
+  }, [items.length]);
+
+  /** Kho câu đúng cho chính tả: GỘP TẤT CẢ các bộ học (chính tả học chung, không chia riêng như ký hiệu VB). */
+  const spellOthersRef = useRef<{ key: string; texts: string[] } | null>(null);
+  const getSpellCorpus = (): string[] => {
+    const ids = learnerProfiles.profiles.map((p) => p.id).filter((id) => id !== learnerProfiles.active);
+    const key = `${learnerProfiles.active}|${ids.join(',')}`;
+    if (!spellOthersRef.current || spellOthersRef.current.key !== key) {
+      spellOthersRef.current = { key, texts: ids.flatMap((id) => corpusFromLearned(loadLearnedData(id))) };
+    }
+    return [...corpusFromLearned(suffixLearner.getData()), ...spellOthersRef.current.texts, ...loadCorpus(), ...SEED_TEXTS];
+  };
+  /** Mô hình CÁCH VIẾT HOA học từ các dòng đã nhập + kho đã học (không gồm kho từ ghép dựng sẵn, vốn viết thường hết). */
+  const caseModelRef = useRef<{ items: DocumentItem[]; sig: string; model: CaseModel } | null>(null);
+  const getCaseModel = (): CaseModel => {
+    const data = suffixLearner.getData();
+    let count = 0;
+    for (const t of Object.values(data.templates)) count += t.samples.length;
+    const sig = `${learnerProfiles.active}|${learnerProfiles.profiles.length}|${count}|${loadCorpus().length}`;
+    if (!caseModelRef.current || caseModelRef.current.items !== items || caseModelRef.current.sig !== sig) {
+      const others = learnerProfiles.profiles.map((p) => p.id).filter((id) => id !== learnerProfiles.active).flatMap((id) => corpusFromLearned(loadLearnedData(id)));
+      caseModelRef.current = { items, sig, model: buildCaseModel([...items.map((it) => it.name_part), ...corpusFromLearned(data), ...others]) };
+    }
+    return caseModelRef.current.model;
+  };
+  const spellLearnedRef = useRef<{ sig: string; model: PhraseModel } | null>(null);
+  const getLearnedPhraseModel = () => {
+    const data = suffixLearner.getData();
+    let count = 0;
+    for (const t of Object.values(data.templates)) count += t.samples.length;
+    const sig = `${learnerProfiles.active}|${learnerProfiles.profiles.length}|${count}|${loadCorpus().length}`;
+    if (!spellLearnedRef.current || spellLearnedRef.current.sig !== sig) {
+      spellLearnedRef.current = { sig, model: buildModel(getSpellCorpus()) };
+    }
+    return spellLearnedRef.current.model;
+  };
+
+  // Các câu đã học của bộ học đang dùng — nguồn để kiểm tra chính tả theo ngữ cảnh (chỉ dựng khi mở cửa sổ Chính tả)
+  const spellCorpus = useMemo(
+    () => (isSpellOpen ? getSpellCorpus() : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isSpellOpen, suffixLearner, learnerProfiles.active, learnerProfiles.profiles]
+  );
+
+  /** Học từ chỗ bạn tự sửa trong ô nhập (so với lúc chữ vừa được đọc/dán vào). */
+  const handleLearnEdit = (before: string, after: string, quiet?: Set<string>) => {
+    loadDictionary().then((d) => {
+      const learned = learnFromEdit(before, after, d);
+      if (quiet) { learned.forEach((x) => quiet.add(`${x.from} → ${x.to}`)); return; }
+      if (learned.length) addToast('info', `Đã học từ chỗ bạn sửa: ${learned.map((x) => `${x.from} → ${x.to}`).join(', ')}`, 'Chính tả', 4500);
+    });
+  };
+
+  const spellLiveCache = useRef<{ items: DocumentItem[]; corpusN: number; freq: Map<string, number>; model: PhraseModel } | null>(null);
+  /** Môi trường quét chính tả: từ điển, các kho đã học, cách sửa đã nhớ. Dùng chung cho gõ realtime, sửa dòng và rà soát danh sách. */
+  const placeModelRef = useRef<{ n: number; sig: string; model: PlaceModel } | null>(null);
+  /**
+   * Địa danh đã biết, ưu tiên theo ĐỊA BÀN (huyện) của bộ cha đang chọn.
+   *  • Mỏ Cày Bắc: danh sách có sẵn + địa danh học từ các câu đã nhập (như trước).
+   *  • Huyện khác: không dùng ấp của Mỏ Cày Bắc; chỉ học từ các dòng đang nhập, lưu riêng theo bộ cha để lần sau còn dùng.
+   * Dựng lại khi đổi địa bàn / kho câu đổi ≥ 50 / số dòng đổi ≥ 10 — không dựng lại mỗi lần gõ.
+   */
+  const getPlaceModel = (corpusN: number): PlaceModel => {
+    const dist = effectiveDistrict(learnerProfiles);
+    const mcb = isMcb(dist.name);
+    const sig = `${dist.rootId}|${dist.name}|${dist.how}`;
+    const n = mcb ? corpusN : items.length;
+    const cur = placeModelRef.current;
+    if (cur && cur.sig === sig && Math.abs(cur.n - n) < (mcb ? 50 : 10)) return cur.model;
+    const names = items.map((it) => it.name_part);
+    let model: PlaceModel;
+    if (mcb) {
+      model = buildPlaceModel([...names, ...loadCorpus()], { mcb: true });
+    } else {
+      const learned = mergeRootPlaces(dist.rootId, minePlaces(names));
+      model = buildPlaceModel(names, { mcb: false, learned: Object.values(learned) });
+    }
+    placeModelRef.current = { n, sig, model };
+    return model;
+  };
+  const buildLiveEnv = (): LiveEnv | null => {
+    const dict = spellDictRef.current;
+    if (!dict) return null;
+    const corpusN = loadCorpus().length;
+    if (!spellLiveCache.current || spellLiveCache.current.items !== items || spellLiveCache.current.corpusN !== corpusN) {
+      const names = items.map((it) => it.name_part);
+      // Chữ đã từng xuất hiện trong các câu đã nhập (tên riêng, thuật ngữ...) coi là chữ có thật
+      spellLiveCache.current = { items, corpusN, freq: buildFreq([...names, ...loadCorpus()]), model: buildModel(names) };
+    }
+    const { freq, model } = spellLiveCache.current;
+    const ignore = new Set<string>();
+    try { (JSON.parse(localStorage.getItem('smart_mucluc_spell_ignore_v1') || '[]') as string[]).forEach((w) => ignore.add(w)); } catch { /* bỏ qua */ }
+    [config.speechReplacements, config.writeReplacements].forEach((d) => Object.values(d || {}).forEach((v) => { for (const w of String(v).toLowerCase().match(/[\p{L}]+/gu) ?? []) ignore.add(w); }));
+    return {
+      dict, freq, ignore,
+      models: [getLearnedPhraseModel(), buildModel(loadTaught(learnerProfiles.active), TAUGHT_WEIGHT), model],
+      banned: loadBanned(learnerProfiles.active),
+      corrections: loadFixes(),
+      rejected: loadRejected(),
+      caseModel: getCaseModel(),
+      caseRej: loadCaseRejected(),
+      places: getPlaceModel(corpusN),
+    };
+  };
+  const handleSpellLive = (text: string, caret: number = text.length, keep?: Set<string>, final?: boolean): LiveResult | null => {
+    if (!text) return null;
+    const env = buildLiveEnv();
+    if (!env) return null;
+    return liveFixAll(text, caret, final ? { ...env, final: true } : env, keep);
+  };
+
   const handleAddDocument = (newDoc: DocumentItem): boolean => {
     setItems((prev) => [...prev, newDoc]);
+    markTouched([newDoc.id], 'added');
+    learnCorpus([newDoc.name_part]);
     if (newDoc.author?.trim()) handleLearnAuthor(newDoc.author.trim());
+    if (autoProfileOn) autoProfileOnAdd(newDoc); else offerAddSuffixToProfile(newDoc);
     return true;
+  };
+
+
+  /**
+   * Tự tạo bộ học + thêm ký hiệu khi THÊM DÒNG (bật/tắt ở thanh "Bộ học"; mặc định BẬT):
+   * dựa vào Tác giả / Phòng ban đã ghi trên dòng vừa thêm và ký hiệu dòng đó đang dùng:
+   *   • Phòng ban / cơ quan chưa có bộ học → tạo bộ cha / bộ con tương ứng và chuyển sang bộ đó;
+   *   • bộ học đích chưa có ký hiệu này (đúng Loại VB) → thêm vào danh mục của bộ đó.
+   * Mọi thay đổi đều có thông báo; dòng vừa thêm KHÔNG bị sửa gì.
+   */
+  const autoProfileOnAdd = (doc: DocumentItem) => {
+    const normS = (t: string) => t.normalize('NFC').replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase();
+    const lines = (doc.author || '').split(/\r?\n/).map((x) => x.replace(/[\s\u00A0]+/g, ' ').trim()).filter(Boolean);
+    const agency = lines[0] || '';
+    const dept = lines.slice(1).join(' ');
+    const code = (doc.suffix_part || '').trim();
+    const tpl = (doc.tpl_part || '').trim();
+    let st = learnerProfiles;
+    const created: string[] = [];
+    if (agency) {
+      let root = findAgencyNode(st.profiles, agency);
+      if (!root) { st = addProfile(st, agency, undefined, true); root = st.profiles.find((p) => p.id === st.active)!; created.push(`bộ cha "${root.name}"`); }
+      let target = root;
+      if (dept) {
+        const sub = new Set(profileSubtreeIds(st.profiles, root.id));
+        let ch = st.profiles.find((p) => sub.has(p.id) && p.id !== root!.id && normS(p.name) === normS(dept));
+        if (!ch) { st = addProfile(st, dept, root.id); ch = st.profiles.find((p) => p.id === st.active)!; created.push(`bộ con "${ch.name}"`); }
+        target = ch;
+      }
+      st = { ...st, active: target.id, cha: root.id };
+    }
+    const switched = st.active !== learnerProfiles.active;
+    const targetName = st.profiles.find((p) => p.id === st.active)?.name ?? '';
+    if (switched || created.length) applyProfileState(st);
+    // Ký hiệu: đã có trong danh mục của bộ đích chưa?
+    let addedSuffix = false;
+    if (code && tpl) {
+      const k = codeKey(code);
+      const has = (list: SuffixItem[]) => list.some((x) => x.templateRef === tpl && codeKey(x.code) === k);
+      const knownList = switched ? loadSuffixSnapshots()[st.active] ?? [] : config.suffixItems;
+      if (!has(knownList)) {
+        addedSuffix = true;
+        setConfig((prev) => (has(prev.suffixItems) ? prev : { ...prev, suffixItems: sortSuffixesAlpha([...prev.suffixItems, { code, templateRef: tpl }]) }));
+      }
+      // Dòng vừa nhập cũng là mẫu học của bộ đích (FastInputBar chỉ kịp học vào bộ cũ)
+      if (switched) {
+        try {
+          const L = new SuffixLearner(loadLearnedData(st.active));
+          const y = Number(extractYearFromDate(doc.date));
+          if (L.isEnabled(tpl) && L.learn(tpl, [{ n: doc.name_part, k: code, ...(y ? { y } : {}) }]) > 0) saveLearnedData(L.getData(), st.active);
+        } catch { /* bỏ qua */ }
+      }
+    }
+    const parts: string[] = [];
+    if (created.length) parts.push(`đã tạo ${created.join(' và ')}`);
+    else if (switched) parts.push(`đã chuyển sang bộ học "${targetName}"`);
+    if (addedSuffix) parts.push(`đã thêm ký hiệu "${code}" (${tpl}) vào bộ "${targetName}"`);
+    if (parts.length) addToast('success', parts.join('; ').replace(/^./, (c) => c.toUpperCase()) + '. Dòng vừa thêm giữ nguyên.', 'Bộ học', 5000);
+  };
+
+  /**
+   * Dòng vừa thêm dùng một ký hiệu VB chưa có trong danh mục của BỘ HỌC đang chọn (thường là ký hiệu của bộ cũ còn
+   * đọng lại) → hỏi có thêm vào danh mục ký hiệu của bộ này không. Chọn "Không" thì không hỏi lại ký hiệu đó trong phiên này.
+   * Dòng đã thêm không bị đụng tới; chỉ danh mục ký hiệu của bộ học thay đổi khi bạn đồng ý.
+   */
+  const declinedSuffixRef = useRef<Set<string>>(new Set());
+  const offerAddSuffixToProfile = (doc: DocumentItem) => {
+    const code = (doc.suffix_part || '').trim();
+    const tpl = (doc.tpl_part || '').trim();
+    if (!code || !tpl) return;
+    const k = codeKey(code);
+    if (config.suffixItems.some((x) => x.templateRef === tpl && codeKey(x.code) === k)) return;
+    const profName = learnerProfiles.profiles.find((p) => p.id === learnerProfiles.active)?.name ?? '';
+    const memo = `${learnerProfiles.active}|${tpl}|${k}`;
+    if (declinedSuffixRef.current.has(memo)) return;
+    setConfirmOptions({
+      title: 'Ký hiệu chưa có trong bộ học này',
+      message: `Dòng vừa thêm dùng ký hiệu "${code}" (loại văn bản "${tpl}") nhưng bộ học "${profName}" chưa có ký hiệu này trong danh mục.\n\nThêm vào danh mục ký hiệu của bộ "${profName}"?\n(Dòng vừa nhập giữ nguyên, không thay đổi.)`,
+      variant: 'info',
+      confirmText: 'Thêm vào bộ này',
+      cancelText: 'Không thêm',
+      onConfirm: () => handleSaveSuffixes([...config.suffixItems, { code, templateRef: tpl }]),
+      onCancel: () => { declinedSuffixRef.current.add(memo); },
+    });
   };
 
   const handleUpdateItem = (index: number, updated: Partial<DocumentItem>) => {
@@ -657,8 +1070,20 @@ export default function App() {
       }
     }
 
+    // Học từ chính lần chỉnh sửa của bạn (sai → đúng) — trước khi app tự sửa thêm gì
+    const curForLearn = items[index];
+    const nameChanged = typeof updated.name_part === 'string' && !!curForLearn && updated.name_part !== curForLearn.name_part;
+    if (nameChanged) {
+      const before = curForLearn.name_part;
+      const after = updated.name_part as string;
+      loadDictionary().then((d) => {
+        const learned = learnFromEdit(before, after, d);
+        if (learned.length) addToast('info', `Đã học từ chỗ bạn sửa: ${learned.map((x) => `${x.from} → ${x.to}`).join(', ')}`, 'Chính tả', 4500);
+      });
+    }
     const current = items[index];
-    if (current) relearnItem(current, { ...current, ...updated });
+    if (current && typeof updated.name_part === 'string') relearnCorpus(current.name_part, updated.name_part);
+    if (current) { relearnItem(current, { ...current, ...updated }); markTouched([current.id], 'edited'); }
 
     setItems((prev) => {
       const list = [...prev];
@@ -710,6 +1135,67 @@ export default function App() {
     });
   };
 
+  // ✅ Chọn & xóa hàng loạt ở bảng review
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      const alive = new Set(items.map((it) => it.id));
+      const next = new Set([...prev].filter((id) => alive.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [items]);
+
+  const handleDeleteMany = (ids: string[]) => {
+    const idSet = new Set(ids);
+    const removed = items
+      .map((item, index) => ({ item, index }))
+      .filter((x) => idSet.has(x.item.id));
+    if (removed.length === 0) return;
+    const sttList = removed.map((x) => x.index + 1);
+    const preview =
+      sttList.length <= 12 ? sttList.join(', ') : `${sttList.slice(0, 12).join(', ')}… (+${sttList.length - 12})`;
+    setConfirmOptions({
+      title: 'Xác Nhận Xóa Nhiều Dòng',
+      message: `Bạn có chắc chắn muốn xóa ${removed.length} dòng đã chọn?\nSTT: ${preview}\n\nSố tờ của các dòng còn lại sẽ KHÔNG bị đánh lại. Có thể hoàn tác ngay sau khi xóa.`,
+      variant: 'danger',
+      confirmText: `Xóa ${removed.length} dòng`,
+      onConfirm: () => {
+        setItems((prev) => renumberStt(prev.filter((it) => !idSet.has(it.id))));
+        setSelectedIds(new Set());
+        addToast('info', `Đã xóa ${removed.length} dòng`, undefined, 8000, {
+          label: 'Hoàn tác',
+          onClick: () => {
+            setItems((prev) => {
+              const copy = [...prev];
+              removed.forEach(({ item, index }) => {
+                copy.splice(Math.min(index, copy.length), 0, item);
+              });
+              return renumberStt(copy);
+            });
+            addToast('success', `Đã khôi phục ${removed.length} dòng`);
+          },
+        });
+      },
+    });
+  };
+
+  const handleApplyRenumber = (opt: RenumberOptions) => {
+    const res = renumberPages(items, opt);
+    if (res.changedIds.length === 0) { setIsRenumberOpen(false); return; }
+    const snapshot = items;
+    setItems(res.items);
+    markTouched(res.changedIds, 'edited');
+    setIsRenumberOpen(false);
+    addToast('success', `Đã đánh lại số tờ cho ${res.changedIds.length} dòng (tờ ${res.firstPage} → ${res.lastPage})`, undefined, 10000, {
+      label: 'Hoàn tác',
+      onClick: () => {
+        setItems(snapshot);
+        addToast('success', 'Đã hoàn tác việc đánh lại số tờ');
+      },
+    });
+  };
+
   const handleAddRowBelow = (index: number) => {
     const prevItem = items[index];
     const nextNum = bumpNumber(prevItem.num_part) ?? '01';
@@ -742,12 +1228,94 @@ export default function App() {
       copy.splice(index + 1, 0, newRow);
       return renumberStt(copy);
     });
+    markTouched([newRow.id], 'added');
     addToast('success', `Đã chèn thêm dòng mới tại STT ${index + 2}`);
+  };
+
+  // ✅ Giữ TỜ SỐ theo VỊ TRÍ khi đổi chỗ dòng: tờ số là thứ tự vật lý trong hồ sơ nên đứng yên, còn nội dung
+  // (số VB, ngày, trích yếu...) di chuyển. Vd 484 (tờ 78-80) đứng trước 483 (tờ 81-82), đảo lại → 483: 78-80, 484: 81-82.
+  const [keepPagesInPlace, setKeepPagesInPlace] = useState<boolean>(() => {
+    try { return localStorage.getItem('smart_mucluc_keep_pages_v1') !== '0'; } catch { return true; }
+  });
+  const handleToggleKeepPages = (v: boolean) => {
+    setKeepPagesInPlace(v);
+    try { localStorage.setItem('smart_mucluc_keep_pages_v1', v ? '1' : '0'); } catch { /* ignore */ }
+  };
+  // ✅ TỰ ĐỘNG đánh lại số tờ theo thời gian thực: xóa / thêm / đổi chỗ / sửa số tờ của dòng → cả bảng liền mạch.
+  // Mỗi dòng giữ nguyên số tờ (span) của nó; tờ đầu của dòng đầu tiên là mốc.
+  const [autoPages, setAutoPages] = useState<boolean>(() => {
+    try { return localStorage.getItem('smart_mucluc_auto_pages_v1') === '1'; } catch { return false; }
+  });
+  const handleToggleAutoPages = (v: boolean) => {
+    setAutoPages(v);
+    try { localStorage.setItem('smart_mucluc_auto_pages_v1', v ? '1' : '0'); } catch { /* ignore */ }
+  };
+  const prevItemsForAutoRef = useRef<DocumentItem[]>([]);
+  useLayoutEffect(() => {
+    const prev = prevItemsForAutoRef.current;
+    prevItemsForAutoRef.current = items;
+    if (!autoPages || items.length === 0) return;
+    const toInt = (v: unknown) => {
+      const m = String(v ?? '').replace(/\u00a0/g, ' ').trim().match(/^(\d+)$/);
+      return m ? parseInt(m[1], 10) : null;
+    };
+    // Dữ liệu được nạp mới hoàn toàn (nhập Excel, phục hồi...) → không tự đụng tới
+    if (prev.length > 0) {
+      const prevIds = new Set(prev.map((x) => x.id));
+      if (!items.some((x) => prevIds.has(x.id))) return;
+    }
+    // Mốc: nếu dòng đầu không đổi → dùng tờ đầu hiện tại của nó; nếu dòng đầu bị xóa/đổi chỗ → giữ tờ đầu cũ
+    let start: number | null = null;
+    if (prev.length > 0 && prev[0].id !== items[0].id) start = toInt(prev[0].p_s);
+    // ✏ Người dùng chỉ SỬA số tờ của 1 dòng (không thêm/xóa/đổi chỗ): dòng đó là mốc — giữ đúng giá trị vừa nhập,
+    //    chỉ đôn các dòng phía SAU theo mốc đó (vẫn giữ chỗ khuyết/trùng); các dòng phía trước không đụng tới.
+    const sameShape = prev.length === items.length && prev.every((x, i) => x.id === items[i].id);
+    if (sameShape) {
+      const k = items.findIndex((x, i) => x.p_s !== prev[i].p_s || (x.p_e || '') !== (prev[i].p_e || ''));
+      if (k < 0) return;
+      if (toInt(items[k].p_s) === null) return;
+      if (k === items.length - 1) return;
+      const r = renumberPages(items, { fromStt: k + 1, toStt: items.length, startPage: null, sortByNum: false, keepGaps: true, gapsFrom: prev });
+      if (r.changedIds.length === 0) return;
+      const out = r.items.map((it, i) => (i === k ? items[k] : it)); // giữ nguyên chuỗi người dùng vừa gõ (không đệm số 0 lại)
+      setItems(out);
+      return;
+    }
+    const res = renumberPages(items, { fromStt: 1, toStt: items.length, startPage: start, sortByNum: false, keepGaps: true, gapsFrom: prev.length > 0 ? prev : items });
+    if (res.changedIds.length > 0) setItems(res.items);
+  }, [items, autoPages]);
+
+  /** Sau khi đổi chỗ: trả p_s/p_e của từng vị trí về đúng như trước khi đổi chỗ. */
+  // Khi đổi chỗ dòng: mỗi dòng giữ NGUYÊN SỐ TỜ của nó (span), còn vị trí bắt đầu được
+  // đánh lại liên tục từ tờ đầu của vùng bị ảnh hưởng. Các dòng ngoài vùng không đổi.
+  const keepPagesByPosition = (before: DocumentItem[], after: DocumentItem[], lo: number, hi: number): DocumentItem[] => {
+    if (!keepPagesInPlace) return after;
+    const parse = (v: unknown) => {
+      const m = String(v ?? '').trim().match(/^(\D*)(\d+)(\D*)$/);
+      return m ? { pre: m[1], n: parseInt(m[2], 10), len: m[2].length, suf: m[3] } : null;
+    };
+    const first = parse(before[lo]?.p_s);
+    if (!first) return after;
+    let cur = first.n;
+    const out = [...after];
+    for (let i = lo; i <= hi; i++) {
+      const it = after[i];
+      const a = parse(it.p_s);
+      if (!a) continue; // dòng không có tờ số → bỏ qua, không chiếm tờ
+      const b = parse(it.p_e) ?? a;
+      const span = Math.max(1, b.n - a.n + 1);
+      const ps = a.pre + String(cur).padStart(2, '0') + a.suf;
+      const pe = span > 1 ? b.pre + String(cur + span - 1).padStart(2, '0') + b.suf : (it.p_e ? '' : it.p_e);
+      out[i] = { ...it, p_s: ps, p_e: pe };
+      cur += span;
+    }
+    return out;
   };
 
   const handleMoveRow = (index: number, direction: 'up' | 'down') => {
     const target = direction === 'up' ? index - 1 : index + 1;
     if (target < 0 || target >= items.length) return;
+    if (items[index]) markTouched([items[index].id], 'edited');
 
     setItems((prev) => {
       // ✅ Chỉ đổi vị trí 2 dòng kề nhau, KHÔNG renumber tờ số
@@ -755,7 +1323,7 @@ export default function App() {
       const tmp = copy[index];
       copy[index] = copy[target];
       copy[target] = tmp;
-      return renumberStt(copy);
+      return renumberStt(keepPagesByPosition(prev, copy, Math.min(index, target), Math.max(index, target)));
     });
   };
 
@@ -775,8 +1343,8 @@ export default function App() {
       const startNum = parseInt(startMatch[2], 10);
       const endNum = parseInt(endMatch[2], 10);
       const span = Math.max(1, endNum - startNum + 1);
-      dupPs = padZero(endNum + 1, startMatch[2].length);
-      dupPe = span > 1 ? padZero(endNum + span, startMatch[2].length) : '';
+      dupPs = padZero(endNum + 1, 2);
+      dupPe = span > 1 ? padZero(endNum + span, 2) : '';
     }
 
     const newRow: DocumentItem = {
@@ -793,39 +1361,113 @@ export default function App() {
       copy.splice(index + 1, 0, newRow);
       return renumberStt(copy);
     });
+    markTouched([newRow.id], 'added');
     addToast('success', `Đã nhân đôi dòng STT ${index + 1} → STT ${index + 2}`);
   };
 
   // ✅ Kéo-thả để sắp xếp lại thứ tự dòng — CHỈ đổi vị trí, KHÔNG renumber
   const handleReorderRows = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
+    if (items[fromIndex]) markTouched([items[fromIndex].id], 'edited');
     setItems((prev) => {
       if (fromIndex < 0 || fromIndex >= prev.length || toIndex < 0 || toIndex >= prev.length) return prev;
       const copy = [...prev];
       const [moved] = copy.splice(fromIndex, 1);
       copy.splice(toIndex, 0, moved);
-      return renumberStt(copy);
+      return renumberStt(keepPagesByPosition(prev, copy, Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex)));
     });
+  };
+
+  // ✅ Kéo-thả NHIỀU dòng đã tick: cả nhóm giữ nguyên thứ tự trong nhóm, thả vào vị trí dòng đang trỏ tới.
+  // Kéo lên → nhóm nằm TRƯỚC dòng đích; kéo xuống → nhóm nằm SAU dòng đích (giống kéo 1 dòng).
+  const handleReorderSelected = (gripIdx: number, overIdx: number) => {
+    const grip = items[gripIdx];
+    const overItem = items[overIdx];
+    if (!grip || !overItem || !selectedIds.has(grip.id)) return;
+    if (selectedIds.has(overItem.id)) return; // thả lên chính nhóm đang kéo → không đổi gì
+    const sel = items.filter((it) => selectedIds.has(it.id));
+    if (sel.length < 2) return;
+    const rest = items.filter((it) => !selectedIds.has(it.id));
+    let at = rest.findIndex((it) => it.id === overItem.id);
+    if (at < 0) return;
+    if (overIdx > gripIdx) at += 1;
+    const copy = [...rest.slice(0, at), ...sel, ...rest.slice(at)];
+    let lo = 0;
+    while (lo < copy.length && copy[lo].id === items[lo].id) lo++;
+    if (lo >= copy.length) return; // không có gì thay đổi
+    let hi = copy.length - 1;
+    while (hi > lo && copy[hi].id === items[hi].id) hi--;
+    markTouched(sel.map((it) => it.id), 'edited');
+    setItems(renumberStt(keepPagesByPosition(items, copy, lo, hi)));
+    addToast('success', `Đã di chuyển ${sel.length} dòng đã chọn`);
   };
 
   const handleOpenBulkAssign = () => {
     setIsBulkAssignOpen(true);
   };
 
-  const handleConfirmExport = async (customFilename: string, dirHandle?: any): Promise<ExportResult> => {
-    const res = await exportToExcel(items, dossier, customFilename, dirHandle);
+  const handleConfirmExport = async (customFilename: string, dirHandle?: any, extraTargets?: { handle: any; fileName: string }[]): Promise<ExportResult> => {
+    const res = await exportToExcel(items, dossier, customFilename, dirHandle, extraTargets);
     if (res.success) {
-      addToast('success', `Đã xuất file Excel "${res.fileName}" thành công!`);
+      const okExtras = (res.extras || []).filter((x) => x.ok);
+      const badExtras = (res.extras || []).filter((x) => !x.ok);
+      addToast('success', `Đã xuất file Excel "${res.fileName}" thành công!` + (okExtras.length ? ` (+ bản sao ở: ${okExtras.map((x) => x.folder).join(', ')})` : ''));
+      badExtras.forEach((x) => addToast('error', `Không lưu được bản sao vào "${x.folder}": ${x.error || 'lỗi không rõ'}`));
+      const pending = pendingImportFileRef.current;
+      if (pending) {
+        pendingImportFileRef.current = null;
+        setIsExportOpen(false);
+        await runImport(pending, 'replace');
+      }
     } else if (res.savedVia !== 'cancelled') {
       addToast('error', res.errorMessage || 'Lỗi khi lưu file Excel');
     }
     return res;
   };
 
-  const handleImportFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // File Excel đang chờ nhập (dùng cho lựa chọn "lưu file hiện tại rồi nhập file mới")
+  const pendingImportFileRef = useRef<File | null>(null);
 
+  /**
+   * Mở / nhập một hồ sơ CŨ: chọn lại bộ học theo tác giả của hồ sơ — CHỈ đổi mặc định cho các dòng nhập SAU này.
+   * Không sửa bất kỳ dòng nào đã có (mỗi dòng giữ nguyên tác giả riêng của nó). Hồ sơ có nhiều tác giả thì lấy
+   * tác giả của dòng CUỐI (chỗ bạn sẽ nhập tiếp) và báo số dòng của từng tác giả. Không tự tạo bộ học mới.
+   */
+  const adoptAuthorFromItems = (list: DocumentItem[]) => {
+    const normS = (t: string) => t.normalize('NFC').replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase();
+    const parse = (a: string) => {
+      const lines = (a || '').split(/\r?\n/).map((x) => x.replace(/[\s\u00A0]+/g, ' ').trim()).filter(Boolean);
+      return { agency: lines[0] || '', dept: lines.slice(1).join(' ') };
+    };
+    const parsed = list.map((it) => parse(it.author)).filter((a) => a.agency);
+    if (parsed.length === 0) return;
+    const last = parsed[parsed.length - 1];
+    const counts = new Map<string, { n: number; label: string }>();
+    for (const a of parsed) {
+      const key = normS(a.agency) + '|' + normS(a.dept);
+      const c = counts.get(key);
+      if (c) c.n++; else counts.set(key, { n: 1, label: a.dept ? `${a.agency} › ${a.dept}` : a.agency });
+    }
+    const st = learnerProfiles;
+    const root = findAgencyNode(st.profiles, last.agency);
+    let target = root;
+    if (root && last.dept) {
+      const sub = new Set(profileSubtreeIds(st.profiles, root.id));
+      target = st.profiles.find((p) => sub.has(p.id) && p.id !== root.id && normS(p.name) === normS(last.dept)) ?? root;
+    }
+    if (target && target.id !== st.active) applyProfileState({ ...st, active: target.id });
+    setDossier((d) => ({ ...d, author_default: last.agency, author_dept_default: last.dept }));
+    const multi = counts.size > 1;
+    const lines: string[] = [];
+    if (multi) lines.push(`Hồ sơ có ${counts.size} tác giả: ` + [...counts.values()].map((c) => `${c.label} (${c.n} dòng)`).join('; ') + '.');
+    lines.push(`Dòng nhập tiếp theo dùng tác giả của dòng cuối: ${last.dept ? `${last.agency} › ${last.dept}` : last.agency}. Các dòng cũ giữ nguyên.`);
+    if (!root) lines.push(`Chưa có bộ học "${last.agency}" — bấm + ở ô Cha nếu muốn dùng ký hiệu riêng của cơ quan này.`);
+    else if (last.dept && target === root) lines.push(`Chưa có bộ con "${last.dept}" — bấm + ở ô Con nếu muốn.`);
+    addToast(multi || !root ? 'warning' : 'info', lines.join(' '), 'Tác giả hồ sơ', multi || !root ? 9000 : 5000);
+  };
+
+  /** mode 'replace' = thay toàn bộ danh sách; 'merge' = nối thêm vào cuối danh sách hiện tại. */
+  const runImport = async (file: File, mode: 'replace' | 'merge') => {
     try {
       const result = await importFromExcel(file, {
         templates: config.templates,
@@ -833,20 +1475,30 @@ export default function App() {
       });
 
       if (result.items.length > 0) {
-        const importedDocName = file.name.replace(/\.(xlsx|xls|csv)$/i, '').trim();
-
-        setDossier((prev) => ({
-          ...prev,
-          ...(result.dossier || {}),
-          docName: importedDocName,
-          importedFileName: file.name,
-        }));
-        setItems(result.items);
-        addToast(
-          'success',
-          `Đã nhập thành công ${result.importedCount} văn bản từ file Excel!`,
-          'Nhập Excel Thành Công'
-        );
+        if (mode === 'merge') {
+          // Giữ nguyên thông tin hồ sơ đang nhập; chỉ nối các dòng mới vào cuối.
+          setItems((prev) => renumberStt([...prev, ...result.items]));
+          addToast(
+            'success',
+            `Đã nhập gộp thêm ${result.importedCount} văn bản từ "${file.name}" vào danh sách hiện tại.`,
+            'Nhập Gộp Thành Công'
+          );
+        } else {
+          const importedDocName = file.name.replace(/\.(xlsx|xls|csv)$/i, '').trim();
+          setDossier((prev) => ({
+            ...prev,
+            ...(result.dossier || {}),
+            docName: importedDocName,
+            importedFileName: file.name,
+          }));
+          setItems(result.items);
+          addToast(
+            'success',
+            `Đã nhập thành công ${result.importedCount} văn bản từ file Excel!`,
+            'Nhập Excel Thành Công'
+          );
+          adoptAuthorFromItems(result.items);
+        }
       } else {
         addToast(
           'warning',
@@ -856,9 +1508,42 @@ export default function App() {
       }
     } catch (err) {
       addToast('error', 'Lỗi đọc file Excel: ' + String(err), 'Lỗi Nhập File');
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleImportFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (!file) return;
+
+    // Danh sách đang trống → nhập thẳng như trước.
+    if (items.length === 0) {
+      await runImport(file, 'replace');
+      return;
+    }
+
+    // Đang có dữ liệu → hỏi để khỏi mất danh sách đang nhập.
+    setConfirmOptions({
+      title: 'Đang có danh sách văn bản',
+      message:
+        `Danh sách hiện tại có ${items.length} văn bản. Bạn muốn nhập file "${file.name}" như thế nào?\n\n` +
+        '• Nhập gộp: nối các dòng của file mới vào cuối danh sách hiện tại.\n' +
+        '• Lưu rồi nhập: xuất file Excel danh sách hiện tại trước, xong mới nhập file mới (thay thế danh sách).\n' +
+        '• Hủy: không làm gì.',
+      variant: 'warning',
+      confirmText: 'Nhập gộp',
+      cancelText: 'Hủy',
+      onConfirm: () => { void runImport(file, 'merge'); },
+      extraActions: [
+        {
+          text: 'Lưu file hiện tại rồi nhập',
+          onClick: () => {
+            pendingImportFileRef.current = file;
+            setIsExportOpen(true);
+          },
+        },
+      ],
+    });
   };
 
   return (
@@ -885,6 +1570,18 @@ export default function App() {
         onOpenExport={() => setIsExportOpen(true)}
         onImportClick={() => fileInputRef.current?.click()}
         onOpenBackup={() => setIsBackupOpen(true)}
+        onOpenSpell={() => setIsSpellOpen(true)}
+        onOpenFind={openFind}
+        profileActions={learnerProfileActions}
+        onPrintFiles={async () => {
+          try {
+            const files = await pickFilesToPrint();
+            if (files.length === 0) return;
+            await printMany(files, (i, n, name) => addToast('info', `Đang mở bảng in ${i}/${n}: ${name}`, 'In file', 3000));
+          } catch (e: any) {
+            addToast('error', 'Không in được: ' + (e?.message || String(e)), 'In file', 6000);
+          }
+        }}
       />
 
       <MiniHeader dossier={dossier} />
@@ -897,6 +1594,12 @@ export default function App() {
           config={displayConfig}
           onChange={(up) => setDossier((prev) => ({ ...prev, ...up }))}
           onOpenSuffixManager={() => setIsSuffixesOpen(true)}
+          onQuickAddSuffix={(code, templateRef) => {
+            handleSaveSuffixes([...config.suffixItems, { code, templateRef }]);
+            setDossier((d) => ({ ...d, suffix_default: code, tpl_part: templateRef, no_tpl: false }));
+            const profName = learnerProfiles.profiles.find((p) => p.id === learnerProfiles.active)?.name ?? '';
+            addToast('success', `Đã thêm ký hiệu "${code}" (${templateRef}) vào bộ học "${profName}" và chọn luôn.`, 'Ký hiệu VB', 3500);
+          }}
           authorHistory={authorHistory}
           onLearnAuthor={handleLearnAuthor}
           yearHistory={yearHistory}
@@ -909,16 +1612,17 @@ export default function App() {
         <FastInputBar
           modalOpen={
             isTemplatesOpen || isSuffixesOpen || isLearnerOpen ||
-            isWriteDictOpen || isSpeechDictOpen || isExportOpen || isBulkAssignOpen ||
+            isWriteDictOpen || isExportOpen || isBulkAssignOpen || isRenumberOpen ||
             editModalIndex !== null || confirmOptions !== null
           }
           dossier={dossier}
           config={displayConfig}
           items={items}
           onAddDocument={handleAddDocument}
+          onSpellLive={handleSpellLive}
+          onLearnEdit={handleLearnEdit}
           onUpdateConfig={(up) => setConfig((prev) => ({ ...prev, ...up }))}
           onOpenWriteDict={() => setIsWriteDictOpen(true)}
-          onOpenSpeechDict={() => setIsSpeechDictOpen(true)}
           onShowToast={addToast}
           onChangeTplPart={(newTpl) => setDossier((prev) => ({ ...prev, tpl_part: newTpl }))}
           onChangeSuffixPart={(newSuffix) => setDossier((prev) => ({ ...prev, suffix_default: newSuffix }))}
@@ -934,13 +1638,24 @@ export default function App() {
           onDeleteItem={handleDeleteItem}
           onAddRowBelow={handleAddRowBelow}
           onMoveRow={handleMoveRow}
+          keepPagesInPlace={keepPagesInPlace}
+          autoPages={autoPages}
+          onToggleAutoPages={handleToggleAutoPages}
+          onToggleKeepPages={handleToggleKeepPages}
           onOpenEditModal={(item, idx) => {
             setEditModalItem(item);
             setEditModalIndex(idx);
           }}
           onOpenBulkAssign={handleOpenBulkAssign}
+          onOpenRenumber={() => setIsRenumberOpen(true)}
           onDuplicateRow={handleDuplicateRow}
           onReorderRows={handleReorderRows}
+          onReorderSelected={handleReorderSelected}
+          editedGroups={editedGroups}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+          onDeleteMany={handleDeleteMany}
+          onClearTouched={clearTouched}
         />
 
         <StatusBar items={items} />
@@ -964,6 +1679,9 @@ export default function App() {
           currentTpl={dossier.tpl_part || ''}
           currentSuffix={dossier.suffix_default || ''}
           onOpenLearner={() => setIsLearnerOpen(true)}
+          profiles={learnerProfiles.profiles}
+          activeProfileId={learnerProfiles.active}
+          onMoveToProfile={handleMoveSuffixesToProfile}
         />
       )}
 
@@ -983,6 +1701,19 @@ export default function App() {
         </Suspense>
       )}
 
+      {isRenumberOpen && (
+        <RenumberPagesModal
+          isOpen={isRenumberOpen}
+          onClose={() => setIsRenumberOpen(false)}
+          items={items}
+          selectedRange={(() => {
+            const idx = items.map((it, i) => (selectedIds.has(it.id) ? i + 1 : -1)).filter((i) => i > 0);
+            return idx.length > 0 ? { from: Math.min(...idx), to: Math.max(...idx) } : null;
+          })()}
+          onApply={handleApplyRenumber}
+        />
+      )}
+
       {isBulkAssignOpen && (
         <BulkAssignModal
           isOpen={isBulkAssignOpen}
@@ -990,28 +1721,24 @@ export default function App() {
           items={items}
           config={displayConfig}
           currentYear={dossier.year}
-          currentAuthor={dossier.author_default}
+          currentAuthor={[dossier.author_default, (dossier.author_dept_default || '').trim()].filter(Boolean).join('\n')}
           currentTpl={dossier.tpl_part || ''}
           currentSuffix={dossier.suffix_default}
           currentDay={quickDay}
           currentMonth={quickMonth}
           onRequestApply={handleRequestBulkAssign}
+          selectedIndexes={items.map((it, i) => (selectedIds.has(it.id) ? i : -1)).filter((i) => i >= 0)}
         />
       )}
 
-      <WriteDictManagerModal
+      <SpeechSettingsModal isOpen={isSpeechSettingsOpen} onClose={() => setIsSpeechSettingsOpen(false)} />
+
+      <DictManagerModal
         writeReplacements={config.writeReplacements}
+        speechReplacements={config.speechReplacements}
         isOpen={isWriteDictOpen}
         onClose={() => setIsWriteDictOpen(false)}
-        onSave={handleSaveWriteReplacements}
-        onShowToast={addToast}
-      />
-
-      <SpeechDictManagerModal
-        speechReplacements={config.speechReplacements}
-        isOpen={isSpeechDictOpen}
-        onClose={() => setIsSpeechDictOpen(false)}
-        onSave={handleSaveSpeechReplacements}
+        onSave={handleSaveDictionaries}
         onShowToast={addToast}
         onExport={handleExportDictionary}
         onImportClick={handleImportDictClick}
@@ -1033,13 +1760,61 @@ export default function App() {
         onUpdateConfig={(up) => setConfig((prev) => ({ ...prev, ...up }))}
         onShowToast={addToast}
         suffixLearner={suffixLearner}
+        onSpellLive={handleSpellLive}
+      />
+
+      <FindReplaceModal
+        isOpen={isFindOpen}
+        onClose={() => setIsFindOpen(false)}
+        items={items}
+        initialFind={findSeed}
+        onApply={(changes: ReplaceChange[]) => {
+          const snapshot = items;
+          const byId = new Map<string, ReplaceChange[]>();
+          changes.forEach((c) => byId.set(c.id, [...(byId.get(c.id) ?? []), c]));
+          setItems((prev) => prev.map((it) => {
+            const cs = byId.get(it.id);
+            if (!cs) return it;
+            const next = { ...it } as unknown as Record<string, unknown>;
+            cs.forEach((c) => { next[c.field] = c.value; });
+            return next as unknown as DocumentItem;
+          }));
+          markTouched(Array.from(byId.keys()), 'edited');
+          // Học từ chỗ vừa thay: mỗi dòng là một lần "sai → đúng" để chính tả nhớ (như bạn tự sửa tay)
+          const learnedPairs = new Set<string>();
+          let pending = 0;
+          snapshot.forEach((it) => (byId.get(it.id) ?? []).forEach((c) => {
+            if (c.field !== 'name_part') return;
+            const before = it.name_part;
+            if (before && before !== c.value) { pending++; handleLearnEdit(before, c.value, learnedPairs); relearnCorpus(before, c.value); }
+          }));
+          if (pending) loadDictionary().then(() => setTimeout(() => {
+            if (learnedPairs.size) addToast('info', `Chính tả đã học từ chỗ thay: ${Array.from(learnedPairs).slice(0, 5).join(', ')}`, 'Chính tả', 5000);
+          }, 400));
+          addToast('success', `Đã thay thế ở ${byId.size} dòng`, 'Tìm & Thay thế', 9000, {
+            label: 'Hoàn tác',
+            onClick: () => { setItems(snapshot); addToast('success', 'Đã hoàn tác việc thay thế'); },
+          });
+        }}
+      />
+
+      <SpellReviewModal
+        isOpen={isSpellOpen}
+        onClose={() => setIsSpellOpen(false)}
+        items={items}
+        getLearnedCorpus={() => [...corpusFromLearned(suffixLearner.getData()), ...learnerProfiles.profiles.map((p) => p.id).filter((id) => id !== learnerProfiles.active).flatMap((id) => corpusFromLearned(loadLearnedData(id)))]}
+        onToast={addToast}
+        onPromoteToWriteDict={(from, to) => {
+          setConfig((prev) => ({ ...prev, writeReplacements: { ...prev.writeReplacements, [from]: to } }));
+          addToast('success', `Đã thêm vào Từ điển viết: ${from} → ${to}`);
+        }}
       />
 
       <ExportModal
         items={items}
         dossier={dossier}
         isOpen={isExportOpen}
-        onClose={() => setIsExportOpen(false)}
+        onClose={() => { setIsExportOpen(false); pendingImportFileRef.current = null; }}
         onConfirmExport={handleConfirmExport}
         onNextDossier={performNextDossier}
         onReset={performReset}

@@ -9,6 +9,8 @@ export interface ConfirmDialogOptions {
   variant?: 'danger' | 'warning' | 'primary' | 'info';
   onConfirm: () => void;
   onCancel?: () => void;
+  /** Các nút lựa chọn thêm (hiện giữa nút Hủy và nút chính). Bấm xong tự đóng hộp thoại. */
+  extraActions?: { text: string; onClick: () => void }[];
 }
 
 interface ConfirmModalProps {
@@ -32,6 +34,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     variant = 'primary',
     onConfirm,
     onCancel,
+    extraActions,
   } = options;
 
   const handleConfirm = () => {
@@ -93,13 +96,22 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2.5">
           <button
             onClick={handleCancel}
             className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
           >
             {cancelText}
           </button>
+          {extraActions?.map((a, i) => (
+            <button
+              key={i}
+              onClick={() => { a.onClick(); onClose(); }}
+              className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold rounded-lg border border-slate-300 transition-colors"
+            >
+              {a.text}
+            </button>
+          ))}
           <button
             onClick={handleConfirm}
             className={`px-5 py-2 text-xs font-bold rounded-lg shadow-sm transition-colors ${styles.btnBg}`}

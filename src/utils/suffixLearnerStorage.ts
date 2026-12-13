@@ -14,6 +14,7 @@ import {
   createEmptyLearnedData,
   normalizeName,
 } from './suffixLearner';
+import type { SuffixItem } from '../types';
 
 const STORAGE_KEY_LEARNER = 'smart_mucluc_suffix_learner_v1';
 
@@ -60,16 +61,22 @@ export function parseLearnedData(raw: unknown): LearnedModelData | null {
 export interface LearnerProfile {
   id: string;
   name: string;
+  /** Bộ học con: id của bộ học cha (chỉ để gom nhóm — dữ liệu học & danh mục ký hiệu vẫn riêng từng bộ). */
+  parentId?: string;
+  /** Đơn vị hiển thị ở ô "Cha" (vd Tỉnh / Huyện). Bộ gốc, bộ đã có bộ con, bộ có tên huyện cũng tự là đơn vị. */
+  group?: true;
 }
 
 export interface ProfileState {
   active: string;
   profiles: LearnerProfile[];
+  /** Đơn vị đang chọn ở ô "Cha" (khi bộ đang chọn có thể thuộc nhiều đơn vị); không có / không hợp lệ → tự suy ra. */
+  cha?: string;
 }
 
 export const DEFAULT_PROFILE_ID = 'default';
 const STORAGE_KEY_PROFILES = 'smart_mucluc_suffix_learner_profiles_v1';
-const MAX_PROFILE_NAME = 40;
+const MAX_PROFILE_NAME = 200; // tên cơ quan / ban chỉ đạo có thể rất dài (vd "BCĐ Xây dựng Nông thôn mới và Đời sống văn hóa Huyện …")
 
 const dataKey = (profileId: string): string =>
   profileId === DEFAULT_PROFILE_ID ? STORAGE_KEY_LEARNER : `${STORAGE_KEY_LEARNER}__${profileId}`;
@@ -85,10 +92,18 @@ export function loadProfiles(): ProfileState {
     if (!isRecord(raw) || !Array.isArray(raw.profiles)) return defaultProfileState();
     const profiles = raw.profiles
       .filter((p): p is LearnerProfile => isRecord(p) && typeof p.id === 'string' && typeof p.name === 'string' && p.id !== '')
-      .map((p) => ({ id: p.id, name: p.name.slice(0, MAX_PROFILE_NAME) }));
+      .map((p) => ({
+        id: p.id,
+        name: p.name.slice(0, MAX_PROFILE_NAME),
+        ...(typeof p.parentId === 'string' && p.parentId ? { parentId: p.parentId } : {}),
+        ...(p.group === true ? { group: true as const } : {}),
+      }));
+    // Bộ con mà bộ cha không còn → đưa lên cấp gốc
+    for (const p of profiles) if (p.parentId && !profiles.some((q) => q.id === p.parentId && q.id !== p.id)) delete p.parentId;
     if (profiles.length === 0) return defaultProfileState();
     const active = typeof raw.active === 'string' && profiles.some((p) => p.id === raw.active) ? raw.active : profiles[0].id;
-    return { active, profiles };
+    const cha = typeof raw.cha === 'string' && profiles.some((p) => p.id === raw.cha) ? raw.cha : undefined;
+    return { active, profiles, ...(cha ? { cha } : {}) };
   } catch (err) {
     console.error('[learner] Không đọc được danh sách bộ học:', err);
     return defaultProfileState();
@@ -106,10 +121,59 @@ export function saveProfiles(state: ProfileState): boolean {
 }
 
 /** Thêm một bộ học trống (chưa lưu). Trả về trạng thái mới, bộ vừa tạo được chọn sẵn. */
-export function addProfile(state: ProfileState, name: string): ProfileState {
-  const id = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
-  const clean = name.trim().slice(0, MAX_PROFILE_NAME) || 'Bộ học mới';
-  return { active: id, profiles: [...state.profiles, { id, name: clean }] };
+export function addProfile(state: ProfileState, name: string, parentId?: string, group?: boolean): ProfileState {
+  const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const clean = name.trim().slice(0, MAX_PROFILE_NAME) || (parentId ? 'Bộ học con' : 'Bộ học mới');
+  // Đã có bộ cùng cấp, cùng tên (không phân biệt hoa/thường, khoảng trắng) → dùng lại, không tạo trùng
+  const norm = (t: string) => t.normalize('NFC').replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase();
+  const dup = state.profiles.find((p) => (p.parentId || undefined) === (parentId || undefined) && norm(p.name) === norm(clean));
+  if (dup) return { ...state, active: dup.id };
+  return { ...state, active: id, profiles: [...state.profiles, { id, name: clean, ...(parentId ? { parentId } : {}), ...(group ? { group: true as const } : {}) }] };
+}
+
+/** Sắp xếp dạng cây: bộ cha rồi tới các bộ con của nó (depth để thụt lề khi hiển thị). */
+export function profileTree(profiles: LearnerProfile[]): Array<LearnerProfile & { depth: number }> {
+  const out: Array<LearnerProfile & { depth: number }> = [];
+  const walk = (parent: string | undefined, depth: number) => {
+    for (const p of profiles) {
+      if ((p.parentId || undefined) === parent) {
+        out.push({ ...p, depth });
+        walk(p.id, depth + 1);
+      }
+    }
+  };
+  walk(undefined, 0);
+  return out;
+}
+
+/** id của bộ học và mọi bộ con cháu. */
+export function profileSubtreeIds(profiles: LearnerProfile[], id: string): string[] {
+  const ids = [id];
+  for (let i = 0; i < ids.length; i++) for (const p of profiles) if (p.parentId === ids[i] && !ids.includes(p.id)) ids.push(p.id);
+  return ids;
+}
+
+// ============================================================
+// DANH MỤC KÝ HIỆU VB THEO TỪNG BỘ HỌC (Loại VB dùng chung, ký hiệu thì riêng từng bộ)
+// config.suffixItems luôn là danh mục của bộ học ĐANG CHỌN; các bộ còn lại được cất ở đây.
+// ============================================================
+const STORAGE_KEY_SUFFIX_SNAPSHOTS = 'smart_mucluc_suffix_items_by_profile_v1';
+
+export function loadSuffixSnapshots(): Record<string, SuffixItem[]> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY_SUFFIX_SNAPSHOTS) ?? 'null');
+    return isRecord(raw) ? (raw as Record<string, SuffixItem[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveSuffixSnapshots(snaps: Record<string, SuffixItem[]>): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_SUFFIX_SNAPSHOTS, JSON.stringify(snaps));
+  } catch (err) {
+    console.error('[learner] Không lưu được danh mục ký hiệu theo bộ học:', err);
+  }
 }
 
 /** Đổi tên một bộ học (kể cả bộ đầu tiên). */
@@ -119,16 +183,35 @@ export function renameProfile(state: ProfileState, id: string, name: string): Pr
   return { ...state, profiles: state.profiles.map((p) => (p.id === id ? { ...p, name: clean } : p)) };
 }
 
+/** Đưa một bộ học vào làm con của bộ khác (hoặc về cấp gốc nếu parentId rỗng). Dữ liệu học & ký hiệu giữ nguyên. */
+export function setProfileParent(state: ProfileState, id: string, parentId?: string): ProfileState {
+  if (parentId && profileSubtreeIds(state.profiles, id).includes(parentId)) return state; // không tự đưa vào chính mình / con cháu
+  return {
+    ...state,
+    profiles: state.profiles.map((p) => {
+      if (p.id !== id) return p;
+      const { parentId: _old, ...rest } = p;
+      return parentId ? { ...rest, parentId } : rest;
+    }),
+  };
+}
+
 /** Xoá một bộ học và dữ liệu của nó. Không xoá bộ cuối cùng. */
 export function removeProfile(state: ProfileState, id: string): ProfileState {
-  if (state.profiles.length <= 1) return state;
+  // Xoá bộ học cùng mọi bộ con của nó
+  const gone = new Set(profileSubtreeIds(state.profiles, id));
+  const profiles = state.profiles.filter((p) => !gone.has(p.id));
+  if (profiles.length === 0) return state;
   try {
-    localStorage.removeItem(dataKey(id));
+    gone.forEach((g) => localStorage.removeItem(dataKey(g)));
+    const snaps = loadSuffixSnapshots();
+    gone.forEach((g) => delete snaps[g]);
+    saveSuffixSnapshots(snaps);
   } catch (err) {
     console.error('[learner] Không xoá được dữ liệu bộ học:', err);
   }
-  const profiles = state.profiles.filter((p) => p.id !== id);
-  return { active: state.active === id ? profiles[0].id : state.active, profiles };
+  const cha = state.cha && !gone.has(state.cha) ? state.cha : undefined;
+  return { active: gone.has(state.active) ? profiles[0].id : state.active, profiles, ...(cha ? { cha } : {}) };
 }
 
 export function loadLearnedData(profileId: string = DEFAULT_PROFILE_ID): LearnedModelData {

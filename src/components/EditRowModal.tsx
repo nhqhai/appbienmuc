@@ -5,23 +5,32 @@ import { NumPadPopover, insertAtCursor } from './NumPadPopover';
 import { QuickFixPopover } from './QuickFixPopover';
 import {
   formatForTyping,
+  compactDatesToSlash,
   padZero,
   validatePartialDate,
   composeDateString,
+  maskDateInput,
+  resolveEndDate,
   parseDateParts,
   parsePageToken,
   validatePageRange,
-  checkPageDuplicateOnInput,
-  checkPageReverseOnInput,
   extractLeadingNumber,
   getDaysInMonthOf,
   splitTitleByVv,
   findSuffixCodeInTemplate,
+  tidySpaces,
 } from '../utils/textFormatter';
 import { selectAllIfKeyboardFocus, forceSelectAllOnFocus } from '../utils/inputFocus';
 import { useInlineSuggestion } from '../utils/useInlineSuggestion';
 import { useTextUndo } from '../utils/useTextUndo';
-import { useSpeechRecognition, useContinuousSpeechPref } from '../utils/useSpeechRecognition';
+import { useLiveSpell, LiveSpellFn } from '../utils/useLiveSpell';
+import { useDictSweep } from '../utils/useDictSweep';
+import { useContinuousSpeechPref } from '../utils/useSpeechRecognition';
+import { useSpeechEngine } from '../utils/useSpeechEngine';
+import { useAiFix } from '../utils/useAiFix';
+import { useLearnedPunct } from '../utils/useLearnedPunct';
+import { closeOpenBrackets } from '../utils/punctLearn';
+import { SpeechEngineBadge } from './SpeechEngineBadge';
 import { SpeechListenFx } from './SpeechListenFx';
 import { SpeechScrambleMirror } from './SpeechScrambleMirror';
 import type { SpeechSegment } from '../utils/useSpeechField';
@@ -99,6 +108,8 @@ interface EditRowModalProps {
   onShowToast?: (type: 'success' | 'error' | 'warning' | 'info', message: string, title?: string, durationMs?: number) => void;
   /** Bộ học ký hiệu: dùng để gợi ý ký hiệu khi sửa trích yếu / đổi Loại VB */
   suffixLearner?: SuffixLearner;
+  /** Sửa chính tả ngay khi gõ (cùng bộ quét với ô nhập nhanh) */
+  onSpellLive?: LiveSpellFn;
 }
 
 export const EditRowModal: React.FC<EditRowModalProps> = ({
@@ -114,6 +125,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
   onUpdateConfig,
   onShowToast,
   suffixLearner,
+  onSpellLive,
 }) => {
   // ✅ Bảng số nhanh (numpad) — CHỈ còn ở ô Số văn bản, nên không cần theo
   // dõi field nào khác ngoài 'num'.
@@ -123,13 +135,17 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
   const [dayStr, setDayStr] = useState('');
   const [monthStr, setMonthStr] = useState('');
   const [yearStr, setYearStr] = useState('');
+  const [endDateStr, setEndDateStr] = useState('');
+  const [endDateError, setEndDateError] = useState('');
   const dayRef = useRef<HTMLInputElement>(null);
   const monthRef = useRef<HTMLInputElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
   const [tplPart, setTplPart] = useState('');
   const [fixPart, setFixPart] = useState('');
   const [namePart, setNamePart] = useState('');
+  const liveSpellResetRef = useRef<() => void>(() => {});
   const [author, setAuthor] = useState('');
+  const [authorDept, setAuthorDept] = useState('');
   const [ps, setPs] = useState('');
   const [pe, setPe] = useState('');
   const [note, setNote] = useState('');
@@ -190,6 +206,21 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
   const nameTextareaRef = namePartSuggestion.ref;
 
   // ✅ Ctrl+Z / Ctrl+Y cho ô Nội dung trích yếu (mọi tầng)
+  // Dãy 8 số vừa gõ xong là ngày hợp lệ → dd/mm/yyyy ngay khi bấm cách
+  useEffect(() => {
+    const ta = nameTextareaRef.current;
+    if (!isOpen || !ta || document.activeElement !== ta) return;
+    const caret = ta.selectionStart;
+    if (!caret || caret !== ta.selectionEnd) return;
+    const dm = namePart.slice(0, caret).match(/^([\s\S]*?)(\S+)(\s+)$/);
+    if (!dm) return;
+    const conv = compactDatesToSlash(dm[2]);
+    if (conv === dm[2]) return;
+    const head = dm[1] + conv + dm[3];
+    setNamePart(head + namePart.slice(caret));
+    requestAnimationFrame(() => { const t = nameTextareaRef.current; if (t) t.selectionStart = t.selectionEnd = head.length; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [namePart]);
   const nameUndo = useTextUndo(namePart, setNamePart, {
     onBeforeApply: namePartSuggestion.cancel,
   });
@@ -238,11 +269,19 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
           setYearStr(parsed.year || '');
         }
       }
+      setEndDateStr(item.date_end || '');
+      setEndDateError('');
       setTplPart(loadTpl);
       setFixPart(loadFix);
       setNamePart(loadName);
+      liveSpellResetRef.current();
+      dictSweepRef.current.reset();
       nameUndo.reset(loadName);
-      setAuthor(item.author);
+      {
+        const [a0, ...a1] = (item.author || '').split('\n');
+        setAuthor(a0);
+        setAuthorDept(a1.join(' ').trim());
+      }
       setPs(item.p_s);
       setPe(item.p_e);
       setNote(item.note || '');
@@ -619,6 +658,8 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
   const suggestionLenLiveRef = useRef(0);
   suggestionLenLiveRef.current = namePartSuggestion.suggestionLen;
 
+
+
   const speechReplacementsRef = useRef<Record<string, string>>(config.speechReplacements || {});
   useEffect(() => { speechReplacementsRef.current = config.speechReplacements || {}; }, [config.speechReplacements]);
 
@@ -626,6 +667,76 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
   // chữ tạm đó bằng bản đã chọn phương án tốt nhất + sửa theo từ điển nói. Xem useSpeechField.
   // Đoạn chữ nói đang nằm trong ô — chỉ để vẽ hiệu ứng mã hoá (không phải nội dung).
   const [speechSeg, setSpeechSeg] = useState<SpeechSegment | null>(null);
+  const liveSpellRef = useRef<{ notifySpeech: () => void } | null>(null);
+  const speechWordsRef = useRef<Set<string>>(new Set());
+  // AI soát lại câu vừa nói (nếu bật trong "Giọng nói & AI"). Chỉ thay khi đoạn đó chưa bị bạn sửa tay.
+  const aiFix = useAiFix({
+    getItems: () => allItems || [],
+    getDict: () => config.writeReplacements || {},
+    getValue: () => namePartLiveRef.current,
+    setValue: (v) => {
+      namePartLiveRef.current = v;
+      setNamePart(v);
+      namePartSuggestion.cancel();
+    },
+    isActive: () => isOpenLiveRef.current,
+    onNote: (type, msg) => onShowToast?.(type, msg, 'AI soát chữ'),
+    onApplied: ({ before, after, idx, delta }) => {
+      dictSweepRef.current.protectEdit(before, after);
+      onShowToast?.('info', `AI sửa: "${before}" → "${after}"`, 'AI soát chữ', 6000);
+      requestAnimationFrame(() => {
+        const ta = nameTextareaRef.current;
+        if (!ta || document.activeElement !== ta) return;
+        const c = ta.selectionStart ?? ta.value.length;
+        const nc = c >= idx + before.length ? c + delta : c;
+        try { ta.setSelectionRange(nc, nc); } catch { /* bỏ qua */ }
+        speechField.rechain({ start: nc, end: nc });
+      });
+    },
+  });
+  // HỌC NGOẶC + DẤU CÂU từ các dòng đã nhập (giống ô Thêm). Chữ bạn xoá / hoàn tác luôn thắng và được nhớ vĩnh viễn.
+  const learn = useLearnedPunct({
+    getItems: () => allItems || [],
+    getSaved: () => config.saved_names || [],
+    getValue: () => namePartLiveRef.current,
+    setValue: (v) => {
+      namePartLiveRef.current = v;
+      setNamePart(v);
+      namePartSuggestion.cancel();
+    },
+    isActive: () => isOpenLiveRef.current,
+    onApplied: ({ fixes, before, mapCaret }) => {
+      dictSweepRef.current.protectEdit(before, namePartLiveRef.current);
+      onShowToast?.(
+        'info',
+        'Đã học từ các dòng cũ: ' + fixes.slice(0, 3).map((f) => `"${f.from}" → "${f.to}"`).join('; ') + ' — xóa / Ctrl+Z để bỏ, app sẽ nhớ không làm lại.',
+        'HỌC ngoặc & dấu câu',
+        5000
+      );
+      requestAnimationFrame(() => {
+        const ta = nameTextareaRef.current;
+        if (!ta || document.activeElement !== ta) return;
+        const oldCaret = Math.min(ta.selectionStart ?? before.length, before.length);
+        const nc = oldCaret >= before.length ? ta.value.length : mapCaret(oldCaret);
+        try { ta.setSelectionRange(nc, nc); } catch { /* bỏ qua */ }
+        speechField.rechain({ start: nc, end: nc });
+      });
+    },
+  });
+  const learnRef = useRef(learn);
+  learnRef.current = learn;
+  const runLearn = (complete: boolean) => {
+    const ta = nameTextareaRef.current;
+    if (!ta || document.activeElement !== ta || ta.selectionStart !== ta.selectionEnd) return false;
+    if (ta.value !== namePartLiveRef.current || ta.selectionStart !== ta.value.length) return false;
+    return learnRef.current.run(complete);
+  };
+  const runLearnRef = useRef(runLearn);
+  runLearnRef.current = runLearn;
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!namePart) learnRef.current.reset(); else learnRef.current.check(namePart);
+  }, [namePart, isOpen]);
   const speechField = useSpeechField({
     onSegment: setSpeechSeg,
     getValue: () => namePartLiveRef.current,
@@ -647,7 +758,13 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
         try { ta.setSelectionRange(c, c); } catch { /* bỏ qua */ }
       });
     },
-    onFinalText: (heard, formatted) => {
+    onFinalText: (heard, formatted, inserted) => {
+      liveSpellRef.current?.notifySpeech();
+      aiFix(inserted);
+      window.setTimeout(() => { runLearnRef.current(true); }, 450);
+      // Quét xong (có thể đổi độ dài chữ phía trước) → câu nói kế tiếp nối đúng chỗ con trỏ mới
+      window.setTimeout(() => { const ta = nameTextareaRef.current; if (ta && document.activeElement === ta) speechField.rechain({ start: ta.selectionStart ?? ta.value.length, end: ta.selectionEnd ?? ta.value.length }); }, 600);
+      for (const w of `${heard} ${formatted}`.toLowerCase().split(/\s+/)) if (w) speechWordsRef.current.add(w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''));
       onShowToast?.(
         'success',
         heard.toLowerCase() !== formatted.toLowerCase()
@@ -667,7 +784,11 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
     startListening,
     stopListening,
     error: speechError,
-  } = useSpeechRecognition(speechField.onFinal, {
+    engine: speechEngine,
+    status: speechStatus,
+    progress: speechProgress,
+    device: speechDevice,
+  } = useSpeechEngine(speechField.onFinal, {
     enhanced: true,
     continuous: speechContinuous,
     onInterim: speechField.onInterim,
@@ -676,6 +797,24 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
       terms: config.templates || [],
     }),
   });
+  const liveSpell = useLiveSpell({
+    value: namePart,
+    setValue: setNamePart,
+    textareaRef: nameTextareaRef as React.RefObject<HTMLTextAreaElement | null>,
+    onSpellLive: isOpen ? onSpellLive : undefined,
+    paused: isListening || namePartSuggestion.suggestionLen > 0,
+  });  liveSpellResetRef.current = liveSpell.reset;
+  liveSpellRef.current = liveSpell;
+  // Bấm cách = quét lại cả ô theo từ điển Viết (giống ô Thêm)
+  const dictSweep = useDictSweep({
+    value: namePart,
+    setValue: setNamePart,
+    textareaRef: nameTextareaRef as React.RefObject<HTMLTextAreaElement | null>,
+    dict: config.writeReplacements,
+    enabled: isOpen && !isListening && namePartSuggestion.suggestionLen === 0,
+  });
+  const dictSweepRef = useRef(dictSweep);
+  dictSweepRef.current = dictSweep;
 
   useEffect(() => {
     if (speechError && onShowToast && isOpen) {
@@ -727,6 +866,18 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSpeechSupported, isListening, startListening, stopListening, onShowToast]);
 
+  // Dấu cách thừa (gõ, dán, đọc giọng nói) → chỉ giữ 1 dấu cách; không dọn khi đang nghe
+  useEffect(() => {
+    if (isListening || !isOpen) return;
+    if (!/[ \t\u00a0]{2,}/.test(namePart) && !/^[ \t\u00a0]/.test(namePart)) return;
+    const ta = nameTextareaRef.current;
+    const focused = !!ta && document.activeElement === ta;
+    const t = tidySpaces(namePart, focused ? (ta!.selectionStart ?? namePart.length) : namePart.length);
+    setNamePart(t.text);
+    if (focused) requestAnimationFrame(() => { try { ta!.setSelectionRange(t.caret, t.caret); } catch { /* bỏ qua */ } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [namePart, isListening, isOpen]);
+
   // F2 = bật/tắt mic khi bảng sửa đang mở (FastInputBar đã được chặn F2 khi có hộp thoại).
   useEffect(() => {
     if (!isOpen) return;
@@ -739,6 +890,13 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, handleToggleVoice]);
+
+  // Ngừng gõ một nhịp ở cuối ô → áp thói quen ngoặc / dấu câu đã học
+  useEffect(() => {
+    if (!isOpen || !namePart || isListening) return;
+    const t = window.setTimeout(() => { runLearnRef.current(/\s$/.test(namePart)); }, 900);
+    return () => window.clearTimeout(t);
+  }, [namePart, isOpen, isListening]);
 
   if (!isOpen || !item || index === null) return null;
 
@@ -754,6 +912,13 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
       return;
     }
     setDateError('');
+
+    const endRes = resolveEndDate(endDateStr, finalYear);
+    if (endRes.error) {
+      setEndDateError(endRes.error);
+      return;
+    }
+    setEndDateError('');
 
     const psTok = parsePageToken(ps);
     const peTok = parsePageToken(pe);
@@ -777,29 +942,27 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
         return;
       }
 
-      const cleanPsForCheck = padZero(ps.trim(), 2);
-      const cleanPeForCheck = pe.trim() ? padZero(pe.trim(), 2) : '';
-      const dupErr = checkPageDuplicateOnInput(cleanPsForCheck, cleanPeForCheck, allItems, index);
-      if (dupErr) {
-        setPageError(dupErr);
-        return;
-      }
-
-      const revErr = checkPageReverseOnInput(cleanPsForCheck, allItems, index, false);
-      if (revErr) {
-        setPageError(revErr);
-        return;
-      }
+      // ✅ KHÔNG còn chặn lưu khi tờ số TRÙNG hoặc NGƯỢC so với các dòng khác: khi đang sắp xếp lại / sửa
+      // vị trí nhiều dòng ở giữa, tờ số tạm thời lệch là chuyện bình thường. Bảng review vẫn tô cảnh báo
+      // các dòng trùng / ngược như cũ để bạn tự kiểm tra sau khi sửa xong.
     }
 
     setPageError('');
 
-    const formattedName = namePart
-      ? formatForTyping(namePart, config.writeReplacements, { respectManualCase: true })
-      : '';
+    // Lưu giống ô Thêm nhưng chữ sửa tay là cao nhất: chỉ quét từ điển những chỗ bạn CHƯA hoàn tác / sửa tay
+    // (chữ cuối chưa kịp bấm cách vẫn được quét). Không áp lại quy tắc / chính tả nào khác.
+    const tidyName = namePart ? namePart.replace(/\s+/g, ' ').trim() : '';
+    const untouched = !!item && tidyName === String(item.name_part || '').replace(/\s+/g, ' ').trim();
+    let formattedName = tidyName && !untouched ? dictSweep.finalize(tidyName) : tidyName; // mở ra chưa sửa chữ → giữ nguyên
+    // Mở ngoặc mà quên đóng → đóng giúp (báo rõ)
+    const closedBr = formattedName && !untouched ? closeOpenBrackets(formattedName) : null;
+    if (closedBr) {
+      formattedName = closedBr.text;
+      onShowToast?.('warning', `Ngoặc "(" chưa đóng → đã tự thêm ")" ở cuối: "${formattedName}"`, 'HỌC: đóng ngoặc', 7000);
+    }
     // ✅ Tác giả có rule riêng (chỉ viết hoa toàn bộ), KHÔNG dùng từ điển
     // thay thế chung (writeReplacements) — từ điển đó chỉ áp cho Trích yếu.
-    const formattedAuthor = author.trim().replace(/\s+/g, ' ');
+    const formattedAuthor = [author.trim().replace(/\s+/g, ' '), authorDept.trim().replace(/\s+/g, ' ')].filter(Boolean).join('\n');
     const cleanNum = padZero(numPart.trim(), 2);
     // ✅ Cho phép tplPart RỖNG (người dùng chọn "— Không có Loại VB —") —
     // chỉ dùng mẫu mặc định khi ô này CHƯA từng được chọn gì (rất hiếm vì
@@ -817,6 +980,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
       num_part: cleanNum,
       suffix_part: suffixPart.trim(),
       date: trimmedDate,
+      date_end: endRes.value,
       day: cleanDay,
       month: cleanMonth,
       tpl_part: cleanTpl,
@@ -871,7 +1035,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
     setSuffixNotice({
       source: current,
       origin: 'learned',
-      detail: prediction.reasons.map((r) => `“${r.phrase}”`).join(' · '),
+      detail: [...prediction.reasons.map((r) => `“${r.phrase}”`), ...(prediction.signals ?? []).map((g) => (g === 'topic' ? 'chủ đề tương tự các văn bản đã học' : 'các dòng vừa nhập'))].join(' · '),
       candidates: prediction.candidates,
       applied,
       undoTo: applied ? suffixPart : undefined,
@@ -981,6 +1145,21 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
             <p className="text-[11px] font-semibold text-rose-600 -mt-2">⚠ {dateError}</p>
           )}
 
+          <div className="flex items-center gap-2 -mt-1">
+            <label className="text-[11px] font-bold text-slate-700 whitespace-nowrap">Đến ngày (nếu có):</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={endDateStr}
+              onChange={(e) => { setEndDateStr(maskDateInput(e.target.value)); setEndDateError(''); }}
+              onFocus={(e) => forceSelectAllOnFocus(e.target)}
+              placeholder="dd/mm/yyyy"
+              title="Ngày kết thúc của hồ sơ — chỉ điền khi văn bản trải dài từ ngày bắt đầu đến ngày kết thúc. Để trống nếu chỉ có 1 ngày."
+              className="w-32 px-2 py-1 text-sm font-bold text-center bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder:font-normal placeholder:text-slate-300"
+            />
+            {endDateError && <span className="text-[11px] font-semibold text-rose-600">⚠ {endDateError}</span>}
+          </div>
+
           <div className="grid grid-cols-12 gap-3">
             <div className="col-span-6">
               <label className="block text-[11px] font-bold text-slate-700 mb-1">
@@ -1076,6 +1255,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                   />
                   Nghe liên tục
                 </label>
+              <SpeechEngineBadge engine={speechEngine} status={speechStatus} progress={speechProgress} device={speechDevice} />
               <span className="text-[10px] text-slate-400">
                 {namePartSuggestion.suggestionLen > 0 ? (
                   <>
@@ -1096,10 +1276,12 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
               value={namePart}
               onChange={(e) => {
                 speechField.markUserEdit(); // đang nghe mà gõ tay → giữ chữ của bạn
+                liveSpell.notifyInput();
                 namePartSuggestion.handleChange(e);
               }}
               onKeyDown={(e) => {
                 if (nameUndo.handleKeyDown(e)) return;
+                if (e.key === ' ') { dictSweep.notifySpace(e); liveSpell.notifySpace(e); }
                 namePartSuggestion.handleKeyDown(e);
               }}
               onBlur={handleNamePartBlur}
@@ -1138,15 +1320,34 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                           <QuickFixPopover
                 textareaRef={nameTextareaRef}
                 value={namePart}
-                onChange={setNamePart}
+                onChange={(v) => {
+                  speechField.markUserEdit();
+                  dictSweep.protectEdit(namePart, v);
+                  setNamePart(v);
+                  setTimeout(() => {
+                    const ta = nameTextareaRef.current;
+                    if (ta && document.activeElement === ta) {
+                      speechField.rechain({ start: ta.selectionStart ?? ta.value.length, end: ta.selectionEnd ?? ta.value.length });
+                    }
+                  }, 80);
+                }}
                 // Đang hiện gợi ý: đoạn đuôi được tự bôi đen — không phải vùng chọn thật của người dùng
                 disabled={namePartSuggestion.suggestionLen > 0}
                 writeReplacements={config.writeReplacements}
                 speechReplacements={config.speechReplacements}
+                guessDictTarget={(sel: string) => {
+                  const ws = sel.toLowerCase().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+                  return ws.length && ws.every((w) => speechWordsRef.current.has(w)) ? 'speech' : 'write';
+                }}
                 onAddDictEntry={
                   onUpdateConfig
                     ? (dict, key, val) => {
-                        if (dict === 'write') {
+                        if (dict === 'both') {
+                          onUpdateConfig({
+                            writeReplacements: { ...config.writeReplacements, [key]: val },
+                            speechReplacements: { ...config.speechReplacements, [key]: val },
+                          });
+                        } else if (dict === 'write') {
                           onUpdateConfig({ writeReplacements: { ...config.writeReplacements, [key]: val } });
                         } else {
                           onUpdateConfig({ speechReplacements: { ...config.speechReplacements, [key]: val } });
@@ -1167,6 +1368,18 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                 type="text"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                onFocus={(e) => selectAllIfKeyboardFocus(e.target)}
+                className="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="col-span-6">
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                Phòng ban:
+              </label>
+              <input
+                type="text"
+                value={authorDept}
+                onChange={(e) => setAuthorDept(e.target.value)}
                 onFocus={(e) => selectAllIfKeyboardFocus(e.target)}
                 className="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               />

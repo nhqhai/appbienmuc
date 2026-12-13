@@ -4,6 +4,8 @@ export interface DocumentItem {
   num_part: string;
   suffix_part: string;
   date: string;
+  /** Ngày kết thúc (tuỳ chọn) khi hồ sơ trải dài từ ngày bắt đầu (date) đến ngày kết thúc. */
+  date_end?: string;
   day?: string;
   month?: string;
   tpl_part: string;
@@ -28,10 +30,14 @@ export interface DossierInfo {
   hoso: string;
   year: string;
   author_default: string;
+  /** Phòng ban (ô thứ 2 của Tác giả) — xuống dòng dưới tác giả trong cùng ô Excel */
+  author_dept_default?: string;
   suffix_default: string;
   fix_default: string;
   save_path?: string;
   tpl_part?: string;
+  /** true = đang chọn "Không có loại văn bản" ở khung nhập nhanh (tpl_part vẫn nhớ loại chọn gần nhất). */
+  no_tpl?: boolean;
   /** Tên hồ sơ do người dùng đặt (tuỳ chọn) — ưu tiên hiển thị & đặt tên file khi xuất nếu có */
   docName?: string;
   /** Tên tệp Excel gốc đã import vào (nếu có) — chỉ để hiển thị chú thích, không phải đường dẫn đầy đủ */
@@ -65,7 +71,11 @@ export interface ExportResult {
   success: boolean;
   fileName: string;
   savedVia: 'picker' | 'download' | 'cancelled';
+  /** Nội dung file vừa xuất (để in ngay sau khi lưu) */
+  buffer?: ArrayBuffer;
   errorMessage?: string;
+  /** Kết quả lưu thêm vào các thư mục phụ (lưu song song) */
+  extras?: { folder: string; fileName: string; ok: boolean; error?: string }[];
 }
 
 export interface DictionaryBundle {

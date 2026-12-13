@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
   Plus, 
   Trash2, 
@@ -23,6 +23,7 @@ import {
   computeNumPartReverseFlags,
   computePageNumberDuplicateFlags,
   computePageNumberReverseFlags,
+  computeTplMismatchFlags,
   computePageNumberGapFlags,
   computeDateOrderFlags,
   NumPartDupLevel,
@@ -38,10 +39,22 @@ interface ReviewTableProps {
   onDeleteItem: (index: number) => void;
   onAddRowBelow: (index: number) => void;
   onMoveRow: (index: number, direction: 'up' | 'down') => void;
+  keepPagesInPlace?: boolean;
+  autoPages?: boolean;
+  onToggleAutoPages?: (v: boolean) => void;
+  onToggleKeepPages?: (v: boolean) => void;
   onOpenEditModal: (item: DocumentItem, index: number) => void;
   onOpenBulkAssign?: () => void;
+  onOpenRenumber?: () => void;
   onDuplicateRow?: (index: number) => void;
   onReorderRows?: (fromIndex: number, toIndex: number) => void;
+  /** Kéo cả nhóm dòng đang được tick chọn: gripIdx = dòng nắm kéo, overIdx = dòng đang thả lên */
+  onReorderSelected?: (gripIdx: number, overIdx: number) => void;
+  editedGroups?: string[][];
+  selectedIds?: Set<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
+  onDeleteMany?: (ids: string[]) => void;
+  onClearTouched?: () => void;
 }
 
 /**
@@ -85,40 +98,173 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
   onDeleteItem,
   onAddRowBelow,
   onMoveRow,
+  keepPagesInPlace,
+  autoPages,
+  onToggleAutoPages,
+  onToggleKeepPages,
   onOpenEditModal,
   onOpenBulkAssign,
+  onOpenRenumber,
   onDuplicateRow,
   onReorderRows,
+  onReorderSelected,
+  editedGroups,
+  onClearTouched,
+  selectedIds,
+  onSelectionChange,
+  onDeleteMany,
 }) => {
+  const selCount = selectedIds ? selectedIds.size : 0;
+  const lastClickedRef = useRef<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchInSoVB, setSearchInSoVB] = useState(false);
+
+  // Thứ hạng sửa của từng dòng (0 = gần nhất) → độ đậm giảm dần
+  const FADE = [1, 0.75, 0.55, 0.4, 0.28, 0.18, 0.1];
+  const editRank = useMemo(() => {
+    const m: Record<string, number> = {};
+    (editedGroups || []).forEach((grp, r) => grp.forEach((id) => { m[id] = r; }));
+    return m;
+  }, [editedGroups]);
+  const lastTouchedId = editedGroups && editedGroups[0] ? editedGroups[0][editedGroups[0].length - 1] : null;
+
+  // Esc = bỏ chọn (trừ khi đang gõ trong ô nhập)
+  useEffect(() => {
+    if (!selCount || !onSelectionChange) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (document.querySelector('.fixed.inset-0')) return;
+      onSelectionChange(new Set());
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selCount, onSelectionChange]);
+
+  // Cuộn nhẹ tới dòng vừa sửa nếu nó đang nằm ngoài khung nhìn
+  useEffect(() => {
+    if (!lastTouchedId) return;
+    const t = setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`tr[data-row-id="${lastTouchedId}"]`);
+      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [lastTouchedId]);
   const [searchInDate, setSearchInDate] = useState(false);
 
   const dragIndexRef = useRef<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
-  const handleDragStart = (idx: number) => (e: React.DragEvent) => {
+  // ✅ Kéo thả dòng bằng POINTER (không dùng drag&drop gốc của trình duyệt) để:
+  //   • lăn con lăn chuột khi đang nắm giữ vẫn cuộn được,
+  //   • tự cuộn trang khi đưa chuột sát mép trên/dưới.
+  const [dragFromIdx, setDragFromIdx] = useState<number | null>(null);
+  const dragPosRef = useRef<{ x: number; y: number } | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+  const dragOverRef = useRef<number | null>(null);
+  // Kéo nhiều dòng: dòng nắm kéo thuộc nhóm đã tick (≥2 dòng) → kéo cả nhóm
+  const [dragMulti, setDragMulti] = useState(0);
+  const dragMultiRef = useRef(0);
+  const dragBadgeRef = useRef<HTMLDivElement>(null);
+
+  const rowIdxAt = (x: number, y: number): number | null => {
+    const el = document.elementFromPoint(x, y) as HTMLElement | null;
+    const tr = el?.closest('tr[data-row-idx]') as HTMLElement | null;
+    return tr ? parseInt(tr.dataset.rowIdx || '', 10) : null;
+  };
+
+  const endDrag = () => {
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = null;
+    dragIndexRef.current = null;
+    dragOverRef.current = null;
+    dragPosRef.current = null;
+    dragMultiRef.current = 0;
+    setDragMulti(0);
+    setDragFromIdx(null);
+    setDragOverIndex(null);
+  };
+
+  const handleGripPointerDown = (idx: number) => (e: React.PointerEvent) => {
+    if (!onReorderRows || e.button !== 0) return;
+    e.preventDefault();
     dragIndexRef.current = idx;
-    e.dataTransfer.effectAllowed = 'move';
+    const gripId = items[idx]?.id;
+    const multiCount = onReorderSelected && gripId && selectedIds?.has(gripId) && selectedIds.size > 1 ? selectedIds.size : 0;
+    dragMultiRef.current = multiCount;
+    setDragMulti(multiCount);
+    setDragFromIdx(idx);
+    dragPosRef.current = { x: e.clientX, y: e.clientY };
+    const prevSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'grabbing';
+
+    const refreshOver = () => {
+      const pos = dragPosRef.current;
+      if (!pos) return;
+      const over = rowIdxAt(pos.x, pos.y);
+      if (over !== null) {
+        dragOverRef.current = over;
+        setDragOverIndex((cur) => (cur === over ? cur : over));
+      }
+    };
+    const moveBadge = () => {
+      const pos = dragPosRef.current;
+      const b = dragBadgeRef.current;
+      if (b && pos) { b.style.left = `${pos.x + 14}px`; b.style.top = `${pos.y + 14}px`; }
+    };
+    const onMove = (ev: PointerEvent) => { dragPosRef.current = { x: ev.clientX, y: ev.clientY }; moveBadge(); refreshOver(); };
+    const onScroll = () => refreshOver(); // lăn chuột / tự cuộn → dòng dưới con trỏ đổi theo
+    const onUp = () => {
+      const from = dragIndexRef.current;
+      const over = dragOverRef.current;
+      const multi = dragMultiRef.current;
+      endDrag();
+      if (from === null || over === null) return;
+      if (multi > 1 && onReorderSelected) onReorderSelected(from, over);
+      else if (from !== over) onReorderRows(from, over);
+    };
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') endDrag(); };
+
+    // Tự cuộn khi sát mép
+    let raf = 0;
+    const tick = () => {
+      const pos = dragPosRef.current;
+      if (pos) {
+        const vh = window.innerHeight;
+        const bar = document.querySelector<HTMLElement>('.sticky.top-0');
+        const topEdge = (bar ? bar.getBoundingClientRect().bottom : 0) + 60;
+        const bottomEdge = vh - 120;
+        let dy = 0;
+        if (pos.y < topEdge) dy = -Math.min(28, 4 + ((topEdge - pos.y) / 60) * 24);
+        else if (pos.y > bottomEdge) dy = Math.min(28, 4 + ((pos.y - bottomEdge) / 120) * 24);
+        if (dy) window.scrollBy(0, dy);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', endDrag);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, true);
+    dragCleanupRef.current = () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', endDrag);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll, true);
+      document.body.style.userSelect = prevSelect;
+      document.body.style.cursor = prevCursor;
+    };
+    moveBadge();
+    refreshOver();
   };
-  const handleDragOver = (idx: number) => (e: React.DragEvent) => {
-    if (dragIndexRef.current === null) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    if (dragOverIndex !== idx) setDragOverIndex(idx);
-  };
-  const handleDragEnd = () => {
-    dragIndexRef.current = null;
-    setDragOverIndex(null);
-  };
-  const handleDrop = (idx: number) => (e: React.DragEvent) => {
-    e.preventDefault();
-    const from = dragIndexRef.current;
-    dragIndexRef.current = null;
-    setDragOverIndex(null);
-    if (from === null || from === idx || !onReorderRows) return;
-    onReorderRows(from, idx);
-  };
+  useEffect(() => () => dragCleanupRef.current?.(), []);
 
   // ===== SỐ VB =====
   const numPartDupFlags = useMemo(() => computeNumPartDuplicateFlags(items), [items]);
@@ -127,6 +273,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
   // ===== TỜ SỐ =====
   const pageDupFlags = useMemo(() => computePageNumberDuplicateFlags(items), [items]);
   const pageReverseFlags = useMemo(() => computePageNumberReverseFlags(items), [items]);
+  const tplMismatch = useMemo(() => computeTplMismatchFlags(items), [items]);
   const pageGapFlags = useMemo(() => computePageNumberGapFlags(items), [items]);
 
   // ===== NGÀY =====
@@ -180,8 +327,19 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
   }, [items, searchTerm, searchInSoVB, searchInDate]);
 
   return (
-    <div className="rounded-xl overflow-hidden mb-8 bg-white shadow-sm border border-slate-200">
+    <div className="rounded-xl overflow-clip mb-8 bg-white shadow-sm border border-slate-200">
+      {dragMulti > 1 && (
+        <div
+          ref={dragBadgeRef}
+          className="fixed z-[200] pointer-events-none rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white shadow-lg"
+          style={{ left: (dragPosRef.current?.x ?? 0) + 14, top: (dragPosRef.current?.y ?? 0) + 14 }}
+        >
+          ⇅ {dragMulti} dòng
+        </div>
+      )}
       <div>
+      {/* Thanh công cụ + thanh chọn dòng: dính trên cùng khi cuộn bảng */}
+      <div className="sticky top-0 z-30 no-print shadow-md">
       {/* Toolbar */}
       <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
         <div className="flex items-center gap-3">
@@ -208,6 +366,20 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
               </button>
             )}
           </div>
+
+          {editedGroups && editedGroups.length > 0 && (
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 no-print">
+              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-300" />Vừa sửa (đậm = gần nhất)</span>
+              <button
+                type="button"
+                onClick={onClearTouched}
+                className="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-600"
+                title="Bỏ toàn bộ đánh dấu dòng vừa sửa"
+              >
+                Xoá đánh dấu
+              </button>
+            </div>
+          )}
 
           <label
             className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none"
@@ -238,21 +410,98 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
             />
             <span>Tìm theo Ngày</span>
           </label>
+
+          {onToggleAutoPages && (
+            <label
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 cursor-pointer select-none"
+              title="Bật: mọi thay đổi (xóa, thêm, chèn, đổi chỗ, sửa số tờ của dòng) đều tự đánh lại số tờ cả bảng cho liên tục. Mỗi dòng giữ nguyên số tờ của nó; tờ đầu của dòng đầu tiên là mốc. Tắt: số tờ giữ nguyên như bạn nhập."
+            >
+              <input
+                type="checkbox"
+                checked={!!autoPages}
+                onChange={(e) => onToggleAutoPages(e.target.checked)}
+                className="cursor-pointer"
+              />
+              <span>Tự động đánh lại số tờ</span>
+            </label>
+          )}
+          {onToggleKeepPages && (
+            <label
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 cursor-pointer select-none"
+              title="Bật: khi đổi chỗ dòng (nút ▲▼ hoặc kéo thả), Tờ số ở lại đúng vị trí, chỉ nội dung dòng di chuyển. Ví dụ 484 (tờ 78-80) đứng trước 483 (tờ 81-82), đảo lại thành 483: 78-80, 484: 81-82. Tắt: tờ số đi theo dòng."
+            >
+              <input
+                type="checkbox"
+                checked={!!keepPagesInPlace}
+                onChange={(e) => onToggleKeepPages(e.target.checked)}
+                className="cursor-pointer"
+              />
+              <span>Đổi chỗ dòng: giữ tờ số theo vị trí</span>
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
+          {onOpenRenumber && (
+            <button
+              type="button"
+              onClick={() => onOpenRenumber()}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors active:scale-95"
+              title="Đánh lại số tờ liên tục (mỗi dòng giữ nguyên số tờ của nó), có thể kèm xếp lại theo số văn bản."
+            >
+              <span>Đánh lại số tờ</span>
+            </button>
+          )}
           {onOpenBulkAssign && (
             <button
               type="button"
               onClick={() => onOpenBulkAssign()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors active:scale-95"
-              title="Gán hàng loạt Ngày/Số năm/Tác giả/Loại VB vào nhiều dòng đang có."
+              title="Gán hàng loạt Ngày/Số năm/Tác giả/Số VB/Loại VB vào nhiều dòng đang có."
             >
               <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
               <span>Gán Hàng Loạt</span>
             </button>
           )}
         </div>
+      </div>
+
+      {/* Thanh thao tác khi có dòng được chọn */}
+      {onSelectionChange && selCount > 0 && (
+        <div className="no-print flex flex-wrap items-center gap-2 px-4 py-2 bg-indigo-50 border-y border-indigo-200 text-xs font-semibold text-indigo-900">
+          <span className="font-bold" title="Mẹo: giữ Shift khi tick để chọn một khoảng liên tiếp • Esc để bỏ chọn">Đã chọn {selCount} dòng <span className="font-normal text-[10px] text-indigo-600">(Shift = chọn khoảng · Esc = bỏ chọn)</span></span>
+          <button type="button" className="px-2 py-1 rounded border border-indigo-200 bg-white hover:bg-indigo-100"
+            onClick={() => onSelectionChange(new Set([...(selectedIds || []), ...filteredItems.map((it) => it.id)]))}>
+            Chọn tất cả đang hiển thị
+          </button>
+          <button type="button" className="px-2 py-1 rounded border border-indigo-200 bg-white hover:bg-indigo-100"
+            onClick={() => {
+              const next = new Set<string>();
+              filteredItems.forEach((it) => { if (!selectedIds?.has(it.id)) next.add(it.id); });
+              onSelectionChange(next);
+            }}>
+            Đảo chọn
+          </button>
+          <button type="button" className="px-2 py-1 rounded border border-indigo-200 bg-white hover:bg-indigo-100"
+            onClick={() => onSelectionChange(new Set())}>
+            Bỏ chọn
+          </button>
+          <span className="flex-1" />
+          {onOpenBulkAssign && (
+            <button type="button" onClick={() => onOpenBulkAssign()}
+              className="px-2.5 py-1 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+              Gán hàng loạt cho dòng đã chọn
+            </button>
+          )}
+          {onDeleteMany && (
+            <button type="button" onClick={() => onDeleteMany([...(selectedIds || [])])}
+              className="px-2.5 py-1 rounded border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100">
+              Xóa {selCount} dòng đã chọn
+            </button>
+          )}
+        </div>
+      )}
+
       </div>
 
       {/* Header */}
@@ -281,6 +530,24 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
         <table className="w-full border-collapse font-doc text-sm">
           <thead>
             <tr className="border-y font-bold text-[14px] bg-slate-100 text-slate-900 border-slate-300">
+              {onSelectionChange && (
+                <th className="border border-slate-300 px-1 py-3 w-8 text-center no-print">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                    title="Chọn / bỏ chọn tất cả các dòng đang hiển thị"
+                    checked={filteredItems.length > 0 && filteredItems.every((it) => selectedIds?.has(it.id))}
+                    ref={(el) => {
+                      if (el) el.indeterminate = selCount > 0 && !filteredItems.every((it) => selectedIds?.has(it.id));
+                    }}
+                    onChange={(e) => {
+                      const next = new Set(selectedIds);
+                      filteredItems.forEach((it) => (e.target.checked ? next.add(it.id) : next.delete(it.id)));
+                      onSelectionChange(next);
+                    }}
+                  />
+                </th>
+              )}
               <th className="border border-slate-300 px-2 py-3 w-12 text-center">STT</th>
               <th className="border border-slate-300 px-3 py-3 w-36 text-center">
                 Số, Ký hiệu<br />văn bản
@@ -306,6 +573,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
             </tr>
 
             <tr className="border-b font-bold text-[13px] text-center bg-slate-50 text-slate-700 border-slate-300">
+              {onSelectionChange && <th className="border border-slate-300 py-1 no-print" />}
               <th className="border border-slate-300 py-1">1</th>
               <th className="border border-slate-300 py-1">2</th>
               <th className="border border-slate-300 py-1">3</th>
@@ -322,7 +590,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
           <tbody className="divide-y divide-slate-200">
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-400 font-sans italic">
+                <td colSpan={9} className="py-12 text-center text-slate-400 font-sans italic">
                   Chưa có văn bản hiển thị
                 </td>
               </tr>
@@ -347,6 +615,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                   pageDupLevel || pageReverseLevel;
                 const pageStyle = pageTopLevel ? PAGE_STYLE[pageTopLevel] : null;
 
+                const tplDiff = tplMismatch.flags[idx];
                 const hasGapAbove = pageGapFlags[idx]; // lỗ hổng ở ranh giới (idx-1, idx)
                 const dateBackLevel: DateOrderLevel | null = dateOrderFlags[idx];
 
@@ -358,22 +627,52 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                 // ✅ Cảnh báo LỖ HỔNG TỜ SỐ: vẽ vạch đứt màu amber ở ranh giới
                 // giữa dòng trên và dòng này. Viền trên của dòng này sẽ là dashed amber.
                 const gapTopBorderClass = hasGapAbove ? 'border-t-2 border-t-amber-400 border-dashed' : '';
+                const rank = editRank[item.id];
+                const touchClass =
+                  (rank !== undefined ? 'row-touched-edited' + (rank === 0 ? ' row-touched-last' : '') : '') +
+                  (selectedIds?.has(item.id) ? ' row-selected' : '');
+                const touchStyle = rank !== undefined ? ({ '--hl': FADE[rank] ?? 0.1 } as React.CSSProperties) : undefined;
 
                 return (
                   <tr
                     key={item.id}
-                    draggable={!!onReorderRows}
-                    onDragStart={handleDragStart(idx)}
-                    onDragOver={handleDragOver(idx)}
-                    onDragEnd={handleDragEnd}
-                    onDrop={handleDrop(idx)}
+                    data-row-idx={idx}
                     onDoubleClick={() => onOpenEditModal(item, idx)}
-                    className={`transition-colors text-[14px] leading-relaxed ${gapTopBorderClass} hover:bg-indigo-50/80 ${
+                    data-row-id={item.id}
+                    style={touchStyle}
+                    className={`transition-colors text-[14px] leading-relaxed ${gapTopBorderClass} ${touchClass} hover:bg-indigo-50/80 ${
                       numRowStyle ? numRowStyle.rowBg : ''
-                    } ${pageStyle ? pageStyle.rowBg : ''} ${
-                      dragOverIndex === idx ? 'border-t-2 border-t-indigo-500' : ''
+                    } ${pageStyle ? pageStyle.rowBg : ''} ${tplDiff && !numRowStyle && !pageStyle ? 'bg-fuchsia-50/60' : ''} ${
+                      dragOverIndex === idx && dragFromIdx !== null && dragFromIdx !== idx && !(dragMulti > 1 && selectedIds?.has(item.id)) ? 'drag-target-row' : ''
+                    } ${dragFromIdx === idx || (dragMulti > 1 && selectedIds?.has(item.id)) ? 'opacity-50' : ''
                     }`}
                   >
+                    {onSelectionChange && (
+                      <td className="border border-slate-300 px-1 py-2.5 text-center no-print">
+                        <input
+                          type="checkbox"
+                          className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                          checked={!!selectedIds?.has(item.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            const next = new Set(selectedIds);
+                            const pos = filteredItems.findIndex((it) => it.id === item.id);
+                            const shift = (e.nativeEvent as MouseEvent).shiftKey;
+                            if (shift && lastClickedRef.current !== null && lastClickedRef.current < filteredItems.length) {
+                              const [a, b] = [lastClickedRef.current, pos].sort((x, y) => x - y);
+                              for (let k = a; k <= b; k++) {
+                                if (checked) next.add(filteredItems[k].id); else next.delete(filteredItems[k].id);
+                              }
+                            } else if (checked) next.add(item.id);
+                            else next.delete(item.id);
+                            lastClickedRef.current = pos;
+                            onSelectionChange(next);
+                          }}
+                        />
+                      </td>
+                    )}
                     <td className="border border-slate-300 px-2 py-2.5 text-center font-bold text-slate-800">
                       {idx + 1}
                     </td>
@@ -399,6 +698,17 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                             {NUM_PART_REVERSE_LABEL[numReverseLevel]}
                           </span>
                         )}
+                        {tplDiff && (
+                          <span
+                            className="text-[11px] font-sans font-bold text-center leading-tight no-print text-fuchsia-700"
+                            title={`Hồ sơ này chủ yếu là "${tplMismatch.majorityLabel}", dòng này là "${item.tpl_part || '(không có loại)'}"`}
+                          >
+                            <AlertTriangle className="inline w-3 h-3 mr-0.5 -mt-0.5 text-fuchsia-700" />
+                            Khác thể loại
+                            <br />
+                            <span className="font-semibold">(đa số: {tplMismatch.majorityLabel})</span>
+                          </span>
+                        )}
                       </div>
                     </td>
 
@@ -411,6 +721,11 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                         <span className={dateErr ? 'text-rose-600 font-bold' : 'text-slate-800'}>
                           {item.date}
                         </span>
+                        {item.date_end && (
+                          <span className={`${validateDateString(item.date_end) ? 'text-rose-600 font-bold' : 'text-slate-800'}`} title="Ngày kết thúc">
+                            {item.date_end}
+                          </span>
+                        )}
                         {dateErr && (
                           <span
                             className="text-[10px] text-rose-600 font-sans font-normal flex items-center gap-0.5 no-print"
@@ -429,7 +744,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                     </td>
 
                     <td className="border border-slate-300 px-2 py-2.5 text-center text-slate-800">
-                      {item.author}
+                      <div className="whitespace-pre-line">{item.author}</div>
                     </td>
 
                     <td className="border border-slate-300 px-2 py-2.5 text-center font-semibold text-slate-900">
@@ -477,8 +792,10 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                       <div className="flex items-center justify-center gap-1 font-sans">
                         {onReorderRows && (
                           <span
+                            onPointerDown={handleGripPointerDown(idx)}
+                            style={{ touchAction: 'none' }}
                             className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-grab active:cursor-grabbing"
-                            title="Kéo để sắp xếp lại vị trí dòng"
+                            title="Nắm giữ & kéo để đổi vị trí dòng (có thể lăn chuột / kéo sát mép để cuộn)"
                           >
                             <GripVertical className="w-3.5 h-3.5" />
                           </span>

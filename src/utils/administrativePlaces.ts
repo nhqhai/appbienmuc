@@ -581,8 +581,8 @@ export const PLACE_MISHEAR_RULES: Array<[RegExp, string]> = [
   [/\bphước\s*long\b/gi, 'Phước Long'],
 
   // ===== ĐƠN VỊ HÀNH CHÍNH CHUNG (dễ nghe nhầm khi đọc) =====
-  [/\bủy\s*ban\s*nhân\s*dân\b/gi, 'Ủy ban nhân dân'],
-  [/\by\s*ban\s*nhân\s*dân\b/gi, 'Ủy ban nhân dân'],
+  [/(?<![\p{L}\p{N}])ủy\s*ban\s*nhân\s*dân(?![\p{L}\p{N}])/giu, 'Ủy ban nhân dân'],
+  [/(?<![\p{L}\p{N}])y\s*ban\s*nhân\s*dân(?![\p{L}\p{N}])/giu, 'Ủy ban nhân dân'],
   [/\bhội\s*đồng\s*nhân\s*dân\b/gi, 'Hội đồng nhân dân'],
   [/\bấp\b/gi, 'ấp'],
   [/\bkhu\s*phố\b/gi, 'khu phố'],
@@ -646,6 +646,60 @@ export const HAMLETS_CA_MAU: string[] = [
   // Thới Bình
   'Ấp 1', 'Ấp 2', 'Ấp 3', 'Ấp Cơi Nước', 'Ấp Đường Đào',
 ];// ============================================================
+// 7b. HUYỆN MỎ CÀY BẮC — BẾN TRE (TRƯỚC SÁP NHẬP 2025)
+// Thành lập 03/2009 (Nghị định 08/NĐ-CP) từ huyện Mỏ Cày; huyện lỵ: thị trấn Phước Mỹ Trung.
+// 13 đơn vị cấp xã: 1 thị trấn + 12 xã. Ấp/khu phố: chỉ ghi những tên đã có nguồn xác nhận (xem ghi chú).
+// ============================================================
+export const MO_CAY_BAC_DISTRICT: string[] = ['Huyện Mỏ Cày Bắc', 'Mỏ Cày Bắc'];
+
+export const MO_CAY_BAC_COMMUNES: string[] = [
+  'Thị trấn Phước Mỹ Trung',
+  'Xã Phú Mỹ', 'Xã Hưng Khánh Trung A', 'Xã Thanh Tân', 'Xã Thạnh Ngãi', 'Xã Tân Phú Tây',
+  'Xã Tân Thành Bình', 'Xã Thành An', 'Xã Hòa Lộc', 'Xã Tân Thanh Tây', 'Xã Tân Bình',
+  'Xã Nhuận Phú Tân', 'Xã Khánh Thạnh Tân',
+  // Tên trần (không kèm "xã"/"thị trấn") — để nhận diện khi người nói chỉ đọc tên
+  'Phước Mỹ Trung', 'Phú Mỹ', 'Hưng Khánh Trung A', 'Thanh Tân', 'Thạnh Ngãi', 'Tân Phú Tây',
+  'Tân Thành Bình', 'Thành An', 'Hòa Lộc', 'Tân Thanh Tây', 'Tân Bình', 'Nhuận Phú Tân', 'Khánh Thạnh Tân',
+];
+
+// Ấp/khu phố đã đối chiếu được từ nguồn công khai (văn bản hành chính, Wikipedia, địa chỉ pháp lý của đơn vị…).
+// Huyện có 97 ấp + 5 khu phố nên danh sách CÓ THỂ CHƯA ĐỦ — bổ sung thêm khi có bản chính thức từng xã.
+export const MO_CAY_BAC_HAMLETS: string[] = [
+  // Thị trấn Phước Mỹ Trung — 5 khu phố (chuyển từ 5 ấp năm 2023)
+  'Khu phố Phước Trung', 'Khu phố Phước Hậu', 'Khu phố Phước Khánh', 'Khu phố Phước Lý', 'Khu phố Thanh Hòa',
+  // Xã Tân Thành Bình — 9 ấp
+  'Ấp Chợ Xếp', 'Ấp Tân Long I', 'Ấp Tân Long II', 'Ấp Tân Long III', 'Ấp Tân Long 1', 'Ấp Tân Long 2', 'Ấp Tân Long 3',
+  'Ấp Thanh Bình I', 'Ấp Thanh Bình II', 'Ấp Thanh Bình 1', 'Ấp Thanh Bình 2',
+  'Ấp Thành Hóa I', 'Ấp Thành Hóa II', 'Ấp Thành Hóa 1', 'Ấp Thành Hóa 2', 'Ấp Tân Thiện',
+  // Xã Tân Bình — 7 ấp
+  'Ấp Tân Thạnh', 'Ấp Tân Mỹ', 'Ấp Tân An', 'Ấp Tân Đức A', 'Ấp Tân Đức B', 'Ấp Tân Thuận', 'Ấp Tân Hòa',
+  // Xã Thanh Tân — 12 ấp (mới xác nhận một phần)
+  'Ấp Tân Thông I', 'Ấp Tân Thông II', 'Ấp Tân Thông 1', 'Ấp Tân Thông 2',
+  'Ấp Thanh Sơn I', 'Ấp Thanh Sơn 1', 'Ấp Thanh Sơn 3',
+  // Xã Thành An
+  'Ấp Đông Lợi', 'Ấp Đông Thành', 'Ấp Đông Trị', 'Ấp Đông Thuận', 'Ấp Thanh Hòa',
+  // Xã Hòa Lộc
+  'Ấp Hưng Long', 'Ấp Hòa Thuận 2', 'Ấp Hòa Bình',
+  // Xã Phú Mỹ
+  'Ấp Kinh Gãy', 'Ấp Phú Thuận',
+  // Xã Hưng Khánh Trung A
+  'Ấp Hưng Nhơn', 'Ấp Gia Phước', 'Ấp Tân Hưng', 'Ấp Tân Nhơn', 'Ấp Cái Tắc',
+  // Xã Thạnh Ngãi
+  'Ấp Tân Ngãi', 'Ấp Gia Thạnh',
+  // Xã Khánh Thạnh Tân
+  'Ấp Tài Đại', 'Ấp Tích Khánh',
+  // Xã Nhuận Phú Tân
+  'Ấp Tân Nhuận', 'Ấp Giồng Chùa',
+  // Xã Tân Phú Tây
+  'Ấp Tân Lợi',
+];
+
+// Sông, cầu, đường chính trên địa bàn
+export const MO_CAY_BAC_GEO: string[] = [
+  'sông Hàm Luông', 'sông Cái Cấm', 'cù lao Thanh Tân', 'cầu Hàm Luông', 'cầu Cái Cấm', 'Quốc lộ 60',
+];
+
+// ============================================================
 // 8. GOM TẤT CẢ ĐỊA DANH
 // ============================================================
 // Từ chỉ cấp hành chính đứng TRƯỚC tên riêng: theo văn bản hành chính viết thường
@@ -671,5 +725,9 @@ export const ALL_ADMIN_PLACES: string[] = (() => {
   COMMUNES_CA_MAU.forEach(add);
   HAMLETS_BEN_TRE.forEach(add);
   HAMLETS_CA_MAU.forEach(add);
+  MO_CAY_BAC_DISTRICT.forEach(add);
+  MO_CAY_BAC_COMMUNES.forEach(add);
+  MO_CAY_BAC_HAMLETS.forEach(add);
+  MO_CAY_BAC_GEO.forEach(add);
   return [...set].sort((a, b) => b.length - a.length);
 })();

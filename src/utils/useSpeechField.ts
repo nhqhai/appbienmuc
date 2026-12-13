@@ -97,7 +97,7 @@ export function computeSpeechInsertion(
   const newValue0 = joined.text;
 
   const newValue = formatPersonNamesInText(
-    capitalizeQuotedPhrases(newValue0, [before.length, newValue0.length - after.length]),
+    capitalizeQuotedPhrases(newValue0, [before.length, newValue0.length - after.length], 'complete'),
     true,
   );
 
@@ -133,7 +133,8 @@ export interface UseSpeechFieldOptions {
   /** Báo đoạn chữ nói hiện tại trong ô (null = không còn). Chỉ dùng để vẽ hiệu ứng mã hoá, không ảnh hưởng nội dung. */
   onSegment?: (seg: SpeechSegment | null) => void;
   /** Chỉ gọi với kết quả cuối. */
-  onFinalText?: (heard: string, formatted: string) => void;
+  /** `inserted` = đoạn chữ ĐÚNG như đang nằm trong ô sau khi chèn (đã viết hoa, đã định dạng). */
+  onFinalText?: (heard: string, formatted: string, inserted: string) => void;
 }
 
 /**
@@ -186,6 +187,17 @@ export function useSpeechField(opts: UseSpeechFieldOptions) {
       liveRef.current.edited = true;
       optsRef.current.onSegment?.(null); // vị trí đoạn chữ nói không còn đúng → thôi hiệu ứng, hiện chữ thật
     }
+  }, []);
+
+  /**
+   * Gọi sau khi ô bị sửa NGOÀI luồng gõ phím (vd QuickFix thêm dấu phẩy): dời vị trí nối tiếp của kết quả
+   * nói kế tiếp tới `caret` hiện tại. Nếu không, nghe liên tục sẽ chèn chữ mới vào vị trí cũ — tức TRƯỚC dấu vừa thêm.
+   * Không đụng tới đoạn chữ tạm đang nghe dở (liveRef).
+   */
+  const rechain = useCallback((caret: SpeechAnchor | null) => {
+    if (liveRef.current) return;
+    anchorRef.current = caret;
+    chainedRef.current = !!caret;
   }, []);
 
   const reset = useCallback(() => {
@@ -281,8 +293,8 @@ export function useSpeechField(opts: UseSpeechFieldOptions) {
     chainedRef.current = true;
     o.onSegment?.({ start: r.segStart, end: r.segEnd, phase: 'resolve' });
     o.onWritten(r.caret, true);
-    o.onFinalText?.(heard.trim(), r.formatted);
+    o.onFinalText?.(heard.trim(), r.formatted, r.newValue.slice(r.segStart, r.segEnd).trim());
   }, [cancelPendingInterim]);
 
-  return { setAnchor, markUserEdit, reset, onInterim, onFinal };
+  return { setAnchor, markUserEdit, rechain, reset, onInterim, onFinal };
 }

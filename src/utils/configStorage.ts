@@ -206,6 +206,14 @@ function buildAncientSpeechDictionary(defaults: Dictionary): Dictionary {
   return result;
 }
 
+/** Mục mặc định cũ đã bỏ vì gây sửa sai (vd "lưu ý" → "lưu Ý"): gỡ luôn khỏi dữ liệu đã lưu từ bản trước. */
+const OBSOLETE_WRITE: Record<string, string> = { 'ý': 'Ý' };
+function dropObsoleteWriteKeys(d: Dictionary): Dictionary {
+  const out = { ...d };
+  for (const [k, v] of Object.entries(OBSOLETE_WRITE)) if (out[k] === v) delete out[k];
+  return out;
+}
+
 /**
  * Dựng từ điển đang dùng từ dữ liệu đã lưu, theo thứ tự ưu tiên:
  *  1. Dạng delta (hiện tại)                       → mặc định − removed + custom
@@ -268,13 +276,13 @@ export function migrateConfigDetailed(parsed: unknown, defaults: AppConfig = DEF
     config: {
       templates,
       suffixItems,
-      writeReplacements: resolveDictionary(
+      writeReplacements: dropObsoleteWriteKeys(resolveDictionary(
         saved.writeDelta,
         saved.writeReplacements,
         saved.deletedWriteKeys,
         defaults.writeReplacements,
         () => buildAncientWriteDictionary(saved, defaults.writeReplacements)
-      ),
+      )),
       speechReplacements: resolveDictionary(
         saved.speechDelta,
         saved.speechReplacements,

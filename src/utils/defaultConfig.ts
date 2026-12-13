@@ -4,6 +4,7 @@ export const DEFAULT_DOSSIER_INFO: DossierInfo = {
   hoso: '',
   year: '',
   author_default: '',
+  author_dept_default: '',
   suffix_default: '',
   fix_default: '',
   docName: '',
@@ -856,6 +857,8 @@ export const ADMIN_BASE_TERMS: Record<string, string> = {
   'thầy thuốc nhân dân': 'Thầy thuốc Nhân dân',
   'thầy thuốc ưu tú': 'Thầy thuốc Ưu tú',
   'chiến sĩ thi đua': 'Chiến sĩ thi đua',
+  'huân chương': 'Huân chương',
+  'huy chương': 'Huy chương',
   'huân chương lao động': 'Huân chương Lao động',
   'huân chương độc lập': 'Huân chương Độc lập',
   'huân chương sao vàng': 'Huân chương Sao vàng',
@@ -1349,7 +1352,6 @@ export const ADMIN_BASE_TERMS: Record<string, string> = {
 
   // ----- Châu Âu -----
   'vương quốc anh': 'Vương quốc Anh',
-  'ý': 'Ý',
   'tây ban nha': 'Tây Ban Nha',
   'bồ đào nha': 'Bồ Đào Nha',
   'hà lan': 'Hà Lan',

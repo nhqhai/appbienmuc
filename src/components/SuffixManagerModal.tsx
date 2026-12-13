@@ -3,6 +3,7 @@ import { X, Plus, Trash2, Edit2, Check, Tag, FolderOpen, Brain } from 'lucide-re
 import { AppConfig, SuffixItem } from '../types';
 import { sortSuffixesAlpha as sortSuffixAlpha } from '../utils/alphaOrder';
 import { useInlineSuggestion } from '../utils/useInlineSuggestion';
+import { LearnerProfile, profileTree } from '../utils/suffixLearnerStorage';
 interface SuffixManagerModalProps {
   config: AppConfig;
   isOpen: boolean;
@@ -14,6 +15,10 @@ interface SuffixManagerModalProps {
   currentSuffix?: string;
   /** Mở khung "Học ký hiệu". Bỏ trống thì không hiện nút. */
   onOpenLearner?: () => void;
+  /** Các bộ học và bộ đang dùng — để chuyển/sao chép nhiều ký hiệu sang bộ khác cùng lúc. */
+  profiles?: LearnerProfile[];
+  activeProfileId?: string;
+  onMoveToProfile?: (items: SuffixItem[], targetId: string, mode: 'move' | 'copy') => void;
 }
 
 export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
@@ -24,6 +29,9 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
   currentTpl = '',
   currentSuffix = '',
   onOpenLearner,
+  profiles = [],
+  activeProfileId = '',
+  onMoveToProfile,
 }) => {
   const [items, setItems] = useState<SuffixItem[]>(sortSuffixAlpha(config.suffixItems));
   const [newCode, setNewCode] = useState('');
@@ -33,6 +41,8 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
   const [editingRef, setEditingRef] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [moveTarget, setMoveTarget] = useState('');
   /** ✅ Vùng cuộn của danh sách — để cuộn tới ký hiệu đang dùng khi vừa mở modal */
   const listScrollRef = useRef<HTMLDivElement>(null);
 
@@ -65,6 +75,8 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
     setErrorMessage(null);
     setEditingKey(null);
     setDeletingKey(null);
+    setPicked(new Set());
+    setMoveTarget('');
 
     // ✅ Ưu tiên currentTpl (đang dùng ở UI), fallback về templates[0]
     const initialRef =
@@ -306,6 +318,53 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
           )}
         </div>
 
+        {/* Chuyển / sao chép nhiều ký hiệu sang bộ học khác */}
+        {onMoveToProfile && profiles.length > 1 && (
+          <div className="px-4 py-2.5 bg-amber-50/70 border-b border-amber-200 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-amber-900">Đã chọn {picked.size} ký hiệu</span>
+            <button
+              onClick={() => setPicked(picked.size === items.length ? new Set() : new Set(items.map(makeKey)))}
+              className="px-2 py-1 rounded border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-amber-900"
+            >
+              {picked.size === items.length ? 'Bỏ chọn hết' : 'Chọn tất cả'}
+            </button>
+            <span className="text-slate-600 ml-1">→ sang bộ học:</span>
+            <select
+              value={moveTarget}
+              onChange={(e) => setMoveTarget(e.target.value)}
+              className="px-2 py-1 rounded border border-amber-300 bg-white font-semibold text-slate-800 cursor-pointer"
+            >
+              <option value="">-- chọn bộ học --</option>
+              {profileTree(profiles).filter((p) => p.id !== activeProfileId).map((p) => (
+                <option key={p.id} value={p.id}>{'\u00A0\u00A0'.repeat(p.depth)}{p.depth > 0 ? '└ ' : ''}{p.name}</option>
+              ))}
+            </select>
+            <button
+              disabled={picked.size === 0 || !moveTarget}
+              onClick={() => {
+                onMoveToProfile(items.filter((it) => picked.has(makeKey(it))), moveTarget, 'move');
+                setItems((prev) => prev.filter((it) => !picked.has(makeKey(it))));
+                setPicked(new Set());
+              }}
+              className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Chuyển hẳn sang bộ kia (kèm các mẫu đã học của ký hiệu), bộ này không còn các ký hiệu đó"
+            >
+              Chuyển
+            </button>
+            <button
+              disabled={picked.size === 0 || !moveTarget}
+              onClick={() => {
+                onMoveToProfile(items.filter((it) => picked.has(makeKey(it))), moveTarget, 'copy');
+                setPicked(new Set());
+              }}
+              className="px-3 py-1 rounded border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Giữ nguyên ở bộ này và thêm một bản sang bộ kia"
+            >
+              Sao chép
+            </button>
+          </div>
+        )}
+
         {/* Grouped list */}
         <div ref={listScrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
           {orderedGroups.length === 0 ? (
@@ -314,6 +373,19 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
             orderedGroups.map(({ tpl, list }) => (
               <div key={tpl} className="border border-indigo-200/70 rounded-xl overflow-hidden bg-white shadow-sm">
                 <div className="px-3 py-2 bg-indigo-50 border-b border-indigo-200 flex items-center gap-2">
+                  {onMoveToProfile && profiles.length > 1 && (
+                    <input
+                      type="checkbox"
+                      className="accent-amber-600 cursor-pointer"
+                      title="Chọn cả nhóm"
+                      checked={list.every((it) => picked.has(makeKey(it)))}
+                      onChange={(e) => {
+                        const next = new Set(picked);
+                        list.forEach((it) => (e.target.checked ? next.add(makeKey(it)) : next.delete(makeKey(it))));
+                        setPicked(next);
+                      }}
+                    />
+                  )}
                   <FolderOpen className="w-3.5 h-3.5 text-indigo-700" />
                   <span className="text-xs font-bold text-indigo-900 uppercase tracking-wide">{tpl}</span>
                   <span className="text-[10px] text-indigo-700 bg-white/70 px-1.5 py-0.5 rounded-full border border-indigo-300 font-semibold">
@@ -388,6 +460,18 @@ export const SuffixManagerModal: React.FC<SuffixManagerModalProps> = ({
                         ) : (
                           <>
                             <div className="flex items-center gap-2 flex-1 min-w-0">
+                              {onMoveToProfile && profiles.length > 1 && (
+                                <input
+                                  type="checkbox"
+                                  className="accent-amber-600 cursor-pointer"
+                                  checked={picked.has(k)}
+                                  onChange={(e) => {
+                                    const next = new Set(picked);
+                                    if (e.target.checked) next.add(k); else next.delete(k);
+                                    setPicked(next);
+                                  }}
+                                />
+                              )}
                               <span className="px-2.5 py-1 bg-indigo-50 text-indigo-900 font-mono font-bold text-xs rounded border border-indigo-300 shrink-0">
                                 {it.code}
                               </span>

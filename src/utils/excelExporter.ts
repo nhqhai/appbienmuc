@@ -41,23 +41,59 @@ export async function getNextAvailableFileName(dirHandle: any, fileName: string)
 }
 
 /** Ước lượng số dòng hiển thị của 1 ô khi wrap (dùng để giãn chiều cao dòng). */
-function estimateLines(text: string, charsPerLine: number): number {
+// Ước lượng độ rộng (px) của 1 ký tự Times New Roman 14pt
+function charPx(ch: string): number {
+  if (ch === ' ') return 3.9;
+  if (ch === '\u00A0') return 3.9;
+  if (/[0-9]/.test(ch)) return 9.4;
+  if (/[A-ZĐÀ-ỴÁÂÃÊÔƠƯ]/.test(ch) && ch === ch.toUpperCase() && ch !== ch.toLowerCase()) return 13;
+  if (/[ilIjt.,;:'|!()\-\/]/.test(ch)) return 5.2;
+  if (/[mwMW]/.test(ch)) return 11.5;
+  return 8.0;
+}
+
+// Mô phỏng tự xuống dòng của Excel: ngắt tại khoảng trắng (không ngắt tại NBSP) và sau "-" "/"
+function estimateLines(text: string, colWidthUnits: number): number {
   if (!text) return 1;
+  const maxPx = Math.max(20, colWidthUnits * 7 + 5 - 8) * 0.84; // trừ lề ô + dư an toàn 16% (Excel thật hay xuống dòng sớm hơn ước lượng)
   return String(text)
     .split(/\n/)
     .reduce((sum, part) => {
       const t = part.trim();
       if (!t) return sum + 1;
-      // Đếm cả khoảng trắng; với tiếng Việt Times New Roman hơi rộng hơn ASCII
-      return sum + Math.max(1, Math.ceil(t.length / Math.max(1, charsPerLine)));
+      const tokens = t.match(/[^ \-\/]+[\-\/]?|[ ]+/g) || [t];
+      let lines = 1;
+      let cur = 0;
+      for (const tk of tokens) {
+        const w = Array.from(tk).reduce((x, c) => x + charPx(c), 0);
+        if (/^ +$/.test(tk)) { cur += w; continue; }
+        if (cur > 0 && cur + w > maxPx) { lines++; cur = 0; }
+        if (w > maxPx) {
+          // từ dài hơn cả dòng: bị bẻ theo ký tự
+          const extra = Math.floor(w / maxPx);
+          lines += extra; cur = w - extra * maxPx;
+        } else cur += w;
+      }
+      return sum + lines;
     }, 0);
+}
+
+// Cụm từ giữ liền (NBSP) mà dài hơn cả bề rộng cột thì bỏ giữ liền để Excel ngắt dòng bình thường (tránh bẻ giữa chữ)
+function relaxOverlongNbsp(text: string, colWidthUnits: number): string {
+  const maxPx = Math.max(20, colWidthUnits * 7 + 5 - 8) * 0.84;
+  return text.replace(/[^\s\u00A0]+(?:\u00A0+[^\s\u00A0]+)+/g, (run) => {
+    const w = Array.from(run).reduce((x, c) => x + charPx(c), 0);
+    return w > maxPx ? run.replace(/\u00A0/g, ' ') : run;
+  });
 }
 
 export async function exportToExcel(
   items: DocumentItem[],
   dossier: DossierInfo,
   customFileName?: string,
-  dirHandle?: any
+  dirHandle?: any,
+  /** Lưu thêm bản sao vào các thư mục khác (ổ khác) cùng lúc */
+  extraTargets?: { handle: any; fileName: string }[]
 ): Promise<ExportResult> {
   const ExcelJSLib = await loadExcelJS();
   const workbook = new ExcelJSLib.Workbook();
@@ -100,7 +136,7 @@ export async function exportToExcel(
 
   const fontSubtitle: Partial<ExcelJS.Font> = {
     name: 'Times New Roman',
-    size: 12.5,
+    size: 14,
     bold: true,
     color: { argb: 'FF000000' },
   };
@@ -108,21 +144,21 @@ export async function exportToExcel(
   // Font tiêu đề bảng & các cột (chuẩn mẫu Hình 6)
   const fontHeader: Partial<ExcelJS.Font> = {
     name: 'Times New Roman',
-    size: 12,
+    size: 14,
     bold: true,
     color: { argb: 'FF000000' },
   };
 
   const fontColNum: Partial<ExcelJS.Font> = {
     name: 'Times New Roman',
-    size: 11,
+    size: 14,
     bold: true,
     color: { argb: 'FF000000' },
   };
 
   const fontData: Partial<ExcelJS.Font> = {
     name: 'Times New Roman',
-    size: 12,
+    size: 14,
     bold: false,
     color: { argb: 'FF000000' },
   };
@@ -160,7 +196,7 @@ export async function exportToExcel(
   titleCell.value = 'MỤC LỤC VĂN BẢN, TÀI LIỆU';
   titleCell.font = fontMainTitle;
   titleCell.alignment = alignCenter;
-  worksheet.getRow(1).height = 26;
+  worksheet.getRow(1).height = 26.1;
 
   // 2. DÒNG 2: SỐ KÝ HIỆU HỒ SƠ & NĂM (Hình 6)
   worksheet.mergeCells('A2:G2');
@@ -170,7 +206,7 @@ export async function exportToExcel(
   subtitleCell.value = `${hsText}\n${yearText}`;
   subtitleCell.font = fontSubtitle;
   subtitleCell.alignment = alignCenter;
-  worksheet.getRow(2).height = 38;
+  worksheet.getRow(2).height = 38.1;
 
   // 3. DÒNG 3: TIÊU ĐỀ CÁC CỘT (Hình 6)
   const headers = [
@@ -192,7 +228,7 @@ export async function exportToExcel(
     cell.alignment = alignCenter;
     cell.border = solidBlackBorder;
   });
-  headerRow.height = 46;
+  headerRow.height = 62.1;
 
   // 4. DÒNG 4: ĐÁNH SỐ THỨ TỰ CỘT (1, 2, 3, 4, 5, 6, 7)
   const colNumRow = worksheet.getRow(4);
@@ -203,7 +239,7 @@ export async function exportToExcel(
     cell.alignment = alignCenter;
     cell.border = solidBlackBorder;
   }
-  colNumRow.height = 20;
+  colNumRow.height = 20.1;
 
   // 5. DÒNG DỮ LIỆU (Từ dòng 5 trở đi - Chuẩn mẫu Hình 6)
   items.forEach((item, index) => {
@@ -211,12 +247,16 @@ export async function exportToExcel(
     const row = worksheet.getRow(rowNumber);
 
     const fullCode = formatFullDocCode(item.num_part, item.suffix_part);
-    const contentText = protectPhraseBreaks(
-      formatCombinedTitle(item.tpl_part, item.fix_part, item.name_part)
+    const contentText = relaxOverlongNbsp(
+      protectPhraseBreaks(formatCombinedTitle(item.tpl_part, item.fix_part, item.name_part)),
+      46.57
     );
     const pageText = formatPageDisplay(item.p_s, item.p_e);
     // Ngày: bỏ khoảng trắng thừa, giữ liền 02/02/2016
-    const dateText = (item.date || '').replace(/\s+/g, '');
+    const dateStart = (item.date || '').replace(/\s+/g, '');
+    const dateEnd = (item.date_end || '').replace(/\s+/g, '');
+    // Có ngày kết thúc → 2 dòng trong cùng ô (bắt đầu / kết thúc)
+    const dateText = dateEnd ? `${dateStart}\n${dateEnd}` : dateStart;
 
     // Col 1: STT — không wrap (đủ chỗ tới ~1000+)
     const c1 = row.getCell(1);
@@ -236,7 +276,7 @@ export async function exportToExcel(
     const c3 = row.getCell(3);
     c3.value = dateText;
     c3.font = fontData;
-    c3.alignment = alignCenterNoWrap;
+    c3.alignment = dateEnd ? alignCenter : alignCenterNoWrap;
     c3.border = solidBlackBorder;
 
     // Col 4: Tên loại và trích yếu (có NBSP giữ cặp từ)
@@ -268,25 +308,27 @@ export async function exportToExcel(
     c7.alignment = alignCenter;
     c7.border = solidBlackBorder;
 
-    // Giãn CHIỀU CAO dòng theo nội dung (ưu tiên giãn xuống, không nới cột — giữ khổ A4)
-    // Ước lượng chặt hơn cho cột hẹp (Tác giả width ~13 ≈ 8–9 ký tự in Times 12 khi wrap)
-    const contentLines = estimateLines(contentText, 32);
-    const authorLines = estimateLines(authorText, 8); // cột hẹp → ước lượng thấp hơn để đủ chỗ
-    const codeLines = estimateLines(fullCode, 10);
-    const lines = Math.max(contentLines, authorLines, codeLines, 1);
-    // Excel row height đơn vị ≈ point; 15–16pt/dòng Times 12 + padding
-    row.height = Math.max(30, lines * 16 + 12);
+    // Giãn CHIỀU CAO dòng theo nội dung (chữ Times New Roman 14: ≈ 18.4pt/dòng)
+    // Ước lượng số ký tự/dòng theo độ rộng cột ở cỡ chữ 14 (tiếng Việt có dấu hơi rộng)
+    const contentLines = estimateLines(contentText, 46.57);
+    const authorLines = estimateLines(authorText, 18.43);
+    const codeLines = estimateLines(fullCode, 14.71);
+    const lines = Math.max(contentLines, authorLines, codeLines, dateEnd ? 2 : 1, 2);
+    // Từ 3 dòng trở lên chừa thêm 1 dòng đệm (giống file mẫu 17.379) để Excel thật không cắt chữ
+    const padded = lines >= 3 ? lines + 1 : lines;
+    row.height = Math.max(61.15, Math.round((padded * 18.4 + 6) * 10) / 10);
   });
 
   // Độ rộng cột theo mẫu in A4 (Hình 6 / bản in người dùng)
   // Tờ số rộng hơn để "04 - 06" một hàng; Ghi chú ép hẹp
-  worksheet.getColumn(1).width = 5.0;   // STT (đủ tới 1000+)
-  worksheet.getColumn(2).width = 12.5;  // Số, Ký hiệu
-  worksheet.getColumn(3).width = 12.0;  // Ngày tháng năm (liền 1 hàng)
-  worksheet.getColumn(4).width = 36.0;  // Trích yếu
-  worksheet.getColumn(5).width = 14.0;  // Tác giả
-  worksheet.getColumn(6).width = 9.5;   // Tờ số (04 - 06 cùng hàng)
-  worksheet.getColumn(7).width = 5.0;   // Ghi chú (ép hẹp)
+  // Độ rộng cột cho chữ cỡ 14 (theo file 17.379 người dùng đã chỉnh, tổng ≈ 116): đủ chỗ cho ký hiệu dài và tên tác giả dài
+  worksheet.getColumn(1).width = 4.71;  // STT
+  worksheet.getColumn(2).width = 14.71; // Số, Ký hiệu
+  worksheet.getColumn(3).width = 14.86; // Ngày tháng năm (liền 1 hàng)
+  worksheet.getColumn(4).width = 46.57; // Trích yếu
+  worksheet.getColumn(5).width = 18.43; // Tác giả
+  worksheet.getColumn(6).width = 11.25; // Tờ số (04 - 06 cùng hàng)
+  worksheet.getColumn(7).width = 5.57;  // Ghi chú
 
   // Tên file xuất mặc định
   const safeHs = dossier.hoso ? dossier.hoso.replace(/[^a-zA-Z0-9_-]/g, '_') : 'Chua_dat_ten';
@@ -301,6 +343,25 @@ export async function exportToExcel(
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 
+  // Ghi thêm bản sao vào các thư mục phụ (lưu song song). Lỗi ở nơi phụ KHÔNG làm hỏng lần lưu chính.
+  const writeExtras = async (): Promise<ExportResult['extras']> => {
+    if (!extraTargets || extraTargets.length === 0) return undefined;
+    const out: NonNullable<ExportResult['extras']> = [];
+    for (const t of extraTargets) {
+      const folder = t.handle?.name || 'Thư mục 2';
+      try {
+        const fh = await t.handle.getFileHandle(t.fileName, { create: true });
+        const w = await fh.createWritable();
+        await w.write(blob);
+        await w.close();
+        out.push({ folder, fileName: t.fileName, ok: true });
+      } catch (err: any) {
+        out.push({ folder, fileName: t.fileName, ok: false, error: err?.message || String(err) });
+      }
+    }
+    return out;
+  };
+
   // 1. Nếu người dùng đã chọn file hoặc thư mục lưu trữ trước đó qua nút Chọn nơi lưu
   if (dirHandle) {
     // Trường hợp dirHandle là FileSystemFileHandle (trực tiếp từ showSaveFilePicker)
@@ -313,6 +374,8 @@ export async function exportToExcel(
           success: true,
           fileName: dirHandle.name || finalFileName,
           savedVia: 'picker',
+          buffer: buffer as ArrayBuffer,
+          extras: await writeExtras(),
         };
       } catch (err: any) {
         console.warn('Lỗi ghi file trực tiếp:', err);
@@ -329,6 +392,8 @@ export async function exportToExcel(
           success: true,
           fileName: finalFileName,
           savedVia: 'picker',
+          buffer: buffer as ArrayBuffer,
+          extras: await writeExtras(),
         };
       } catch (err: any) {
         console.warn('Không thể ghi trực tiếp vào thư mục đã chọn, chuyển sang tải về:', err);
@@ -342,5 +407,7 @@ export async function exportToExcel(
     success: true,
     fileName: finalFileName,
     savedVia: 'download',
+    buffer: buffer as ArrayBuffer,
+    extras: await writeExtras(),
   };
 }

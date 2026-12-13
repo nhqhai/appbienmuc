@@ -41,7 +41,9 @@ interface QuickFixPopoverProps {
   writeReplacements?: Record<string, string>;
   speechReplacements?: Record<string, string>;
   /** Lưu 1 cặp sai→đúng vào ĐÚNG 1 trong 2 từ điển (Viết hoặc Nói) */
-  onAddDictEntry?: (dict: 'write' | 'speech', key: string, value: string) => void;
+  onAddDictEntry?: (dict: 'write' | 'speech' | 'both', key: string, value: string) => void;
+  /** Đoán chữ đang bôi đen là do GIỌNG NÓI nghe sai hay do GÕ TAY → chọn sẵn từ điển Nói / Viết cho đúng. */
+  guessDictTarget?: (selected: string) => 'write' | 'speech';
   /** Tạm tắt thanh sửa nhanh (vd. ô đang hiện gợi ý tự hoàn thành) */
   disabled?: boolean;
 }
@@ -100,6 +102,7 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
   writeReplacements,
   speechReplacements,
   onAddDictEntry,
+  guessDictTarget,
   disabled = false,
 }) => {
   const [open, setOpen] = useState(false);
@@ -126,7 +129,9 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
 
   // form thêm nhanh vào từ điển
   const [dictFormOpen, setDictFormOpen] = useState(false);
-  const [dictTarget, setDictTarget] = useState<'write' | 'speech'>('speech');
+  const [dictTarget, setDictTarget] = useState<'write' | 'speech' | 'both'>('write');
+  /** true = app tự chọn theo cách nhập (đang gõ tay / đang nói); bạn bấm chọn tay thì thôi không tự đổi nữa. */
+  const [dictTargetAuto, setDictTargetAuto] = useState(true);
   const [dictValue, setDictValue] = useState('');
   const [dictSpacing, setDictSpacing] = useState<DictSpacing>(NO_SPACING);
   const [dictMsg, setDictMsg] = useState('');
@@ -206,6 +211,14 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
     dictHistoryRef.current = [];
     setDictHistoryLen(0);
   }, [sel.start, sel.end]);
+
+  // Mở form thêm từ điển: tự chọn Nói / Viết theo cách chữ đó được nhập (nghe nhầm → Nói, gõ sai → Viết)
+  useEffect(() => {
+    if (!dictFormOpen) { setDictTargetAuto(true); return; }
+    if (!dictTargetAuto || !guessDictTarget) return;
+    const selText = value.slice(sel.start, sel.end).trim();
+    if (selText) setDictTarget(guessDictTarget(selText));
+  }, [dictFormOpen, sel.start, sel.end]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Form từ điển đóng → quay về sửa ô Trích yếu, bỏ lịch sử hoàn tác của ô thay thế.
   useEffect(() => {
@@ -482,8 +495,9 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
     if (!k || !v || !onAddDictEntry) return;
     // Giá trị lưu kèm cờ bỏ khoảng cách đầu/cuối (nếu có bật).
     const stored = encodeDictValue(v, dictSpacing);
-    const existing = dictTarget === 'write' ? writeReplacements : speechReplacements;
-    const alreadyThere = !!existing && existing[k] === stored;
+    const alreadyThere = dictTarget === 'both'
+      ? writeReplacements?.[k] === stored && speechReplacements?.[k] === stored
+      : (dictTarget === 'write' ? writeReplacements : speechReplacements)?.[k] === stored;
     if (!alreadyThere) onAddDictEntry(dictTarget, k, stored);
 
     // ✅ Áp dụng LUÔN mục vừa lưu vào TOÀN BỘ ô (mọi chỗ khớp), không chỉ đoạn đang bôi đen.
@@ -856,7 +870,7 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
                   <button
                     type="button"
                     onMouseDown={stop}
-                    onClick={() => setDictTarget('speech')}
+                    onClick={() => { setDictTarget('speech'); setDictTargetAuto(false); }}
                     title="Từ điển NÓI — sửa khi nhận giọng nói bị sai"
                     className={`px-2 py-1 transition-colors ${
                       dictTarget === 'speech' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
@@ -867,7 +881,7 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
                   <button
                     type="button"
                     onMouseDown={stop}
-                    onClick={() => setDictTarget('write')}
+                    onClick={() => { setDictTarget('write'); setDictTargetAuto(false); }}
                     title="Từ điển VIẾT — sửa khi gõ tay bị sai"
                     className={`px-2 py-1 transition-colors border-l border-slate-300 ${
                       dictTarget === 'write' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
@@ -875,8 +889,20 @@ export const QuickFixPopover: React.FC<QuickFixPopoverProps> = ({
                   >
                     ✍️ Viết
                   </button>
+                  <button
+                    type="button"
+                    onMouseDown={stop}
+                    onClick={() => { setDictTarget('both'); setDictTargetAuto(false); }}
+                    title="Lưu vào CẢ HAI từ điển (Nói và Viết) cùng lúc"
+                    className={`px-2 py-1 transition-colors border-l border-slate-300 ${
+                      dictTarget === 'both' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    Cả hai
+                  </button>
                 </div>
-                {dictTarget === 'speech' && (
+                {dictTargetAuto && guessDictTarget && <span className="text-[9px] text-slate-400" title="App tự chọn theo cách chữ này được nhập (gõ tay / nói). Bấm Nói hoặc Viết để chọn lại.">tự chọn</span>}
+                {dictTarget !== 'write' && (
                   <button
                     type="button"
                     onMouseDown={stop}

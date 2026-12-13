@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { capitalizeQuotedPhrases } from './textFormatter';
+import { capitalizeNearCaret, capitalizeQuotedPhrases } from './textFormatter';
 
 const DEFAULT_DELAY_MS = 250;
 
@@ -129,6 +129,18 @@ export function useInlineSuggestion<T extends HTMLInputElement | HTMLTextAreaEle
       const caret = e.target.selectionStart ?? val.length;
       if ((typed === '"' || typed === '”') && !(e.nativeEvent as InputEvent).isComposing) {
         const fixed = capitalizeQuotedPhrases(val, caret - 1);
+        if (fixed !== val) {
+          val = fixed;
+          const el = e.target;
+          const fixedVal = fixed;
+          requestAnimationFrame(() => {
+            if (el.value !== fixedVal) return;
+            try { el.setSelectionRange(caret, caret); } catch { /* bỏ qua */ }
+          });
+        }
+      } else if (typed && /^[\s,;.:!?)\]]$/.test(typed) && !(e.nativeEvent as InputEvent).isComposing) {
+        // Gõ dấu cách / dấu câu sau chữ đầu cụm " " (còn đang mở) hoặc sau ":" → viết hoa chữ đó ngay, không đợi Enter.
+        const fixed = capitalizeNearCaret(val, caret);
         if (fixed !== val) {
           val = fixed;
           const el = e.target;

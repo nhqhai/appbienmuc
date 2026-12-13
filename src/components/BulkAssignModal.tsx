@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { X, Wand2, AlertTriangle, ListChecks, LayoutList } from 'lucide-react';
 import { AppConfig, DocumentItem, SuffixItem } from '../types';
-import { validatePartialDate } from '../utils/textFormatter';
+import { padZero, validatePartialDate } from '../utils/textFormatter';
 
 // ✅ LĂN CHUỘT +/-1 (Shift/Ctrl=±10) cho ô Số năm.
 function attachYearWheel(
@@ -22,10 +22,14 @@ function attachYearWheel(
 
 export interface BulkAssignPayload {
   indexes: number[];
+  /** 'all' = gán toàn bộ danh sách; 'range' = gán chọn lọc (theo khoảng dòng / loại trừ). */
+  scope?: ScopeMode;
   date?: { day: string; month: string };
   year?: string;
   author?: string;
   tplAndSuffix?: { tpl: string; suffix: string };
+  /** Số VB mới theo từng dòng (chỉ số dòng 0-based → số mới). Không ràng buộc thứ tự / trùng — văn bản như công văn vẫn nhảy cóc. */
+  numByIndex?: Record<number, string>;
 }
 
 interface BulkAssignModalProps {
@@ -40,10 +44,13 @@ interface BulkAssignModalProps {
   currentDay: string;
   currentMonth: string;
   onRequestApply: (payload: BulkAssignPayload, summaryText: string) => void;
+  /** Chỉ số (0-based) các dòng đang được tick chọn ở bảng review */
+  selectedIndexes?: number[];
 }
 
-type ScopeMode = 'all' | 'range';
+type ScopeMode = 'all' | 'range' | 'selected';
 type ValueMode = 'current' | 'manual';
+type NumMode = 'start' | 'shift' | 'same';
 
 function parseExcludeList(raw: string): Set<number> {
   const out = new Set<number>();
@@ -78,10 +85,15 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
   currentDay,
   currentMonth,
   onRequestApply,
+  selectedIndexes,
 }) => {
   const totalRows = items.length;
 
-  const [scopeMode, setScopeMode] = useState<ScopeMode>('all');
+  const selectedList = useMemo(
+    () => (selectedIndexes || []).filter((i) => i >= 0 && i < items.length).sort((a, b) => a - b),
+    [selectedIndexes, items.length]
+  );
+  const [scopeMode, setScopeMode] = useState<ScopeMode>(selectedList.length > 0 ? 'selected' : 'all');
   const [rangeFrom, setRangeFrom] = useState('1');
   const [rangeTo, setRangeTo] = useState(String(totalRows || 1));
   const [excludeRaw, setExcludeRaw] = useState('');
@@ -103,6 +115,14 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
   const [tplMode, setTplMode] = useState<ValueMode>('current');
   const [manualTpl, setManualTpl] = useState(config.templates[0] || '');
   const [manualSuffix, setManualSuffix] = useState('');
+
+  // Số văn bản (num_part): đánh lại liên tục từ 1 số / dịch ±k / gán cùng 1 số. KHÔNG bắt buộc tăng dần hay không trùng.
+  const [applyNum, setApplyNum] = useState(false);
+  const [numMode, setNumMode] = useState<NumMode>('start');
+  const [numStart, setNumStart] = useState('');
+  const [numStep, setNumStep] = useState('1');
+  const [numShift, setNumShift] = useState('-1');
+  const [numSame, setNumSame] = useState('');
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -140,6 +160,7 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
     if (scopeMode === 'all') {
       return items.map((_, idx) => idx);
     }
+    if (scopeMode === 'selected') return selectedList;
     const from = parseInt(rangeFrom, 10);
     const to = parseInt(rangeTo, 10);
     if (!from || !to || from > to) return [];
@@ -150,9 +171,40 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
       if (stt >= 1 && stt <= totalRows) result.push(stt - 1);
     }
     return result;
-  }, [scopeMode, rangeFrom, rangeTo, excludeRaw, items, totalRows]);
+  }, [scopeMode, rangeFrom, rangeTo, excludeRaw, items, totalRows, selectedList]);
 
-  const anyFieldSelected = applyDate || applyYear || applyAuthor || applyTpl;
+  const anyFieldSelected = applyDate || applyYear || applyAuthor || applyTpl || applyNum;
+
+  /** Tính số VB mới cho từng dòng đích. Trả về lỗi nếu nhập chưa hợp lệ. */
+  const computeNum = (): { map: Record<number, string>; skipped: number; error?: string } => {
+    const map: Record<number, string> = {};
+    let skipped = 0;
+    if (numMode === 'start') {
+      const st = numStart.trim();
+      if (!/^\d+$/.test(st)) return { map, skipped, error: 'Số bắt đầu phải là số (vd 12).' };
+      const step = parseInt(numStep, 10);
+      if (!step || step < 1) return { map, skipped, error: 'Bước tăng phải là số nguyên ≥ 1.' };
+      const width = Math.max(2, st.length);
+      let n = parseInt(st, 10);
+      for (const idx of targetIndexes) { map[idx] = padZero(n, width); n += step; }
+    } else if (numMode === 'shift') {
+      const k = parseInt(numShift, 10);
+      if (!k || isNaN(k)) return { map, skipped, error: 'Nhập số cần cộng/trừ (vd -1 hoặc 2).' };
+      for (const idx of targetIndexes) {
+        const cur = String(items[idx]?.num_part ?? '').trim();
+        const m = cur.match(/^(\D*)(\d+)(\D*)$/);
+        if (!m) { skipped++; continue; }
+        const v = parseInt(m[2], 10) + k;
+        if (v < 1) return { map, skipped, error: `STT ${idx + 1}: số ${cur} ${k > 0 ? '+' : ''}${k} sẽ nhỏ hơn 1.` };
+        map[idx] = m[1] + padZero(v, m[2].length) + m[3];
+      }
+    } else {
+      const v = numSame.trim();
+      if (!v) return { map, skipped, error: 'Nhập số văn bản cần gán.' };
+      for (const idx of targetIndexes) map[idx] = padZero(v, 2);
+    }
+    return { map, skipped };
+  };
 
   const handleSubmit = () => {
     if (!anyFieldSelected) {
@@ -171,8 +223,26 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
       return;
     }
 
-    const payload: BulkAssignPayload = { indexes: targetIndexes };
+    const payload: BulkAssignPayload = { indexes: targetIndexes, scope: scopeMode };
     const summaryParts: string[] = [];
+
+    if (applyNum) {
+      const r = computeNum();
+      if (r.error) {
+        setErrorMessage(r.error);
+        setTimeout(() => setErrorMessage(null), 5000);
+        return;
+      }
+      const changed = targetIndexes.filter((i) => r.map[i] !== undefined && r.map[i] !== String(items[i]?.num_part ?? '').trim());
+      if (changed.length === 0) {
+        setErrorMessage('Số VB sau khi gán không đổi so với hiện tại — không có gì để gán.');
+        setTimeout(() => setErrorMessage(null), 5000);
+        return;
+      }
+      payload.numByIndex = r.map;
+      const sample = changed.slice(0, 4).map((i) => `STT ${i + 1}: ${items[i].num_part || '(trống)'} → ${r.map[i]}`).join('; ');
+      summaryParts.push(`Số VB (${changed.length} dòng đổi${r.skipped ? `, ${r.skipped} dòng không có số nên bỏ qua` : ''}): ${sample}${changed.length > 4 ? '; …' : ''}`);
+    }
 
     if (applyDate) {
       const day = dateMode === 'current' ? currentDay : manualDay;
@@ -239,7 +309,7 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
     }
     if (applyAuthor) {
       const author = authorMode === 'current' ? currentAuthor : manualAuthor;
-      payload.author = author.trim().toUpperCase();
+      payload.author = author.split('\n').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n');
       summaryParts.push(`Tác giả → "${payload.author}"`);
     }
     if (applyTpl) {
@@ -252,6 +322,8 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
     const scopeText =
       scopeMode === 'all'
         ? `TẤT CẢ ${targetIndexes.length} dòng`
+        : scopeMode === 'selected'
+        ? `${targetIndexes.length} dòng ĐÃ CHỌN`
         : `${targetIndexes.length} dòng (STT ${rangeFrom}–${rangeTo}${
             excludeRaw.trim() ? `, trừ ${excludeRaw.trim()}` : ''
           })`;
@@ -315,6 +387,19 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
               >
                 Theo STT chỉ định
               </button>
+              {selectedList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setScopeMode('selected')}
+                  className={`flex-1 px-3 py-2 text-xs font-bold rounded-lg border transition-colors ${
+                    scopeMode === 'selected'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  Dòng đã chọn ({selectedList.length})
+                </button>
+              )}
             </div>
 
             {scopeMode === 'range' && (
@@ -480,7 +565,7 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
                       onChange={() => setAuthorMode('current')}
                       className="accent-emerald-600"
                     />
-                    Lấy theo Tác giả hiện tại ({currentAuthor || '--'})
+                    Lấy theo Tác giả hiện tại ({(currentAuthor || '--').replace(/\n/g, ' · ')})
                   </label>
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -497,10 +582,66 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
                     type="text"
                     placeholder="Nhập tác giả văn bản..."
                     value={manualAuthor}
-                    onChange={(e) => setManualAuthor(e.target.value.toUpperCase())}
+                    onChange={(e) => setManualAuthor(e.target.value)}
                     className="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md"
                   />
                 )}
+              </div>
+            )}
+          </section>
+
+          {/* Số văn bản */}
+          <section className="border border-slate-200 rounded-lg p-3">
+            <label className="flex items-center gap-2 mb-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={applyNum}
+                onChange={(e) => setApplyNum(e.target.checked)}
+                className="w-4 h-4 accent-emerald-600"
+              />
+              <span className="text-xs font-bold text-slate-800">Số VB (số văn bản)</span>
+              <span className="text-[10px] text-slate-500 font-normal">— không bắt buộc tăng dần hay không trùng</span>
+            </label>
+            {applyNum && (
+              <div className="pl-6 space-y-2 text-xs">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" checked={numMode === 'start'} onChange={() => setNumMode('start')} className="accent-emerald-600" />
+                  Đánh số liên tục từ số
+                  <input
+                    type="text" inputMode="numeric" value={numStart} placeholder="vd 12"
+                    onChange={(e) => { setNumStart(e.target.value.replace(/\D/g, '')); setNumMode('start'); }}
+                    className="w-16 px-2 py-1 border border-slate-300 rounded-md bg-white"
+                  />
+                  bước
+                  <input
+                    type="text" inputMode="numeric" value={numStep}
+                    onChange={(e) => { setNumStep(e.target.value.replace(/\D/g, '')); setNumMode('start'); }}
+                    className="w-10 px-2 py-1 border border-slate-300 rounded-md bg-white"
+                  />
+                  <span className="text-slate-500">(theo thứ tự các dòng đang chọn)</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" checked={numMode === 'shift'} onChange={() => setNumMode('shift')} className="accent-emerald-600" />
+                  Cộng / trừ số hiện có của từng dòng
+                  <input
+                    type="text" value={numShift} placeholder="-1"
+                    onChange={(e) => { setNumShift(e.target.value.replace(/[^\d-]/g, '')); setNumMode('shift'); }}
+                    className="w-14 px-2 py-1 border border-slate-300 rounded-md bg-white"
+                  />
+                  <span className="text-slate-500">(vd -1: 15→14, 16→15; giữ chữ kèm theo như 12a)</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" checked={numMode === 'same'} onChange={() => setNumMode('same')} className="accent-emerald-600" />
+                  Gán cùng một số cho các dòng
+                  <input
+                    type="text" value={numSame} placeholder="vd 25"
+                    onChange={(e) => { setNumSame(e.target.value); setNumMode('same'); }}
+                    className="w-20 px-2 py-1 border border-slate-300 rounded-md bg-white"
+                  />
+                </label>
+                <p className="text-[10px] text-slate-500">
+                  Ký hiệu VB (QĐ-UBND, CV-SLĐTBXH…) đổi ở mục Loại VB bên dưới. Hai mục dùng chung được.
+                </p>
               </div>
             )}
           </section>

@@ -116,6 +116,7 @@ export async function importFromExcel(
     let day = '';
     let month = '';
     let dateStr = '';
+    let dateEnd = '';
 
     const cell3 = row.getCell(3);
     const rawVal3 = cell3.value;
@@ -126,7 +127,11 @@ export async function importFromExcel(
       const year = String(rawVal3.getFullYear());
       dateStr = `${day}/${month}/${year}`;
     } else {
-      dateStr = String(cell3.text || rawVal3 || '').trim();
+      const rawText3 = String(cell3.text || rawVal3 || '').trim();
+      // Ô ngày có 2 dòng: dòng 1 = ngày bắt đầu, dòng 2 = ngày kết thúc
+      const dl = rawText3.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      dateStr = dl[0] || '';
+      if (dl.length > 1) dateEnd = dl[1];
       const dmyMatch = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (dmyMatch) {
         day = dmyMatch[1].padStart(2, '0');
@@ -167,6 +172,7 @@ export async function importFromExcel(
       day,
       month,
       date: dateStr,
+      ...(dateEnd ? { date_end: dateEnd } : {}),
       tpl_part: tplPart,
       fix_part: fixPart,
       name_part: namePart,

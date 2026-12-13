@@ -46,6 +46,17 @@ const MIN_AUTO_TRIALS = 10;
 /** Hiệu chỉnh lại khi số mẫu đổi ≥ 5% (tối thiểu 20 mẫu). */
 const RECALIBRATE_RATIO = 0.05;
 const RECALIBRATE_MIN_DELTA = 20;
+
+// ----- Tín hiệu bổ sung (chủ đề chung + các dòng vừa nhập) -----
+/** Chỉ thử kết hợp khi có đủ mẫu để kiểm thử chéo đáng tin. */
+const BLEND_MIN_SAMPLES = 200;
+/** Số dòng học gần nhất dùng làm tín hiệu "đang nhập lô nào". */
+const RECENT_WINDOW = 8;
+/** Lưới trọng số thử: (chủ đề, dòng gần). Tổng ≤ 0.6 để phép đếm cụm vẫn là chủ đạo. */
+const BLEND_TOPIC_GRID = [0, 0.15, 0.3, 0.45];
+const BLEND_RECENT_GRID = [0, 0.1, 0.2, 0.3];
+/** Chỉ bật tín hiệu bổ sung nếu kiểm thử chéo cho thấy tốt hơn ít nhất chừng này (tỉ lệ số trường hợp, tối thiểu 2 ca). */
+const BLEND_MIN_GAIN_RATIO = 0.003;
 /** Số ứng viên tối đa trả về cho thanh gợi ý. */
 const MAX_CANDIDATES = 8;
 /** Ứng viên ngoài top 2 chỉ được gợi ý nếu chiếm ít nhất chừng này tổng điểm (tránh rối mắt vì ký hiệu "chạy theo"). */
@@ -115,6 +126,8 @@ export interface SuffixPrediction {
   candidates: SuffixCandidate[];
   /** Cụm từ làm căn cứ cho ứng viên đầu. */
   reasons: { phrase: string; count: number }[];
+  /** Tín hiệu bổ sung đã góp phần cho ứng viên đầu (chỉ có khi kiểm thử chéo cho thấy chúng có ích). */
+  signals?: ('topic' | 'recent')[];
 }
 
 export interface PredictContext {
@@ -179,6 +192,17 @@ export function extractGrams(name: string): string[] {
   return [...grams];
 }
 
+/** Từ và cặp từ liền nhau (không lấy số) — đơn vị của mô hình chủ đề. */
+function topicGrams(name: string): string[] {
+  const words = tokenize(name);
+  const out = new Set<string>();
+  words.forEach((w, i) => {
+    if (w.length >= 2) out.add(w);
+    if (i + 1 < words.length) out.add(`${w} ${words[i + 1]}`);
+  });
+  return [...out];
+}
+
 // ============================================================
 // CHỈ MỤC ĐẾM CỤM (một chỉ mục cho mỗi Loại VB)
 // ============================================================
@@ -239,6 +263,10 @@ class TemplateIndex {
   /** trích yếu nguyên văn → (ký hiệu → số mẫu theo năm). */
   private readonly exact = new Map<string, PerCode>();
   private readonly seen = new Set<string>();
+  /** Mô hình chủ đề (Naive Bayes trên từ + cặp từ): ký hiệu → { số văn bản, tổng cụm, đếm từng cụm }. */
+  private readonly topic = new Map<string, { docs: number; tot: number; g: Map<string, number> }>();
+  private readonly topicDf = new Map<string, number>();
+  private topicN = 0;
 
   constructor(samples: LearnedSample[]) {
     for (const s of samples) this.add(s);
@@ -273,9 +301,46 @@ class TemplateIndex {
     this.codeDocs.set(sample.k, (this.codeDocs.get(sample.k) ?? 0) + w);
     bumpYear(yearsOf(nestedPerCode(this.exact, sample.n), sample.k), year, w);
     for (const gram of extractGrams(sample.n)) bumpYear(yearsOf(nestedPerCode(this.grams, gram), sample.k), year, w);
+    // Mô hình chủ đề.
+    let cls = this.topic.get(sample.k);
+    if (!cls) this.topic.set(sample.k, (cls = { docs: 0, tot: 0, g: new Map() }));
+    cls.docs += w;
+    this.topicN += w;
+    for (const g of topicGrams(sample.n)) {
+      cls.g.set(g, (cls.g.get(g) ?? 0) + w);
+      cls.tot += w;
+      this.topicDf.set(g, (this.topicDf.get(g) ?? 0) + w);
+    }
   }
 
-  private isUsable(code: string): boolean {
+  /**
+   * Xác suất theo CHỦ ĐỀ của từng ký hiệu dùng được: cộng bằng chứng của MỌI từ (kể cả từ chưa từng đi cùng cụm nào
+   * với ký hiệu đó), từ hiếm nặng hơn từ chung chung. Khác phép đếm cụm ở chỗ biết "cầu, đường, nhà văn hóa" cùng thuộc một nhóm.
+   */
+  topicProbs(name: string): Map<string, number> {
+    const gs = topicGrams(name);
+    const codes = [...this.topic].filter(([k]) => this.isUsable(k));
+    const out = new Map<string, number>();
+    if (codes.length === 0 || this.topicN <= 0) return out;
+    const V = Math.max(1, this.topicDf.size);
+    const norm = Math.max(1, Math.log(this.topicN) / 2);
+    const sc = codes.map(([, c]) => {
+      let ll = Math.log(Math.max(c.docs, 1e-9) / this.topicN);
+      for (const g of gs) {
+        const idf = Math.log(1 + this.topicN / (1 + (this.topicDf.get(g) ?? 0)));
+        ll += (idf * Math.log(((c.g.get(g) ?? 0) + 0.1) / (c.tot + 0.1 * V))) / norm;
+      }
+      return ll;
+    });
+    const m = Math.max(...sc);
+    const temp = Math.max(4, gs.length) / 4;
+    const ex = sc.map((x) => Math.exp((x - m) / temp));
+    const z = ex.reduce((a, b) => a + b, 0) || 1;
+    codes.forEach(([k], i) => out.set(k, ex[i] / z));
+    return out;
+  }
+
+  isUsable(code: string): boolean {
     return (this.codeDocs.get(code) ?? 0) >= MIN_GROUP_DOCS - 1e-9;
   }
 
@@ -359,6 +424,106 @@ interface Trial {
   inTop3: boolean;
 }
 
+/** Trọng số tín hiệu bổ sung đã chọn cho một Loại VB (0/0 = giữ nguyên cách đếm cụm như cũ). */
+interface BlendWeights {
+  topic: number;
+  recent: number;
+}
+const NO_BLEND: BlendWeights = { topic: 0, recent: 0 };
+
+/** Dữ liệu một lần kiểm thử chéo ở dạng mảng đã chuẩn hoá, để thử nhiều bộ trọng số rất nhanh. */
+interface RawTrial {
+  key: string;
+  codes: string[];
+  /** Xác suất theo từng tín hiệu, cùng thứ tự với `codes`. */
+  pb: Float64Array;
+  pt: Float64Array;
+  pr: Float64Array;
+}
+
+/** Dựng RawTrial từ điểm cụm + xác suất chủ đề + các dòng vừa nhập (cùng công thức với blendRanked). */
+function makeRawTrial(
+  key: string,
+  base: RankedCode[],
+  topic: Map<string, number>,
+  recent: string[],
+  usable: (code: string) => boolean
+): RawTrial {
+  const baseTotal = base.reduce((sum, r) => sum + r.score, 0) || 1;
+  const rec = new Map<string, number>();
+  let recTotal = 0;
+  recent.forEach((code, i) => {
+    if (!usable(code)) return;
+    rec.set(code, (rec.get(code) ?? 0) + (i + 1));
+    recTotal += i + 1;
+  });
+  const codes = [...new Set<string>([...base.map((r) => r.code), ...topic.keys(), ...rec.keys()])];
+  const baseMap = new Map(base.map((r) => [r.code, r.score / baseTotal]));
+  return {
+    key,
+    codes,
+    pb: Float64Array.from(codes, (c) => baseMap.get(c) ?? 0),
+    pt: Float64Array.from(codes, (c) => topic.get(c) ?? 0),
+    pr: Float64Array.from(codes, (c) => (recTotal > 0 ? (rec.get(c) ?? 0) / recTotal : 0)),
+  };
+}
+
+/** Chấm một RawTrial với bộ trọng số `w`: độ tin cậy của ứng viên đầu, đúng ở vị trí 1 / trong 3 đầu. */
+function scoreRawTrial(t: RawTrial, w: BlendWeights): Trial {
+  const wBase = 1 - w.topic - w.recent;
+  let total = 0;
+  let keyScore = 0;
+  const scores = new Float64Array(t.codes.length);
+  for (let i = 0; i < t.codes.length; i++) {
+    const sc = wBase * t.pb[i] + w.topic * t.pt[i] + w.recent * t.pr[i];
+    scores[i] = sc;
+    if (sc > 0) total += sc;
+    if (t.codes[i] === t.key) keyScore = sc;
+  }
+  // Hạng của ký hiệu thật = số ký hiệu có điểm cao hơn (hoà điểm: ký hiệu có mã nhỏ hơn đứng trước, như sortRanked).
+  let ahead = 0;
+  let top = 0;
+  for (let i = 0; i < t.codes.length; i++) {
+    if (scores[i] > top) top = scores[i];
+    if (scores[i] > keyScore || (scores[i] === keyScore && scores[i] > 0 && t.codes[i] !== t.key && t.codes[i].localeCompare(t.key) < 0)) ahead++;
+  }
+  return { confidence: total > 0 ? top / total : 0, correct: keyScore > 0 && ahead === 0, inTop3: keyScore > 0 && ahead < 3 };
+}
+
+/**
+ * Kết hợp: điểm cụm (chuẩn hoá về xác suất) + xác suất chủ đề + tần suất ký hiệu trong các dòng vừa nhập.
+ * Trọng số 0/0 trả lại đúng bảng điểm cũ (không chuẩn hoá lại) nên hành vi cũ được giữ nguyên.
+ */
+function blendRanked(
+  base: RankedCode[],
+  topic: Map<string, number>,
+  recent: string[],
+  usable: (code: string) => boolean,
+  w: BlendWeights
+): RankedCode[] {
+  if (w.topic <= 0 && w.recent <= 0) return base;
+  const baseTotal = base.reduce((sum, r) => sum + r.score, 0) || 1;
+  const rec = new Map<string, number>();
+  let recTotal = 0;
+  recent.forEach((code, i) => {
+    if (!usable(code)) return;
+    rec.set(code, (rec.get(code) ?? 0) + (i + 1));
+    recTotal += i + 1;
+  });
+  const keys = new Set<string>([...base.map((r) => r.code), ...topic.keys(), ...rec.keys()]);
+  const wBase = 1 - w.topic - w.recent;
+  const baseMap = new Map(base.map((r) => [r.code, r.score / baseTotal]));
+  return sortRanked(
+    [...keys].map((code) => ({
+      code,
+      score:
+        wBase * (baseMap.get(code) ?? 0) +
+        w.topic * (topic.get(code) ?? 0) +
+        (recTotal > 0 ? w.recent * ((rec.get(code) ?? 0) / recTotal) : 0),
+    }))
+  ).filter((r) => r.score > 0);
+}
+
 /**
  * Chọn ngưỡng tự điền thấp nhất mà các văn bản có độ tin cậy ≥ ngưỡng vẫn đúng ≥ AUTO_TARGET_PRECISION.
  * Trả Infinity nếu không có ngưỡng nào đạt (khi đó không tự điền, chỉ gợi ý).
@@ -402,7 +567,7 @@ export class SuffixLearner {
   private readonly data: LearnedModelData;
   private readonly indexes = new Map<string, TemplateIndex>();
   /** Ngưỡng tự điền đã hiệu chỉnh cho mỗi Loại VB, kèm số mẫu lúc hiệu chỉnh. */
-  private readonly calibrations = new Map<string, { threshold: number; samples: number }>();
+  private readonly calibrations = new Map<string, { threshold: number; samples: number; blend: BlendWeights }>();
 
   constructor(data: LearnedModelData = createEmptyLearnedData()) {
     this.data = data;
@@ -548,7 +713,15 @@ export class SuffixLearner {
     if (!name) return null;
 
     const index = this.indexFor(template);
-    const { ranked, exact } = index.rank(name, ctx.year);
+    const cal = this.calibrate(template);
+    const base = index.rank(name, ctx.year);
+    const exact = base.exact;
+    if (base.ranked.length === 0) return null;
+    // Tín hiệu bổ sung chỉ chạy khi kiểm thử chéo đã xác nhận chúng có ích (blend ≠ 0/0) và trích yếu không trùng nguyên văn.
+    const useBlend = !exact && (cal.blend.topic > 0 || cal.blend.recent > 0);
+    const topic = useBlend && cal.blend.topic > 0 ? index.topicProbs(name) : new Map<string, number>();
+    const recent = useBlend ? this.recentCodes(template) : [];
+    const ranked = useBlend ? blendRanked(base.ranked, topic, recent, (c) => index.isUsable(c), cal.blend) : base.ranked;
     if (ranked.length === 0) return null;
 
     const total = ranked.reduce((sum, r) => sum + r.score, 0);
@@ -564,60 +737,119 @@ export class SuffixLearner {
     return {
       code: resolved[0].code,
       confidence,
-      autoApply: topIsInCatalog && confidence >= this.autoThreshold(template),
+      autoApply: topIsInCatalog && confidence >= cal.threshold,
       exact,
       candidates: selectCandidates(resolved, total).map((r) => ({ code: r.code, share: r.score / total })),
       reasons: exact ? [] : index.explain(name, resolved[0].key, ctx.year),
+      ...(useBlend ? { signals: signalsFor(resolved[0].key, topic, recent, cal.blend) } : {}),
     };
   }
 
-  /** Kiểm thử chéo "bỏ từng dòng": với mỗi văn bản, giấu nó đi, đoán lại rồi đối chiếu ký hiệu thật. */
-  private leaveOneOut(template: string): Trial[] {
+  /** Các ký hiệu của những dòng học gần nhất (cũ → mới) — tín hiệu "đang nhập lô nào". */
+  private recentCodes(template: string): string[] {
     const samples = this.data.templates[template]?.samples ?? [];
-    const index = this.indexFor(template);
-    const trials: Trial[] = [];
-    for (const sample of samples) {
-      // Ký hiệu quá ít mẫu bị bỏ qua khi dự đoán thật, nên không đưa vào kiểm thử.
-      if (index.docsOf(sample.k) < MIN_GROUP_DOCS + 1) continue;
-      index.detach(sample);
-      const { ranked } = index.rank(sample.n, sample.y);
-      index.restore(sample);
-      trials.push({
-        confidence: confidenceOf(ranked),
-        correct: ranked[0]?.code === sample.k,
-        inTop3: ranked.slice(0, 3).some((r) => r.code === sample.k),
-      });
-    }
-    return trials;
+    return samples.slice(-RECENT_WINDOW).map((s) => s.k);
   }
 
-  /** Ngưỡng tự điền hiện hành của một Loại VB (tự hiệu chỉnh lại khi dữ liệu đổi đáng kể). */
-  autoThreshold(template: string): number {
+  /** Kiểm thử chéo "bỏ từng dòng": giấu từng văn bản đi, chấm bằng các tín hiệu rồi để bước sau đối chiếu ký hiệu thật. */
+  private rawTrials(template: string): RawTrial[] {
+    const samples = this.data.templates[template]?.samples ?? [];
+    const index = this.indexFor(template);
+    const pending: { key: string; ranked: RankedCode[]; topic: Map<string, number>; recent: string[] }[] = [];
+    samples.forEach((sample, i) => {
+      // Ký hiệu quá ít mẫu bị bỏ qua khi dự đoán thật, nên không đưa vào kiểm thử.
+      if (index.docsOf(sample.k) < MIN_GROUP_DOCS + 1) return;
+      index.detach(sample);
+      const { ranked } = index.rank(sample.n, sample.y);
+      const topic = samples.length >= BLEND_MIN_SAMPLES ? index.topicProbs(sample.n) : new Map<string, number>();
+      index.restore(sample);
+      pending.push({ key: sample.k, ranked, topic, recent: samples.slice(Math.max(0, i - RECENT_WINDOW), i).map((s) => s.k) });
+    });
+    // Dựng sau khi đã trả mọi mẫu về chỉ mục để isUsable phản ánh dữ liệu đầy đủ.
+    return pending.map((p) => makeRawTrial(p.key, p.ranked, p.topic, p.recent, (c) => index.isUsable(c)));
+  }
+
+  /**
+   * Hiệu chỉnh một Loại VB: chọn ngưỡng tự điền VÀ trọng số tín hiệu bổ sung bằng kiểm thử chéo.
+   * Tín hiệu bổ sung chỉ được bật khi KHÔNG làm kém đi so với cách đếm cụm hiện tại ở cả ba chỉ số
+   * (đúng ở gợi ý đầu, đúng trong 3 gợi ý đầu, số văn bản tự điền được) và tốt hơn rõ rệt ở ít nhất một chỉ số.
+   * Không đạt thì dùng 0/0 = đúng như phiên bản trước.
+   */
+  private computeCalibration(template: string): { threshold: number; blend: BlendWeights; trials: Trial[] } {
+    const raw = this.rawTrials(template);
+    const run = (w: BlendWeights) => {
+      const trials: Trial[] = raw.map((t) => scoreRawTrial(t, w));
+      const threshold = pickAutoThreshold(trials);
+      const auto = Number.isFinite(threshold) ? trials.filter((t) => t.confidence >= threshold).length : 0;
+      const top1 = trials.filter((t) => t.correct).length;
+      const top3 = trials.filter((t) => t.inTop3).length;
+      return { trials, threshold, auto, top1, top3 };
+    };
+    const base = run(NO_BLEND);
+    let best = { ...base, blend: NO_BLEND };
+    if (raw.length >= BLEND_MIN_SAMPLES) {
+      const need = Math.max(2, Math.ceil(raw.length * BLEND_MIN_GAIN_RATIO));
+      let bestGain = need - 1;
+      for (const wt of BLEND_TOPIC_GRID) {
+        for (const wr of BLEND_RECENT_GRID) {
+          if ((wt === 0 && wr === 0) || wt + wr > 0.6 + 1e-9) continue;
+          const r = run({ topic: wt, recent: wr });
+          if (r.top1 < base.top1 || r.top3 < base.top3 || r.auto < base.auto) continue;
+          const gain = r.top1 - base.top1 + (r.top3 - base.top3) + (r.auto - base.auto);
+          if (gain > bestGain) {
+            bestGain = gain;
+            best = { ...r, blend: { topic: wt, recent: wr } };
+          }
+        }
+      }
+    }
+    return { threshold: best.threshold, blend: best.blend, trials: best.trials };
+  }
+
+  /** Ngưỡng tự điền + trọng số tín hiệu của một Loại VB (tự hiệu chỉnh lại khi dữ liệu đổi đáng kể). */
+  private calibrate(template: string): { threshold: number; blend: BlendWeights } {
     const samples = this.sampleCount(template);
     const cached = this.calibrations.get(template);
     const staleBy = Math.max(RECALIBRATE_MIN_DELTA, Math.ceil((cached?.samples ?? 0) * RECALIBRATE_RATIO));
-    if (cached && Math.abs(samples - cached.samples) < staleBy) return cached.threshold;
+    if (cached && Math.abs(samples - cached.samples) < staleBy) return cached;
 
-    const threshold = pickAutoThreshold(this.leaveOneOut(template));
-    this.calibrations.set(template, { threshold, samples });
-    return threshold;
+    const { threshold, blend } = this.computeCalibration(template);
+    const entry = { threshold, blend, samples };
+    this.calibrations.set(template, entry);
+    return entry;
   }
 
-  /** Độ chính xác thực của dữ liệu đang có, theo đúng ngưỡng tự điền đang dùng. */
-  evaluate(template: string): EvaluationResult {
-    const trials = this.leaveOneOut(template);
-    // Ngưỡng tính từ chính các lần thử này (không dùng bản cache) để số liệu hiển thị luôn nhất quán.
-    const autoThreshold = pickAutoThreshold(trials);
-    this.calibrations.set(template, { threshold: autoThreshold, samples: this.sampleCount(template) });
+  /** Ngưỡng tự điền hiện hành của một Loại VB. */
+  autoThreshold(template: string): number {
+    return this.calibrate(template).threshold;
+  }
 
-    const auto = trials.filter((t) => t.confidence >= autoThreshold);
+  /** Trọng số tín hiệu bổ sung đang dùng (0/0 = chỉ đếm cụm như cũ) — để hiển thị / kiểm thử. */
+  blendWeights(template: string): { topic: number; recent: number } {
+    return this.calibrate(template).blend;
+  }
+
+  /** Độ chính xác thực của dữ liệu đang có, theo đúng ngưỡng tự điền và tín hiệu đang dùng. */
+  evaluate(template: string): EvaluationResult {
+    const { threshold, blend, trials } = this.computeCalibration(template);
+    this.calibrations.set(template, { threshold, blend, samples: this.sampleCount(template) });
+
+    const auto = trials.filter((t) => t.confidence >= threshold);
     return {
       total: trials.length,
       top1Correct: trials.filter((t) => t.correct).length,
       top3Correct: trials.filter((t) => t.inTop3).length,
       autoApplied: auto.length,
       autoCorrect: auto.filter((t) => t.correct).length,
-      autoThreshold,
+      autoThreshold: threshold,
     };
   }
+}
+
+/** Tín hiệu bổ sung nào đã góp phần cho ứng viên đầu (để hiển thị cho người dùng thấy). */
+function signalsFor(code: string, topic: Map<string, number>, recent: string[], w: BlendWeights): ('topic' | 'recent')[] {
+  const out: ('topic' | 'recent')[] = [];
+  if (w.topic > 0 && (topic.get(code) ?? 0) >= 0.5) out.push('topic');
+  if (w.recent > 0 && recent.filter((c) => c === code).length >= 2) out.push('recent');
+  return out;
 }

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Scroll, Crown, RotateCcw, FolderPlus, Download, Upload, ShieldCheck } from 'lucide-react';
+import { Scroll, Crown, RotateCcw, FolderPlus, Download, Upload, ShieldCheck, Printer, SpellCheck, Replace } from 'lucide-react';
 import { ThemePicker } from './ThemePicker';
+import { ProfileBar, ProfileBarActions } from './ProfileBar';
 
 const APP_VERSION = 'Version 1.0';
 
@@ -11,6 +12,11 @@ interface HeaderProps {
   onOpenExport: () => void;
   onImportClick: () => void;
   onOpenBackup: () => void;
+  onPrintFiles: () => void;
+  onOpenSpell: () => void;
+  onOpenFind?: () => void;
+  /** Bộ học cha (Tác giả) + bộ học con (Phòng ban) — chọn / thêm / sửa / xoá ngay trên đầu trang. */
+  profileActions: ProfileBarActions;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -20,6 +26,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenExport,
   onImportClick,
   onOpenBackup,
+  onPrintFiles,
+  onOpenSpell,
+  onOpenFind,
+  profileActions,
 }) => {
   return (
     <header className="app-header bg-chrome-900 text-white border-b-[3px] border-indigo-500 shadow-sm no-print">
@@ -65,6 +75,33 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           <button
+            onClick={onPrintFiles}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
+            title="Chọn file Excel đã lưu (ở thư mục nào cũng được) và in luôn, không cần mở Excel"
+          >
+            <Printer className="w-3.5 h-3.5 text-emerald-300" />
+            <span>In file</span>
+          </button>
+
+          <button
+            onClick={onOpenFind}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
+            title="Tìm và thay thế chữ hàng loạt (Ctrl + H)"
+          >
+            <Replace className="w-3.5 h-3.5 text-amber-300" />
+            <span>Tìm &amp; thay</span>
+          </button>
+
+          <button
+            onClick={onOpenSpell}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
+            title="Xem/quản lý những gì app đã học về chính tả, nhập/xuất bộ học chính tả"
+          >
+            <SpellCheck className="w-3.5 h-3.5 text-sky-300" />
+            <span>Chính tả</span>
+          </button>
+
+          <button
             onClick={onNextDossier}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
           >
@@ -95,6 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         </div>
       </div>
+      <ProfileBar actions={profileActions} />
     </header>
   );
 };

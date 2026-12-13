@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { Scroll, TagIcon, Plus } from 'lucide-react';
 import { DossierInfo, AppConfig, SuffixItem } from '../types';
 import { NumPadPopover, insertAtCursor } from './NumPadPopover';
@@ -73,6 +73,8 @@ interface DossierConfigCardProps {
   config: AppConfig;
   onChange: (updated: Partial<DossierInfo>) => void;
   onOpenSuffixManager: () => void;
+  /** Gõ nhanh ký hiệu mới ngay ở ô ngoài: thêm vào danh mục của bộ học đang chọn (đúng Loại VB) và chọn luôn. */
+  onQuickAddSuffix?: (code: string, templateRef: string) => void;
   authorHistory?: string[];
   onLearnAuthor?: (author: string) => void;
   yearHistory?: string[];
@@ -90,6 +92,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   config,
   onChange,
   onOpenSuffixManager,
+  onQuickAddSuffix,
   authorHistory = [],
   onLearnAuthor,
   yearHistory = [],
@@ -193,7 +196,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   }, []);
 
   // Bôi đen phần gợi ý của tác giả
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (authorSuggestionLen <= 0) return;
     const input = authorRef.current;
     if (!input) return;
@@ -202,7 +205,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   }, [dossier.author_default, authorSuggestionLen]);
 
   // Bôi đen phần gợi ý của năm
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (yearSuggestionLen <= 0) return;
     const input = yearRef.current;
     if (!input) return;
@@ -211,7 +214,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   }, [dossier.year, yearSuggestionLen]);
 
   // Bôi đen phần gợi ý của tên hồ sơ
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (docNameSuggestionLen <= 0) return;
     const input = docNameRef.current;
     if (!input) return;
@@ -219,6 +222,20 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     const typedLen = currentVal.length - docNameSuggestionLen;
     input.setSelectionRange(typedLen, currentVal.length, 'backward');
   }, [dossier.docName, docNameSuggestionLen]);
+
+  // ✅ Phần gợi ý đang hiển thị (bôi đen) của từng ô. Nếu ký tự mới bị chèn vào GIỮA phần đã gõ và phần gợi ý
+  // (do phần gợi ý chưa kịp được bôi đen / mất vùng chọn) thì bỏ phần gợi ý cũ đi, tránh "118"+"9" → "1189".
+  const authorTailRef = useRef('');
+  const yearTailRef = useRef('');
+  const docNameTailRef = useRef('');
+  const dropStaleTail = (el: HTMLInputElement, val: string, tailRef: React.MutableRefObject<string>): string => {
+    const tail = tailRef.current;
+    tailRef.current = '';
+    if (tail && val.length > tail.length && val.endsWith(tail) && el.selectionStart === val.length - tail.length) {
+      return val.slice(0, val.length - tail.length);
+    }
+    return val;
+  };
 
   // Tìm gợi ý tác giả
   const computeAuthorSuggestion = useCallback((typedValue: string) => {
@@ -240,6 +257,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     if (authorValueRef.current !== val) return;
     if (match) {
       const suggestPart = match.slice(val.length);
+      authorTailRef.current = suggestPart;
       onChange({ author_default: val + suggestPart });
       setAuthorSuggestionLen(suggestPart.length);
     } else {
@@ -266,6 +284,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     if (yearValueRef.current !== val) return;
     if (match) {
       const suggestPart = match.slice(val.length);
+      yearTailRef.current = suggestPart;
       onChange({ year: val + suggestPart });
       setYearSuggestionLen(suggestPart.length);
     } else {
@@ -292,6 +311,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     if (docNameValueRef.current !== val) return;
     if (match) {
       const suggestPart = match.slice(val.length);
+      docNameTailRef.current = suggestPart;
       onChange({ docName: val + suggestPart });
       setDocNameSuggestionLen(suggestPart.length);
     } else {
@@ -301,7 +321,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
   // ===== Handlers cho ô Tác giả =====
   const handleAuthorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+    const val = dropStaleTail(e.target, e.target.value, authorTailRef);
     setAuthorSuggestionLen(0);
     onChange({ author_default: val });
 
@@ -379,7 +399,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
   // ===== Handlers cho ô Số năm =====
   const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/\D/g, '').slice(0, 4);
+    const val = dropStaleTail(e.target, e.target.value, yearTailRef).replace(/\D/g, '').slice(0, 4);
     setYearSuggestionLen(0);
     onChange({ year: val });
 
@@ -465,10 +485,23 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   };
 
   // ===== ✅ Handlers cho ô Tên hồ sơ (MỚI) =====
+  /**
+   * Tên hồ sơ đặt theo dạng "năm.số hồ sơ" (vd "20.638" hoặc "2020.638") → tự điền ô Số năm (2020) và ô Số hồ sơ (638).
+   * Chỉ điền khi tên đúng dạng đó; các ô vẫn sửa tay được bình thường (chỉ điền lại khi bạn gõ/chốt lại Tên hồ sơ).
+   */
+  const parseDocNameParts = (name: string): { year: string; hoso: string } | null => {
+    const m = name.match(/^\s*(\d{4}|\d{2})\s*[.\-_/]\s*(\d+[A-Za-z]?)(?![\p{L}\p{N}])/u);
+    if (!m) return null;
+    let year = m[1];
+    if (year.length === 2) year = (parseInt(year, 10) <= 30 ? '20' : '19') + year; // "20" → 2020, "95" → 1995
+    return { year, hoso: m[2] };
+  };
+
   const handleDocNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+    const val = dropStaleTail(e.target, e.target.value, docNameTailRef);
     setDocNameSuggestionLen(0);
-    onChange({ docName: val });
+    const parts = parseDocNameParts(val);
+    onChange(parts ? { docName: val, year: parts.year, hoso: parts.hoso } : { docName: val });
 
     // ✅ Chỉ bật lại gợi ý khi người dùng GÕ THÊM ký tự (insert).
     // Xoá bớt (deleteContentBackward/Forward) thì giữ nguyên trạng thái ngưng.
@@ -499,6 +532,8 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       const input = e.currentTarget;
       const endPos = input.value.length;
       requestAnimationFrame(() => input.setSelectionRange(endPos, endPos));
+      const acceptedTab = parseDocNameParts(input.value);
+      if (acceptedTab) onChange({ year: acceptedTab.year, hoso: acceptedTab.hoso });
       if (onLearnDocName && input.value.trim()) onLearnDocName(input.value.trim());
       return;
     }
@@ -525,6 +560,8 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     if (e.key === 'Enter' && docNameSuggestionLen > 0) {
       e.preventDefault();
       setDocNameSuggestionLen(0);
+      const acceptedEnter = parseDocNameParts(dossier.docName || '');
+      if (acceptedEnter) onChange({ year: acceptedEnter.year, hoso: acceptedEnter.hoso });
       if (onLearnDocName && (dossier.docName || '').trim()) {
         onLearnDocName((dossier.docName || '').trim());
       }
@@ -548,7 +585,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
   // ===== Suffix mapping (giữ nguyên) =====
   useEffect(() => {
-    const currentTpl = dossier.tpl_part || '';
+    const currentTpl = dossier.no_tpl ? '' : (dossier.tpl_part || '');
     const tplChanged = currentTpl !== prevTplRef.current;
     prevTplRef.current = currentTpl;
 
@@ -595,7 +632,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       onChange({ suffix_default: targetSuffix });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dossier.tpl_part, config.suffixItems]);
+  }, [dossier.tpl_part, dossier.no_tpl, config.suffixItems]);
 
   useEffect(() => {
     if (dossier.tpl_part && dossier.suffix_default) {
@@ -605,7 +642,9 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
   const handleTplSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     // Thứ tự danh mục do người dùng tự sắp xếp trong khung quản lý — KHÔNG tự đổi.
-    onChange({ tpl_part: e.target.value });
+    // Giá trị rỗng = "Không có loại văn bản" (giữ nguyên tpl_part cũ để lần sau chọn lại cho nhanh)
+    if (e.target.value === '') onChange({ no_tpl: true });
+    else onChange({ tpl_part: e.target.value, no_tpl: false });
   };
 
   const handleSuffixChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -613,11 +652,33 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     onChange({ suffix_default: e.target.value });
   };
 
-  const availableSuffixes: SuffixItem[] = (dossier.tpl_part
-    ? config.suffixItems.filter((it) => it.templateRef === dossier.tpl_part)
+  const effectiveTpl = dossier.no_tpl ? '' : dossier.tpl_part;
+  const availableSuffixes: SuffixItem[] = (effectiveTpl
+    ? config.suffixItems.filter((it) => it.templateRef === effectiveTpl)
     : []);
 
-  const hasNoSuffixForTpl = dossier.tpl_part && availableSuffixes.length === 0;
+  const hasNoSuffixForTpl = effectiveTpl && availableSuffixes.length === 0;
+
+  // ===== Gõ nhanh ký hiệu ngay tại đây (Enter): có rồi thì chọn, chưa có thì thêm vào bộ học + chọn luôn =====
+  const [quickSuffix, setQuickSuffix] = useState('');
+  const suffixKey = (c: string) => c.trim().replace(/^[\s/-]+/, '').replace(/\.+$/, '').replace(/\s*-\s*/g, '-').toLowerCase();
+  const commitQuickSuffix = () => {
+    const raw = quickSuffix.trim();
+    if (!raw || !effectiveTpl) return;
+    const k = suffixKey(raw);
+    if (!k) return;
+    const exist = availableSuffixes.find((x) => suffixKey(x.code) === k);
+    suffixManuallyEditedRef.current = true;
+    if (exist) {
+      onChange({ suffix_default: exist.code });
+    } else if (onQuickAddSuffix) {
+      // Gõ toàn chữ thường (vd "qđ-ubnd") → viết hoa; có chữ hoa/thường lẫn (vd "TTr-VP") → giữ nguyên như bạn gõ
+      const body = raw.replace(/^[\s/-]+/, '').replace(/[\s.]+$/, '');
+      const fixed = body === body.toLowerCase() ? body.toUpperCase() : body;
+      onQuickAddSuffix('/' + fixed, effectiveTpl);
+    }
+    setQuickSuffix('');
+  };
 
   // ✅ LĂN CHUỘT chọn nhanh "Loại văn bản": lăn lên = mục trước, lăn xuống =
   // mục sau, lặp vòng (cuối danh sách lăn xuống -> về đầu, và ngược lại).
@@ -635,7 +696,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       : list[0];
     const curIdx = list.indexOf(current);
     const nextIdx = (curIdx + step + list.length) % list.length;
-    onChange({ tpl_part: list[nextIdx] });
+    onChange({ tpl_part: list[nextIdx], no_tpl: false });
   }, [onChange]);
 
   useEffect(() => {
@@ -788,7 +849,7 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
             />
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-1">
               <label className="block text-[11px] font-bold text-slate-700">
                 Tác giả văn bản:
@@ -825,6 +886,24 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
           <div className="lg:col-span-2">
             <div className="flex items-center justify-between mb-1">
               <label className="block text-[11px] font-bold text-slate-700">
+                Phòng ban:
+              </label>
+            </div>
+            <input
+              id="input-default-author-dept"
+              type="text"
+              value={dossier.author_dept_default || ''}
+              onChange={(e) => onChange({ author_dept_default: e.target.value })}
+              onFocus={(e) => selectAllIfKeyboardFocus(e.target)}
+              className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Văn phòng..."
+              spellCheck={false}
+            />
+          </div>
+
+          <div className="lg:col-span-2">
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-[11px] font-bold text-slate-700">
                 Loại văn bản:
               </label>
               {onOpenTemplates && (
@@ -842,11 +921,12 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
             <select
               id="select-doc-template"
               ref={templateSelectRef}
-              value={(dossier.tpl_part && config.templates.includes(dossier.tpl_part)) ? dossier.tpl_part : (config.templates[0] || '')}
+              value={dossier.no_tpl ? '' : ((dossier.tpl_part && config.templates.includes(dossier.tpl_part)) ? dossier.tpl_part : (config.templates[0] || ''))}
               onChange={handleTplSelectChange}
               className="w-full px-2 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 cursor-pointer"
               title="Lăn chuột để chọn nhanh"
             >
+              <option value="">— Không có Loại VB —</option>
               {config.templates.map((tpl, i) => (
                 <option key={i} value={tpl}>
                   {tpl}
@@ -898,10 +978,26 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
                 </>
               )}
             </select>
+            <input
+              id="input-quick-suffix"
+              type="text"
+              list="datalist-quick-suffix"
+              value={quickSuffix}
+              onChange={(e) => setQuickSuffix(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitQuickSuffix(); } else if (e.key === 'Escape') setQuickSuffix(''); }}
+              disabled={!effectiveTpl}
+              placeholder={effectiveTpl ? '+ gõ ký hiệu rồi Enter (vd QĐ-UBND)' : 'Chọn Loại VB trước'}
+              autoComplete="off"
+              className="mt-1 w-full px-2 py-1 text-[11px] rounded-md border border-dashed border-indigo-300 bg-indigo-50/40 text-slate-800 placeholder:text-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400 disabled:opacity-50"
+              title="Ký hiệu đã có thì chọn luôn, chưa có thì thêm vào bộ học đang chọn (đúng Loại VB) và dùng ngay"
+            />
+            <datalist id="datalist-quick-suffix">
+              {availableSuffixes.map((x, i) => (<option key={i} value={x.code} />))}
+            </datalist>
             {hasNoSuffixForTpl && (
               <p className="text-[9px] text-amber-700 mt-0.5 flex items-center gap-1 leading-tight">
                 <TagIcon className="w-2.5 h-2.5" />
-                Chưa có ký hiệu — bấm "+ Ký hiệu VB"
+                Chưa có ký hiệu — gõ vào ô trên rồi Enter
               </p>
             )}
           </div>

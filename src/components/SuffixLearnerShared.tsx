@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trash2, FolderPlus, Pencil } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { AppConfig } from '../types';
 import { SuffixLearner } from '../utils/suffixLearner';
 import { LearnerProfile } from '../utils/suffixLearnerStorage';
@@ -21,8 +21,9 @@ export interface LearnerProfileActions {
   profiles: LearnerProfile[];
   activeId: string;
   onSwitch: (id: string) => void;
-  onCreate: (name: string) => void;
+  onCreate: (name: string, parentId?: string) => void;
   onRename: (id: string, name: string) => void;
+  onMove: (id: string, parentId: string | undefined) => void;
   onRemove: (id: string) => void;
 }
 
@@ -51,71 +52,18 @@ interface ProfileSectionProps {
   primaryCls: string;
 }
 
-export const LearnerProfileSection: React.FC<ProfileSectionProps> = ({ profileActions, onProfileChanged, primaryCls }) => {
-  const [newName, setNewName] = useState<string | null>(null);
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
+export const LearnerProfileSection: React.FC<ProfileSectionProps> = ({ profileActions }) => {
   const { profiles, activeId } = profileActions;
-
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const active = byId.get(activeId);
+  let root = active;
+  for (let i = 0; root?.parentId && i < 20; i++) root = byId.get(root.parentId) ?? root;
   return (
-    <section className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="font-semibold text-xs">Bộ học (theo cơ sở):</label>
-        <select
-          value={activeId}
-          onChange={(e) => {
-            profileActions.onSwitch(e.target.value);
-            setConfirmRemove(false);
-            onProfileChanged?.();
-          }}
-          className={LEARNER_INPUT_CLS}
-        >
-          {profiles.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-        {newName === null ? (
-          <button onClick={() => setNewName('')} className={OUTLINE_BTN}>
-            <FolderPlus className="w-3.5 h-3.5" /> Tạo bộ học mới
-          </button>
-        ) : (
-          <>
-            <input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tên cơ sở / đơn vị" className={`${LEARNER_INPUT_CLS} w-48`} />
-            <button
-              onClick={() => {
-                profileActions.onCreate(newName);
-                setNewName(null);
-                onProfileChanged?.();
-              }}
-              className={`${LEARNER_BTN_CLS} ${primaryCls}`}
-            >
-              Tạo
-            </button>
-            <button onClick={() => setNewName(null)} className={GHOST_BTN}>Huỷ</button>
-          </>
-        )}
-        {renaming === null ? (
-          <button onClick={() => setRenaming(profiles.find((p) => p.id === activeId)?.name ?? '')} className={OUTLINE_BTN}>
-            <Pencil className="w-3.5 h-3.5" /> Đổi tên
-          </button>
-        ) : (
-          <>
-            <input autoFocus value={renaming} onChange={(e) => setRenaming(e.target.value)} className={`${LEARNER_INPUT_CLS} w-48`} />
-            <button onClick={() => { profileActions.onRename(activeId, renaming); setRenaming(null); }} className={`${LEARNER_BTN_CLS} ${primaryCls}`}>Lưu</button>
-            <button onClick={() => setRenaming(null)} className={GHOST_BTN}>Huỷ</button>
-          </>
-        )}
-        {profiles.length > 1 &&
-          (confirmRemove ? (
-            <>
-              <span className="text-xs text-red-600 font-semibold">Xoá bộ học này và toàn bộ dữ liệu của nó?</span>
-              <button onClick={() => { profileActions.onRemove(activeId); setConfirmRemove(false); }} className={DANGER_BTN}>Xoá</button>
-              <button onClick={() => setConfirmRemove(false)} className={GHOST_BTN}>Huỷ</button>
-            </>
-          ) : (
-            <button onClick={() => setConfirmRemove(true)} className={DANGER_GHOST_BTN}><Trash2 className="w-3.5 h-3.5" /> Xoá bộ này</button>
-          ))}
-      </div>
+    <section className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+      <span className="font-semibold">Bộ học đang dùng:</span>{' '}
+      <b>{root?.name}</b>
+      {active && root && active.id !== root.id && <> <span className="text-slate-400">›</span> <b>{active.name}</b></>}
+      <span className="text-slate-500"> — đổi / thêm / sửa / xoá bộ học ở thanh "Bộ học" trên đầu trang.</span>
     </section>
   );
 };
