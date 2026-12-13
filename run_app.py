@@ -25,7 +25,7 @@ import threading
 import mimetypes
 import http.server
 
-APP_TITLE = "Phần mềm tạo biên mục"
+APP_TITLE = "Phần mềm tạo biên mục - Mini"
 FIXED_PORT = 47895           # Giữ nguyên cổng => giữ nguyên "địa chỉ gốc" => giữ dữ liệu giữa các lần mở.
 DATA_DIRNAME = "App_Tao_Bien_Muc"
 

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Trash2, Edit2, Check, Search, BookOpen, Download, Upload, Eraser } from 'lucide-react';
 import { DictSpacing, NO_SPACING, dictValueText, encodeDictValue, parseDictValue } from '../utils/dictSpacing';
+import { MINI } from '../miniMode';
 import { SpacingToggles, SpacingBadges } from './SpacingToggles';
 
 /**
@@ -116,6 +117,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
   const clash = (key: string, scope: DictScope, ignore?: Row): 'write' | 'speech' | null => {
     for (const side of ['write', 'speech'] as const) {
       if (!scopeHas(scope, side)) continue;
+      if (MINI && side === 'speech') continue; // mục chỉ-Nói bị ẩn trong bản mini, không tính là trùng
       if (ignore && scopeHas(ignore.scope, side) && ignore.key === key) continue;
       if (key in (side === 'write' ? w : s)) return side;
     }
@@ -146,7 +148,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
     put(nw, ns, k, v, scope);
     commit(nw, ns);
     setNewKey(''); setNewVal(''); setNewSpacing(NO_SPACING); setNewDelete(false);
-    onShowToast?.('success', `Đã lưu (${SCOPE_LABEL[scope]}): "${k}" → ${v === '' ? 'xoá' : `"${text}"`}`, 'Từ điển');
+    onShowToast?.('success', `Đã lưu: "${k}" → ${v === '' ? 'xoá' : `"${text}"`}`, 'Từ điển');
   };
 
   const removeRow = (r: Row, nw: Record<string, string>, ns: Record<string, string>) => {
@@ -186,11 +188,12 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
     put(nw, ns, k, v, scope);
     setEditingId(null);
     commit(nw, ns);
-    onShowToast?.('success', `Đã cập nhật (${SCOPE_LABEL[scope]}): "${k}" → ${v === '' ? 'xoá' : `"${dictValueText(v)}"`}`, 'Từ điển');
+    onShowToast?.('success', `Đã cập nhật: "${k}" → ${v === '' ? 'xoá' : `"${dictValueText(v)}"`}`, 'Từ điển');
   };
 
   const q = searchTerm.trim().toLowerCase();
   const filtered = rows.filter((r) => {
+    if (MINI && r.scope === 'speech') return false; // bản mini: không có giọng nói
     if (filterScope !== 'all' && r.scope !== filterScope) return false;
     if (!q) return true;
     return r.key.includes(q) || dictValueText(r.value).toLowerCase().includes(q) || (r.value === '' && 'xoá'.includes(q));
@@ -226,7 +229,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-base text-white">Từ Điển</h3>
-              <p className="text-xs text-violet-100/90">Một danh sách chung — mỗi mục ghi rõ dùng cho Nói / Viết / Cả hai</p>
+              <p className="text-xs text-violet-100/90">{MINI ? 'Gõ cụm ở cột trái + dấu cách thì tự đổi thành cụm ở cột phải' : 'Một danh sách chung — mỗi mục ghi rõ dùng cho Nói / Viết / Cả hai'}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors">
@@ -234,6 +237,9 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
           </button>
         </div>
 
+        {MINI ? (
+          <div className="px-4 py-2 bg-violet-50 border-b border-violet-200 text-xs text-violet-700">📚 <b>{filtered.length}</b> mục</div>
+        ) : (
         <div className="px-4 py-2.5 bg-violet-50 border-b border-violet-200 text-xs text-violet-900 leading-relaxed">
           <b className="text-emerald-700">Nói</b>: áp dụng khi đọc qua Micro. <b className="text-indigo-700">Viết</b>: áp dụng khi gõ cụm + Space. <b className="text-violet-700">Cả hai</b>: dùng cho cả hai.
           Bấm <b className="text-rose-600">Xoá từ</b> thì từ đó bị xoá hẳn khi nói (chỉ dùng cho Nói).
@@ -242,6 +248,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
             📚 <b>{rows.length}</b> mục — Cả hai: <b>{count('both')}</b> · Nói: <b>{count('speech')}</b> · Viết: <b>{count('write')}</b>
           </span>
         </div>
+        )}
 
         <div className="px-4 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center gap-2">
           <button onClick={onExport} className="px-3 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors">
@@ -256,17 +263,18 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
         <div className="p-4 bg-violet-50/50 border-b border-violet-200">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
             <div className="sm:col-span-5">
-              <label className="block text-[11px] font-semibold mb-1 text-violet-900">Cụm gõ vào / nghe sai:</label>
+              <label className="block text-[11px] font-semibold mb-1 text-violet-900">Cụm gõ vào{MINI ? "" : " / nghe sai"}:</label>
               <input
                 type="text" value={newKey} onChange={(e) => setNewKey(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-                placeholder="Cụm cần gõ / nghe sai..."
+                placeholder={MINI ? "Cụm cần gõ..." : "Cụm cần gõ / nghe sai..."}
                 className="w-full px-3 py-2 text-sm bg-white rounded-lg font-mono text-rose-900 border border-violet-300 focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <div className="sm:col-span-5">
               <div className="flex items-center justify-between mb-1 gap-2">
                 <label className="block text-[11px] font-semibold text-violet-900">Cụm thay thế</label>
+                {!MINI && (
                 <button
                   type="button" onClick={() => setNewDelete((d) => !d)}
                   title="Bật: từ ở ô bên trái sẽ bị xoá hẳn khi nói, không thay bằng gì (chỉ cho Nói)"
@@ -274,6 +282,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
                 >
                   <Eraser className="w-3 h-3" />Xoá từ
                 </button>
+                )}
               </div>
               <div className="mb-1"><SpacingToggles value={newSpacing} onChange={setNewSpacing} disabled={newDelete} /></div>
               <div className="relative">
@@ -294,11 +303,13 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
               </button>
             </div>
           </div>
+          {!MINI && (
           <div className="mt-2 flex items-center gap-2 text-[11px] text-violet-900 font-semibold">
             Dùng cho:
             <ScopePicker value={newDelete ? 'speech' : newScope} onChange={setNewScope} disabled={newDelete} />
             {newDelete && <span className="text-slate-500 font-normal">(xoá từ chỉ áp dụng cho Nói)</span>}
           </div>
+          )}
           {errorMessage && <div className="text-xs text-rose-600 font-medium mt-1.5 whitespace-pre-line">{errorMessage}</div>}
         </div>
 
@@ -312,6 +323,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
               className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:ring-1 focus:ring-violet-500"
             />
           </div>
+          {!MINI && (
           <div className="inline-flex rounded-md overflow-hidden border border-slate-300 shrink-0" role="group" aria-label="Lọc">
             {(['all', 'both', 'speech', 'write'] as const).map((f) => (
               <button
@@ -322,6 +334,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
               </button>
             ))}
           </div>
+          )}
         </div>
 
         {/* Danh sách */}
@@ -351,13 +364,15 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
                               />
                               {editDelete && <span className="absolute inset-0 flex items-center justify-center pointer-events-none"><X className="w-3.5 h-3.5 text-rose-600" strokeWidth={3} /></span>}
                             </div>
+                            {!MINI && (
                             <button
                               type="button" onClick={() => setEditDelete((d) => !d)} title="Bật: từ này bị xoá hẳn khi nói (chỉ cho Nói)"
                               className={`p-1 rounded border shrink-0 ${editDelete ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-600 border-rose-200 hover:bg-rose-50'}`}
                             ><Eraser className="w-3 h-3" /></button>
+                            )}
                           </div>
                           <SpacingToggles value={editSpacing} onChange={setEditSpacing} disabled={editDelete} />
-                          <ScopePicker small value={editDelete ? 'speech' : editScope} onChange={setEditScope} disabled={editDelete} />
+                          {!MINI && <ScopePicker small value={editDelete ? 'speech' : editScope} onChange={setEditScope} disabled={editDelete} />}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => handleSaveEdit(r)} className="p-1.5 bg-emerald-600 text-white rounded hover:bg-emerald-500" title="Lưu"><Check className="w-3.5 h-3.5" /></button>
@@ -386,7 +401,7 @@ export const DictManagerModal: React.FC<DictManagerModalProps> = ({
                             </>
                           )}
                         </div>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${SCOPE_BADGE[r.scope]}`}>{SCOPE_LABEL[r.scope]}</span>
+                        {!MINI && <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${SCOPE_BADGE[r.scope]}`}>{SCOPE_LABEL[r.scope]}</span>}
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => handleStartEdit(r)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Sửa"><Edit2 className="w-3.5 h-3.5" /></button>
                           <button onClick={() => setDeletingId(id)} className="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Xoá"><Trash2 className="w-3.5 h-3.5" /></button>

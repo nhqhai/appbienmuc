@@ -1,3 +1,4 @@
+import { MINI } from '../miniMode';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { AlertTriangle, Zap, Mic, BookOpen, Pencil } from 'lucide-react';
 import { rejectFix } from '../utils/spellContext';
@@ -369,7 +370,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
   // Sửa chính tả realtime: vừa gõ xong một chữ (bấm cách) ở CUỐI ô thì sửa luôn chữ đó nếu chắc chắn rất cao
   const runLiveRef = useRef<(force: boolean, final?: boolean, allowListening?: boolean) => void>(() => {});
   runLiveRef.current = (force: boolean, final?: boolean, allowListening?: boolean) => {
-    if (!onSpellLive || (isListening && !allowListening)) return;
+    if (MINI || !onSpellLive || (isListening && !allowListening)) return;
     if (!force && namePart === lastLiveRef.current) return;
     lastLiveRef.current = namePart;
     const ta = nameRef.current;
@@ -1133,7 +1134,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
         scheduleSpaceSweep(/[ \t\u00a0]$/.test(textBefore));
       }
 
-      const dict: Record<string, string> = writeReplacementsRef.current || {};
+      const dict: Record<string, string> = (writeReplacementsRef.current || {});
       let bestMatch: { key: string; value: string } | null = null;
       // ✅ FIX: chỉ khớp khi từ khoá bắt đầu ĐÚNG RANH GIỚI TỪ (đầu chuỗi,
       // hoặc sau dấu cách/xuống dòng/dấu câu) — tránh khớp lem vào GIỮA
@@ -1587,6 +1588,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
   });
   // HỌC NGOẶC + DẤU CÂU: dựa trên các dòng đã nhập. Mọi thay đổi đều hiện chip "HỌC"; chữ bạn sửa tay luôn thắng (xem useLearnedPunct.check).
   const learn = useLearnedPunct({
+    isActive: () => !MINI,
     getItems: () => itemsLiveRef.current,
     getSaved: () => config.saved_names,
     getValue: () => namePartRef.current,
@@ -1711,7 +1713,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
 
   // Ngừng gõ một nhịp ở CUỐI ô → áp thói quen đã học (bọc ngoặc cụm hay nằm trong ngoặc, chèn , ; : -). Có hiện chip "HỌC" và hoàn tác được.
   useEffect(() => {
-    if (!namePart || isListening) return;
+    if (MINI || !namePart || isListening) return;
     const timer = window.setTimeout(() => { runLearnRef.current(/\s$/.test(namePart)); }, 900);
     return () => window.clearTimeout(timer);
   }, [namePart, isListening]);
@@ -1793,7 +1795,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
     wasListeningRef.current = isListening;
   }, [isListening]);
 
-  const miniMicBtn = (mic: { isListening: boolean; toggle: () => void }, title: string) => (
+  const miniMicBtn = (mic: { isListening: boolean; toggle: () => void }, title: string) => MINI ? null : (
     <button
       type="button"
       tabIndex={-1}
@@ -1832,7 +1834,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
         triggerAddRef.current();
         return;
       }
-      if (e.key === 'F2') {
+      if (e.key === 'F2' && !MINI) {
         e.preventDefault();
         // Đang mở hộp thoại (vd. bảng Sửa) → F2 thuộc về hộp thoại đó, không bật mic ngoài.
         if (document.querySelector('.fixed.inset-0:not(.pointer-events-none)')) return;
@@ -1862,7 +1864,8 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
             </h2>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
+            {(
+<button
               type="button"
               onClick={onOpenWriteDict}
               title="Từ điển chung: mỗi mục dùng cho Nói / Viết / Cả hai"
@@ -1871,6 +1874,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
               <BookOpen className="w-3.5 h-3.5 text-violet-700" />
               <span>Từ điển</span>
             </button>
+)}
           </div>
         </div>
 
@@ -2061,6 +2065,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                     {' '}· <b className="text-slate-600">Esc</b> để bỏ qua
                   </span>
                 )}
+                {!MINI && (<>
                 <label
                   className={`flex items-center gap-1 text-[10px] select-none ${isListening ? 'text-slate-400 cursor-not-allowed' : 'text-slate-600 cursor-pointer'}`}
                   title="Tick: mic nghe liên tục, chỉ dừng khi bấm Mic/F2 lần nữa (hoặc im lặng quá lâu / mất mạng thì trình duyệt tự dừng). Có hiệu lực từ lần bấm Mic sau."
@@ -2075,9 +2080,11 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                   Nghe liên tục
                 </label>
                 <SpeechEngineBadge engine={speechEngine} status={speechStatus} progress={speechProgress} device={speechDevice} />
+                </>)}
               </div>
             </div>
             <div className="relative flex items-end gap-1.5">
+              {!MINI && (
               <button
                 id="btn-voice-input"
                 type="button"
@@ -2095,9 +2102,10 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                   <Mic className="w-4 h-4 text-indigo-600" />
                 )}
               </button>
+              )}
 
               <div className="relative flex-1 rounded-lg">
-                <SpeechListenFx active={isListening} interimText={interimText} />
+                {!MINI && <SpeechListenFx active={isListening} interimText={interimText} />}
                 <textarea
                   id="input-doc-name"
                   ref={nameRef}
@@ -2167,6 +2175,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                   placeholder="Nhập nội dung trích yếu..."
                   spellCheck={false}
                 />
+                {!MINI && (
                 <SpeechScrambleMirror
                   textareaRef={nameRef}
                   value={namePart}
@@ -2175,6 +2184,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                   onDone={() => setSpeechSeg(null)}
                   textClassName="px-3 py-2 text-xs sm:text-sm font-semibold leading-snug"
                 />
+                )}
                 {suggestionLen > 0 && ghostTail && (
                   <div
                     aria-hidden
@@ -2184,6 +2194,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                     <span className="text-slate-400">{ghostTail}</span>
                   </div>
                 )}
+                {!MINI && (
                                   <QuickFixPopover
                     textareaRef={nameRef}
                     value={namePart}
@@ -2220,6 +2231,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                       }
                     }}
                   />
+                )}
                 
                 {!modalOpen && nameSuggestions.length > 0 && suggestionLen > 0 && (
                   <SuggestionDropdown
@@ -2306,6 +2318,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                 <button type="button" onClick={() => setLiveFixes([])} className="text-[11px] text-slate-500 hover:text-slate-800 underline">Ẩn</button>
               </div>
             )}
+            {!MINI && (
             <QuickTemplateBar
               year={dossier.year.trim() || effectiveYear}
               onFill={(text) => {
@@ -2317,6 +2330,7 @@ export const FastInputBar: React.FC<FastInputBarProps> = ({
                 }, 0);
               }}
             />
+            )}
           </div>
 
           <div className="md:col-span-1">

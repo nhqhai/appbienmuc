@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { MINI } from '../miniMode';
 import { X, Check, Edit3, Trash2, Mic } from 'lucide-react';
 import { DocumentItem, AppConfig, SuffixItem } from '../types';
 import { NumPadPopover, insertAtCursor } from './NumPadPopover';
@@ -704,7 +705,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
       setNamePart(v);
       namePartSuggestion.cancel();
     },
-    isActive: () => isOpenLiveRef.current,
+    isActive: () => !MINI && isOpenLiveRef.current,
     onApplied: ({ fixes, before, mapCaret }) => {
       dictSweepRef.current.protectEdit(before, namePartLiveRef.current);
       onShowToast?.(
@@ -880,7 +881,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
 
   // F2 = bật/tắt mic khi bảng sửa đang mở (FastInputBar đã được chặn F2 khi có hộp thoại).
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || MINI) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'F2' || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
       e.preventDefault();
@@ -1228,6 +1229,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                 Nội dung trích yếu:
               </label>
               <div className="flex items-center gap-2">
+              {!MINI && (<>
               <button
                 type="button"
                 // Giữ focus ở ô trích yếu để không mất vị trí con trỏ / vùng bôi đen khi bấm mic
@@ -1256,6 +1258,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                   Nghe liên tục
                 </label>
               <SpeechEngineBadge engine={speechEngine} status={speechStatus} progress={speechProgress} device={speechDevice} />
+              </>)}
               <span className="text-[10px] text-slate-400">
                 {namePartSuggestion.suggestionLen > 0 ? (
                   <>
@@ -1270,7 +1273,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
               </div>
             </div>
             <div className="relative rounded-lg">
-              <SpeechListenFx active={isListening} interimText={interimText} />
+              {!MINI && <SpeechListenFx active={isListening} interimText={interimText} />}
             <textarea
               ref={nameTextareaRef}
               value={namePart}
@@ -1291,6 +1294,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
               placeholder="Nhập nội dung trích yếu..."
               spellCheck={false}
             />
+            {!MINI && (
             <SpeechScrambleMirror
               textareaRef={nameTextareaRef}
               value={namePart}
@@ -1299,6 +1303,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
               onDone={() => setSpeechSeg(null)}
               textClassName="px-3 py-2 text-sm font-semibold leading-snug"
             />
+            )}
             </div>
             {suffixLearner && suffixNotice && suffixNotice.source === namePart.trim() && (
               <SuffixHintBar
@@ -1317,6 +1322,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                 onDismiss={() => setSuffixNotice(null)}
               />
             )}
+                          {!MINI && (
                           <QuickFixPopover
                 textareaRef={nameTextareaRef}
                 value={namePart}
@@ -1356,6 +1362,7 @@ export const EditRowModal: React.FC<EditRowModalProps> = ({
                     : undefined
                 }
               />
+                          )}
             
           </div>
 

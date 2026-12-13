@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Pencil, Trash2, ChevronRight, Check, X } from 'lucide-react';
 import { LearnerProfile, profileSubtreeIds } from '../utils/suffixLearnerStorage';
+import { MINI } from '../miniMode';
 import { chaOf, chaList, findAgencyNode, isChaNode } from '../utils/placeDistrict';
 
 /**
@@ -43,7 +44,7 @@ const ICON_BTN =
   'p-1.5 rounded-md bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 const INPUT_CLS = 'px-2 py-1 rounded-md text-xs bg-white text-slate-900 border border-amber-400/70 w-52 focus:outline-none focus:ring-1 focus:ring-amber-300';
 
-export const ProfileBar: React.FC<{ actions: ProfileBarActions }> = ({ actions }) => {
+const ProfileBarFull: React.FC<{ actions: ProfileBarActions }> = ({ actions }) => {
   const { profiles, activeId } = actions;
   const [edit, setEdit] = useState<Edit>(null);
   const [text, setText] = useState('');
@@ -283,3 +284,83 @@ export const ProfileBar: React.FC<{ actions: ProfileBarActions }> = ({ actions }
     </div>
   );
 };
+
+/**
+ * BẢN MINI: chỉ MỘT danh sách "Bộ học" (không chia Cha / Con, không cây, không tự tạo).
+ * Chọn bộ học = chọn Tác giả (cơ quan) và danh mục ký hiệu + dữ liệu học riêng của cơ quan đó.
+ * Bộ học nằm trong bộ khác (nếu có sẵn từ bản đầy đủ) hiện dạng "Cha › Con".
+ */
+const ProfileBarMini: React.FC<{ actions: ProfileBarActions }> = ({ actions }) => {
+  const { profiles, activeId } = actions;
+  const [edit, setEdit] = useState<'add' | 'rename' | 'delete' | null>(null);
+  const [text, setText] = useState('');
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const labelOf = (p: LearnerProfile) => {
+    const parts: string[] = [];
+    let cur: LearnerProfile | undefined = p;
+    for (let i = 0; cur && i < 10; i++) { parts.unshift(cur.name); cur = cur.parentId ? byId.get(cur.parentId) : undefined; }
+    return parts.join(' › ');
+  };
+  const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
+  const list = profiles.map((p) => ({ id: p.id, label: labelOf(p) })).sort((a, b) => collator.compare(a.label, b.label));
+  const active = byId.get(activeId);
+  const hasKids = !!active && profiles.some((q) => q.parentId === active.id);
+  const done = () => { setEdit(null); setText(''); };
+  const submit = () => {
+    const name = text.trim();
+    if (edit === 'add' && name) actions.onCreate(name, undefined);
+    else if (edit === 'rename' && name && active) actions.onRename(active.id, name);
+    else if (edit === 'delete' && active) actions.onRemove(active.id);
+    done();
+  };
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-chrome-200">
+      <span className="font-medium" title="Mỗi bộ học (thường là một cơ quan) có danh sách Ký hiệu VB và dữ liệu học riêng. Chọn bộ học thì ô Tác giả tự điền theo tên bộ học.">Bộ học:</span>
+      <select
+        value={activeId}
+        onChange={(e) => { done(); actions.onSwitch(e.target.value); }}
+        className={SELECT_CLS}
+      >
+        {list.map((p) => (<option key={p.id} value={p.id} className="text-slate-900 bg-white">{p.label}</option>))}
+      </select>
+      <span className="inline-flex items-center gap-1">
+        <button className={ICON_BTN} onClick={() => { setEdit('add'); setText(''); }} title="Thêm bộ học mới (cơ quan mới)">
+          <Plus className="w-3.5 h-3.5 text-emerald-300" />
+        </button>
+        <button className={ICON_BTN} disabled={!active} onClick={() => { setEdit('rename'); setText(active?.name ?? ''); }} title="Đổi tên bộ học đang chọn">
+          <Pencil className="w-3.5 h-3.5 text-sky-300" />
+        </button>
+        <button className={ICON_BTN} disabled={!active || profiles.length < 2} onClick={() => setEdit('delete')} title="Xoá bộ học đang chọn (kèm dữ liệu học của nó)">
+          <Trash2 className="w-3.5 h-3.5 text-rose-300" />
+        </button>
+      </span>
+      {edit && (
+        <span className="inline-flex items-center gap-1.5 pl-2 border-l border-chrome-600">
+          {edit === 'delete' ? (
+            <>
+              <span className="text-rose-300 font-semibold">Xoá bộ học "{active?.name}"{hasKids ? ' cùng các bộ nằm trong nó và' : ' và'} toàn bộ dữ liệu của nó?</span>
+              <button onClick={submit} className="px-2 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">Xoá</button>
+            </>
+          ) : (
+            <>
+              <input
+                autoFocus
+                onFocus={(e) => e.currentTarget.select()}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') submit(); else if (e.key === 'Escape') done(); }}
+                placeholder={edit === 'add' ? 'Tên cơ quan (vd UBND Huyện Mỏ Cày Bắc)' : 'Tên mới'}
+                className={INPUT_CLS}
+              />
+              <button onClick={submit} className="p-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer" title="Lưu (Enter)"><Check className="w-3.5 h-3.5" /></button>
+            </>
+          )}
+          <button onClick={done} className="p-1.5 rounded-md bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600 cursor-pointer" title="Huỷ (Esc)"><X className="w-3.5 h-3.5" /></button>
+        </span>
+      )}
+    </div>
+  );
+};
+
+export const ProfileBar: React.FC<{ actions: ProfileBarActions }> = ({ actions }) =>
+  MINI ? <ProfileBarMini actions={actions} /> : <ProfileBarFull actions={actions} />;

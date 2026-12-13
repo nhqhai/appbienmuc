@@ -1,9 +1,10 @@
+import { MINI } from '../miniMode';
 import React from 'react';
 import { Scroll, Crown, RotateCcw, FolderPlus, Download, Upload, ShieldCheck, Printer, SpellCheck, Replace } from 'lucide-react';
 import { ThemePicker } from './ThemePicker';
 import { ProfileBar, ProfileBarActions } from './ProfileBar';
 
-const APP_VERSION = 'Version 1.0';
+const APP_VERSION = 'Bản Mini';
 
 interface HeaderProps {
   totalRows: number;
@@ -42,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">Phần mềm tạo biên mục</h1>
+              {!MINI && (<>
               {/* Nhãn bản cao cấp: nền đen, viền + chữ vàng, nhích lên nhẹ so với dòng tiêu đề */}
               <span
                 className="relative -top-1.5 inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-[0.18em] px-2 py-[3px] rounded-full bg-gradient-to-b from-zinc-800 to-black text-amber-300 border border-amber-400/80 shadow-[0_0_8px_rgba(251,191,36,0.3)] select-none"
@@ -50,6 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Crown className="w-2.5 h-2.5 text-amber-400" />
                 Premium Edition
               </span>
+              </>)}
             </div>
             <p className="text-[11px] text-chrome-400 italic mt-0.5 leading-tight select-none">{APP_VERSION}</p>
           </div>
@@ -74,6 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Xuất Excel</span>
           </button>
 
+          {!MINI && (
           <button
             onClick={onPrintFiles}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
@@ -82,6 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Printer className="w-3.5 h-3.5 text-emerald-300" />
             <span>In file</span>
           </button>
+          )}
 
           <button
             onClick={onOpenFind}
@@ -92,6 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Tìm &amp; thay</span>
           </button>
 
+          {!MINI && (
           <button
             onClick={onOpenSpell}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-chrome-700 text-chrome-100 border border-chrome-600"
@@ -100,6 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
             <SpellCheck className="w-3.5 h-3.5 text-sky-300" />
             <span>Chính tả</span>
           </button>
+          )}
 
           <button
             onClick={onNextDossier}
@@ -109,6 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Hồ Sơ Mới</span>
           </button>
 
+          {!MINI && (
           <button
             onClick={onReset}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-chrome-800 hover:bg-rose-900/70 text-rose-200 border border-chrome-600 hover:border-rose-700"
@@ -117,6 +125,7 @@ export const Header: React.FC<HeaderProps> = ({
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Làm mới hoàn toàn</span>
           </button>
+          )}
 
           {/* Nút Backup Dữ liệu đã được chuyển xuống đây */}
           <button
@@ -128,11 +137,11 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Backup Dữ liệu</span>
           </button>
 
-          <ThemePicker />
+          {!MINI && <ThemePicker />}
 
         </div>
       </div>
-      <ProfileBar actions={profileActions} />
+      {!MINI && <ProfileBar actions={profileActions} />}
     </header>
   );
 };

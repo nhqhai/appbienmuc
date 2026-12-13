@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Đóng gói app thành 1 file .exe (chạy trên Windows có Python 3 + Node.js 20).
-Kết quả: App_exe\\AppBienMuc.exe — copy sang máy khách, nhấp đúp là chạy, không cần mạng."""
+Kết quả: App_exe\\AppBienMuc_Mini.exe — copy sang máy khách, nhấp đúp là chạy, không cần mạng."""
 import os, sys, shutil, subprocess
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-EXE_NAME = "AppBienMuc"
+EXE_NAME = "AppBienMuc_Mini"
 SHELL = os.name == 'nt'
 
 

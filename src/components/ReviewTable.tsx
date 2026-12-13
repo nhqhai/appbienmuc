@@ -1,3 +1,4 @@
+import { MINI } from '../miniMode';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
   Plus, 
@@ -381,6 +382,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
             </div>
           )}
 
+          {!MINI && (<>
           <label
             className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none"
           >
@@ -410,8 +412,9 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
             />
             <span>Tìm theo Ngày</span>
           </label>
+          </>)}
 
-          {onToggleAutoPages && (
+          {!MINI && onToggleAutoPages && (
             <label
               className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 cursor-pointer select-none"
               title="Bật: mọi thay đổi (xóa, thêm, chèn, đổi chỗ, sửa số tờ của dòng) đều tự đánh lại số tờ cả bảng cho liên tục. Mỗi dòng giữ nguyên số tờ của nó; tờ đầu của dòng đầu tiên là mốc. Tắt: số tờ giữ nguyên như bạn nhập."
@@ -425,7 +428,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
               <span>Tự động đánh lại số tờ</span>
             </label>
           )}
-          {onToggleKeepPages && (
+          {!MINI && onToggleKeepPages && (
             <label
               className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 cursor-pointer select-none"
               title="Bật: khi đổi chỗ dòng (nút ▲▼ hoặc kéo thả), Tờ số ở lại đúng vị trí, chỉ nội dung dòng di chuyển. Ví dụ 484 (tờ 78-80) đứng trước 483 (tờ 81-82), đảo lại thành 483: 78-80, 484: 81-82. Tắt: tờ số đi theo dòng."
@@ -452,7 +455,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
               <span>Đánh lại số tờ</span>
             </button>
           )}
-          {onOpenBulkAssign && (
+          {!MINI && onOpenBulkAssign && (
             <button
               type="button"
               onClick={() => onOpenBulkAssign()}
@@ -809,7 +812,7 @@ export const ReviewTable: React.FC<ReviewTableProps> = ({
                           <Plus className="w-4 h-4" />
                         </button>
 
-                        {onDuplicateRow && (
+                        {!MINI && onDuplicateRow && (
                           <button
                             onClick={() => onDuplicateRow(idx)}
                             className="p-1 rounded text-indigo-600 hover:bg-indigo-100 transition-colors"

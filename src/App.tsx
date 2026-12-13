@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, Suspense } from 'react';
+import { MINI } from './miniMode';
 import { syllableKey } from './utils/spellCheck';
 import { Header } from './components/Header';
 import { DossierConfigCard } from './components/DossierConfigCard';
@@ -903,6 +904,7 @@ export default function App() {
 
   /** Học từ chỗ bạn tự sửa trong ô nhập (so với lúc chữ vừa được đọc/dán vào). */
   const handleLearnEdit = (before: string, after: string, quiet?: Set<string>) => {
+    if (MINI) return; // bản mini: không học chính tả
     loadDictionary().then((d) => {
       const learned = learnFromEdit(before, after, d);
       if (quiet) { learned.forEach((x) => quiet.add(`${x.from} → ${x.to}`)); return; }
@@ -971,9 +973,9 @@ export default function App() {
   const handleAddDocument = (newDoc: DocumentItem): boolean => {
     setItems((prev) => [...prev, newDoc]);
     markTouched([newDoc.id], 'added');
-    learnCorpus([newDoc.name_part]);
+    if (!MINI) learnCorpus([newDoc.name_part]);
     if (newDoc.author?.trim()) handleLearnAuthor(newDoc.author.trim());
-    if (autoProfileOn) autoProfileOnAdd(newDoc); else offerAddSuffixToProfile(newDoc);
+    if (MINI) { /* bản mini: không tự tạo/chuyển bộ học, không hỏi thêm ký hiệu */ } else if (autoProfileOn) autoProfileOnAdd(newDoc); else offerAddSuffixToProfile(newDoc);
     return true;
   };
 
@@ -1001,8 +1003,11 @@ export default function App() {
       if (dept) {
         const sub = new Set(profileSubtreeIds(st.profiles, root.id));
         let ch = st.profiles.find((p) => sub.has(p.id) && p.id !== root!.id && normS(p.name) === normS(dept));
-        if (!ch) { st = addProfile(st, dept, root.id); ch = st.profiles.find((p) => p.id === st.active)!; created.push(`bộ con "${ch.name}"`); }
-        target = ch;
+        if (!ch && MINI) {
+          // Bản mini: Phòng ban chỉ là chữ trên dòng, không tự tạo bộ con. Đang ở bộ con của cơ quan này thì giữ nguyên.
+          ch = sub.has(st.active) ? st.profiles.find((p) => p.id === st.active) : undefined;
+        } else if (!ch) { st = addProfile(st, dept, root.id); ch = st.profiles.find((p) => p.id === st.active)!; created.push(`bộ con "${ch.name}"`); }
+        target = ch ?? root;
       }
       st = { ...st, active: target.id, cha: root.id };
     }
@@ -1082,7 +1087,7 @@ export default function App() {
       });
     }
     const current = items[index];
-    if (current && typeof updated.name_part === 'string') relearnCorpus(current.name_part, updated.name_part);
+    if (!MINI && current && typeof updated.name_part === 'string') relearnCorpus(current.name_part, updated.name_part);
     if (current) { relearnItem(current, { ...current, ...updated }); markTouched([current.id], 'edited'); }
 
     setItems((prev) => {
@@ -1619,8 +1624,8 @@ export default function App() {
           config={displayConfig}
           items={items}
           onAddDocument={handleAddDocument}
-          onSpellLive={handleSpellLive}
-          onLearnEdit={handleLearnEdit}
+          onSpellLive={MINI ? undefined : handleSpellLive}
+          onLearnEdit={MINI ? undefined : handleLearnEdit}
           onUpdateConfig={(up) => setConfig((prev) => ({ ...prev, ...up }))}
           onOpenWriteDict={() => setIsWriteDictOpen(true)}
           onShowToast={addToast}
@@ -1760,7 +1765,7 @@ export default function App() {
         onUpdateConfig={(up) => setConfig((prev) => ({ ...prev, ...up }))}
         onShowToast={addToast}
         suffixLearner={suffixLearner}
-        onSpellLive={handleSpellLive}
+        onSpellLive={MINI ? undefined : handleSpellLive}
       />
 
       <FindReplaceModal
@@ -1786,7 +1791,7 @@ export default function App() {
           snapshot.forEach((it) => (byId.get(it.id) ?? []).forEach((c) => {
             if (c.field !== 'name_part') return;
             const before = it.name_part;
-            if (before && before !== c.value) { pending++; handleLearnEdit(before, c.value, learnedPairs); relearnCorpus(before, c.value); }
+            if (before && before !== c.value) { pending++; handleLearnEdit(before, c.value, learnedPairs); if (!MINI) relearnCorpus(before, c.value); }
           }));
           if (pending) loadDictionary().then(() => setTimeout(() => {
             if (learnedPairs.size) addToast('info', `Chính tả đã học từ chỗ thay: ${Array.from(learnedPairs).slice(0, 5).join(', ')}`, 'Chính tả', 5000);
