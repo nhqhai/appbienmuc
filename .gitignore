@@ -3,3 +3,8 @@ dist
 .vercel
 .netlify
 *.log
+
+App_exe/
+build/
+*.spec
+__pycache__/

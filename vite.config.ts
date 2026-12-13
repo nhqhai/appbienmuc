@@ -8,6 +8,8 @@ export default defineConfig({
   // GitHub Pages dạng project cần base = '/<tên-repo>/' (workflow tự truyền VITE_BASE). Netlify/Vercel/domain riêng giữ '/'.
   base: process.env.VITE_BASE || '/',
   plugins: [react(), tailwindcss()],
+  // PhoWhisper chạy trong Web Worker dạng module (cần để import động thư viện).
+  worker: { format: 'es' },
   resolve: {
     alias: { '@': path.resolve(__dirname, '.') },
   },
