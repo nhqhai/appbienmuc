@@ -258,7 +258,7 @@ export async function exportToExcel(
     // Có ngày kết thúc → 2 dòng trong cùng ô (bắt đầu / kết thúc)
     const dateText = dateEnd ? `${dateStart}\n${dateEnd}` : dateStart;
 
-    // Col 1: STT — không wrap (đủ chỗ tới ~1000+)
+    // Col 1: STT — không wrap (cột STT rộng 6.0: đủ chỗ cho số tới 9999)
     const c1 = row.getCell(1);
     c1.value = index + 1;
     c1.font = fontData;
@@ -322,7 +322,7 @@ export async function exportToExcel(
   // Độ rộng cột theo mẫu in A4 (Hình 6 / bản in người dùng)
   // Tờ số rộng hơn để "04 - 06" một hàng; Ghi chú ép hẹp
   // Độ rộng cột cho chữ cỡ 14 (theo file 17.379 người dùng đã chỉnh, tổng ≈ 116): đủ chỗ cho ký hiệu dài và tên tác giả dài
-  worksheet.getColumn(1).width = 4.71;  // STT
+  worksheet.getColumn(1).width = 6.0;   // STT (chữ cỡ 14: đủ cho số 3–4 chữ số, không bị ###)
   worksheet.getColumn(2).width = 14.71; // Số, Ký hiệu
   worksheet.getColumn(3).width = 14.86; // Ngày tháng năm (liền 1 hàng)
   worksheet.getColumn(4).width = 46.57; // Trích yếu
