@@ -75,6 +75,7 @@ import {
 const STORAGE_KEY_ITEMS = 'smart_mucluc_items_v5';
 const STORAGE_KEY_DOSSIER = 'smart_mucluc_dossier_v5';
 const STORAGE_KEY_AUTHOR_HISTORY = 'smart_mucluc_author_history_v1';
+const STORAGE_KEY_DEPT_HISTORY = 'smart_mucluc_dept_history_v1';
 const STORAGE_KEY_YEAR_HISTORY = 'smart_mucluc_year_history_v1';
 const STORAGE_KEY_DOC_NAME_HISTORY = 'smart_mucluc_doc_name_history_v1';
 const SESSION_KEY_RESET_MODE = 'reset_mode';
@@ -128,14 +129,44 @@ export default function App() {
 
   const [config, setConfig] = useState<AppConfig>(loadConfig);
 
-  const [authorHistory, setAuthorHistory] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_AUTHOR_HISTORY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
+  // Danh sách Tác giả / Phòng ban đã dùng (xổ xuống ở khung Thông tin hồ sơ, có nút X để xoá).
+  // Bản cũ lưu chung "Tác giả\nPhòng ban" trong một chuỗi → lần đầu tách ra làm hai danh sách (chỉ là danh sách gợi ý, dòng hồ sơ không bị đụng tới).
+  const initialLists = useMemo(() => {
+    const read = (key: string): string[] | null => {
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved == null) return null;
+        const arr = JSON.parse(saved);
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string') : [];
+      } catch { return null; }
+    };
+    const splitAuthor = (v: string): { agency: string; dept: string } => {
+      const lines = (v || '').split(/\r?\n/).map((x) => x.replace(/[\s\u00A0]+/g, ' ').trim()).filter(Boolean);
+      return { agency: lines[0] || '', dept: lines.slice(1).join(' ') };
+    };
+    const uniq = (arr: string[]) => {
+      const seen = new Set<string>();
+      return arr.filter((x) => (x && !seen.has(x) ? (seen.add(x), true) : false)).slice(0, MAX_AUTHOR_HISTORY);
+    };
+    const oldAuthors = read(STORAGE_KEY_AUTHOR_HISTORY) || [];
+    const savedDept = read(STORAGE_KEY_DEPT_HISTORY);
+    let rows: DocumentItem[] = [];
+    try { const r = JSON.parse(localStorage.getItem(STORAGE_KEY_ITEMS) || '[]'); if (Array.isArray(r)) rows = r; } catch { /* ignore */ }
+    if (savedDept !== null) {
+      // Đã tách từ trước: danh sách Tác giả chỉ giữ dòng đầu của mỗi mục (phòng khi còn mục cũ dạng 2 dòng)
+      return { authors: uniq(oldAuthors.map((a) => splitAuthor(a).agency)), depts: uniq(savedDept) };
     }
-  });
+    // Lần đầu: gom từ danh sách cũ + các dòng đã nhập (dòng nhập gần nhất xếp trước)
+    const fromRows = rows.slice().reverse().map((r) => splitAuthor(r.author || ''));
+    const fromOld = oldAuthors.map(splitAuthor);
+    return {
+      authors: uniq([...fromOld.map((x) => x.agency), ...fromRows.map((x) => x.agency)]),
+      depts: uniq([...fromOld.map((x) => x.dept), ...fromRows.map((x) => x.dept)]),
+    };
+  }, []);
+
+  const [authorHistory, setAuthorHistory] = useState<string[]>(initialLists.authors);
+  const [deptHistory, setDeptHistory] = useState<string[]>(initialLists.depts);
 
   const [yearHistory, setYearHistory] = useState<string[]>(() => {
     try {
@@ -499,6 +530,12 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(STORAGE_KEY_DEPT_HISTORY, JSON.stringify(deptHistory));
+    } catch {}
+  }, [deptHistory]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_KEY_YEAR_HISTORY, JSON.stringify(yearHistory));
     } catch {}
   }, [yearHistory]);
@@ -517,6 +554,20 @@ export default function App() {
       const filtered = prev.filter((a) => a !== trimmed);
       return [trimmed, ...filtered].slice(0, MAX_AUTHOR_HISTORY);
     });
+  }, []);
+
+  const handleLearnDept = useCallback((dept: string) => {
+    const trimmed = dept.replace(/[\s\u00A0]+/g, ' ').trim();
+    if (!trimmed) return;
+    setDeptHistory((prev) => [trimmed, ...prev.filter((a) => a !== trimmed)].slice(0, MAX_AUTHOR_HISTORY));
+  }, []);
+
+  const handleRemoveAuthor = useCallback((author: string) => {
+    setAuthorHistory((prev) => prev.filter((a) => a !== author));
+  }, []);
+
+  const handleRemoveDept = useCallback((dept: string) => {
+    setDeptHistory((prev) => prev.filter((a) => a !== dept));
   }, []);
 
   const handleLearnYear = useCallback((year: string) => {
@@ -1041,7 +1092,12 @@ export default function App() {
     setItems((prev) => [...prev, newDoc]);
     markTouched([newDoc.id], 'added');
     if (!MINI) learnCorpus([newDoc.name_part]);
-    if (newDoc.author?.trim()) handleLearnAuthor(newDoc.author.trim());
+    if (newDoc.author?.trim()) {
+      // Ghi nhớ Tác giả và Phòng ban (tách riêng) để chọn lại ở ô xổ xuống
+      const lines = newDoc.author.split(/\r?\n/).map((x) => x.replace(/[\s\u00A0]+/g, ' ').trim()).filter(Boolean);
+      if (lines[0]) handleLearnAuthor(lines[0]);
+      if (lines.length > 1) handleLearnDept(lines.slice(1).join(' '));
+    }
     if (MINI) { /* bản mini: không tự tạo/chuyển bộ học, không hỏi thêm ký hiệu */ } else if (autoProfileOn) autoProfileOnAdd(newDoc); else offerAddSuffixToProfile(newDoc);
     return true;
   };
@@ -1674,6 +1730,9 @@ export default function App() {
           }}
           authorHistory={authorHistory}
           onLearnAuthor={handleLearnAuthor}
+          onRemoveAuthor={handleRemoveAuthor}
+          deptHistory={deptHistory}
+          onRemoveDept={handleRemoveDept}
           yearHistory={yearHistory}
           onLearnYear={handleLearnYear}
           docNameHistory={docNameHistory}

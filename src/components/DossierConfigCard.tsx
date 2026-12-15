@@ -5,6 +5,7 @@ import { NumPadPopover, insertAtCursor } from './NumPadPopover';
 import { selectAllIfKeyboardFocus, forceSelectAllOnFocus } from '../utils/inputFocus';
 import { padZero, extractLeadingNumber } from '../utils/textFormatter';
 import { useLearnToggle } from '../utils/learnToggle';
+import { HistoryDropdown } from './HistoryDropdown';
 
 // ✅ LĂN CHUỘT +/-1 (Shift/Ctrl = ±10) cho ô Số hồ sơ Lăn
 // xuống dưới 01 thì xoá về trống (không tự +1/gợi ý gì khác); nếu chỉ có
@@ -78,6 +79,11 @@ interface DossierConfigCardProps {
   onQuickAddSuffix?: (code: string, templateRef: string) => void;
   authorHistory?: string[];
   onLearnAuthor?: (author: string) => void;
+  /** Xoá một tác giả khỏi danh sách đã nhớ (nút ✕ ở ô xổ xuống). */
+  onRemoveAuthor?: (author: string) => void;
+  /** Danh sách phòng ban đã dùng (xổ xuống ở ô Phòng ban). */
+  deptHistory?: string[];
+  onRemoveDept?: (dept: string) => void;
   yearHistory?: string[];
   onLearnYear?: (year: string) => void;
   /** ✅ Lịch sử tên hồ sơ */
@@ -95,7 +101,9 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
   onOpenSuffixManager,
   onQuickAddSuffix,
   authorHistory = [],
-  onLearnAuthor,
+  onRemoveAuthor,
+  deptHistory = [],
+  onRemoveDept,
   yearHistory = [],
   onLearnYear,
   docNameHistory = [],
@@ -357,7 +365,6 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       const input = e.currentTarget;
       const endPos = input.value.length;
       requestAnimationFrame(() => input.setSelectionRange(endPos, endPos));
-      if (onLearnAuthor && input.value.trim()) onLearnAuthor(input.value.trim());
       return;
     }
     if (e.key === 'Escape') {
@@ -382,7 +389,6 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     if (e.key === 'Enter' && authorSuggestionLen > 0) {
       e.preventDefault();
       setAuthorSuggestionLen(0);
-      if (onLearnAuthor && dossier.author_default.trim()) onLearnAuthor(dossier.author_default.trim());
       e.currentTarget.blur();
       return;
     }
@@ -394,9 +400,6 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
     const trimmed = dossier.author_default.trim();
     if (trimmed !== dossier.author_default) {
       onChange({ author_default: trimmed });
-    }
-    if (onLearnAuthor && trimmed) {
-      onLearnAuthor(trimmed);
     }
   };
 
@@ -489,22 +492,51 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
 
   // ===== ✅ Handlers cho ô Tên hồ sơ (MỚI) =====
   /**
-   * Tên hồ sơ đặt theo dạng "năm.số hồ sơ" (vd "20.638" hoặc "2020.638") → tự điền ô Số năm (2020) và ô Số hồ sơ (638).
-   * Chỉ điền khi tên đúng dạng đó; các ô vẫn sửa tay được bình thường (chỉ điền lại khi bạn gõ/chốt lại Tên hồ sơ).
+   * Đọc NĂM (và số hồ sơ nếu có) từ đầu Tên hồ sơ:
+   *   • "12_QĐ", "12_QĐ_VP", "2012 Quyết định" → năm 2012 (2 chữ số đầu = năm; 00–30 → 20xx, 31–99 → 19xx)
+   *   • "20.638" / "2020.638" → năm 2020 và số hồ sơ 638 (dạng "năm.số hồ sơ")
+   * Chỉ nhận khi sau năm có ký tự không phải số (_ . - / cách hoặc chữ) — tránh đoán khi mới gõ dở "1", "12", "201".
    */
-  const parseDocNameParts = (name: string): { year: string; hoso: string } | null => {
+  const parseDocNameParts = (name: string): { year: string; hoso?: string } | null => {
+    const toYear = (y: string): string | null => {
+      if (y.length === 2) return (parseInt(y, 10) <= 30 ? '20' : '19') + y;
+      const n = parseInt(y, 10);
+      return n >= 1900 && n <= 2099 ? y : null;
+    };
     const m = name.match(/^\s*(\d{4}|\d{2})\s*[.\-_/]\s*(\d+[A-Za-z]?)(?![\p{L}\p{N}])/u);
-    if (!m) return null;
-    let year = m[1];
-    if (year.length === 2) year = (parseInt(year, 10) <= 30 ? '20' : '19') + year; // "20" → 2020, "95" → 1995
-    return { year, hoso: m[2] };
+    if (m) {
+      const year = toYear(m[1]);
+      return year ? { year, hoso: m[2] } : null;
+    }
+    const m2 = name.match(/^\s*(\d{4}|\d{2})(?=[^\d])/u);
+    if (m2) {
+      const year = toYear(m2[1]);
+      return year ? { year } : null;
+    }
+    return null;
+  };
+
+  /**
+   * Năm cần điền vào ô Số năm khi Tên hồ sơ đổi từ `prev` sang `next`: chỉ khi NĂM ở đầu tên thay đổi (hoặc vừa mới có).
+   * Nhờ vậy bạn sửa tay ô Số năm rồi gõ tiếp phần sau của tên (_QĐ_VP…) thì ô năm giữ nguyên chữ bạn sửa.
+   */
+  const yearAfterNameChange = (prev: string, next: string): string | undefined => {
+    const n = parseDocNameParts(next);
+    if (!n) return undefined;
+    const p = parseDocNameParts(prev);
+    return p && p.year === n.year ? undefined : n.year;
   };
 
   const handleDocNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = dropStaleTail(e.target, e.target.value, docNameTailRef);
     setDocNameSuggestionLen(0);
     const parts = parseDocNameParts(val);
-    onChange(parts ? { docName: val, year: parts.year, hoso: parts.hoso } : { docName: val });
+    const newYear = yearAfterNameChange(dossier.docName || '', val);
+    onChange({
+      docName: val,
+      ...(newYear ? { year: newYear } : {}),
+      ...(parts?.hoso ? { hoso: parts.hoso } : {}),
+    });
 
     // ✅ Chỉ bật lại gợi ý khi người dùng GÕ THÊM ký tự (insert).
     // Xoá bớt (deleteContentBackward/Forward) thì giữ nguyên trạng thái ngưng.
@@ -536,7 +568,8 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       const endPos = input.value.length;
       requestAnimationFrame(() => input.setSelectionRange(endPos, endPos));
       const acceptedTab = parseDocNameParts(input.value);
-      if (acceptedTab) onChange({ year: acceptedTab.year, hoso: acceptedTab.hoso });
+      const tabYear = yearAfterNameChange(input.value.slice(0, input.value.length - docNameSuggestionLen), input.value);
+      if (acceptedTab) onChange({ ...(tabYear ? { year: tabYear } : {}), ...(acceptedTab.hoso ? { hoso: acceptedTab.hoso } : {}) });
       if (onLearnDocName && input.value.trim()) onLearnDocName(input.value.trim());
       return;
     }
@@ -564,7 +597,8 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
       e.preventDefault();
       setDocNameSuggestionLen(0);
       const acceptedEnter = parseDocNameParts(dossier.docName || '');
-      if (acceptedEnter) onChange({ year: acceptedEnter.year, hoso: acceptedEnter.hoso });
+      const enterYear = yearAfterNameChange((dossier.docName || '').slice(0, (dossier.docName || '').length - docNameSuggestionLen), dossier.docName || '');
+      if (acceptedEnter) onChange({ ...(enterYear ? { year: enterYear } : {}), ...(acceptedEnter.hoso ? { hoso: acceptedEnter.hoso } : {}) });
       if (onLearnDocName && (dossier.docName || '').trim()) {
         onLearnDocName((dossier.docName || '').trim());
       }
@@ -863,27 +897,43 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
                 </span>
               )}
             </div>
-            <input
-              id="input-default-author"
-              ref={authorRef}
-              type="text"
-              value={dossier.author_default}
-              onChange={handleAuthorChange}
-              onKeyDown={handleAuthorKeyDown}
-              onBlur={handleAuthorBlur}
-              onMouseUp={(e) => {
-                const input = e.currentTarget;
-                if (authorSuggestionLen > 0 && input.selectionStart === input.selectionEnd) {
+            <div className="relative">
+              <input
+                id="input-default-author"
+                ref={authorRef}
+                type="text"
+                value={dossier.author_default}
+                onChange={handleAuthorChange}
+                onKeyDown={handleAuthorKeyDown}
+                onBlur={handleAuthorBlur}
+                onMouseUp={(e) => {
+                  const input = e.currentTarget;
+                  if (authorSuggestionLen > 0 && input.selectionStart === input.selectionEnd) {
+                    setAuthorSuggestionLen(0);
+                  }
+                }}
+                onFocus={(e) => {
+                  if (authorSuggestionLen === 0) selectAllIfKeyboardFocus(e.target);
+                }}
+                className="w-full pl-2.5 pr-8 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Nhập tác giả..."
+                spellCheck={false}
+              />
+              <HistoryDropdown
+                id="btn-author-dropdown"
+                noun="tác giả"
+                items={authorHistory}
+                current={dossier.author_default}
+                onPick={(v) => {
+                  authorSuppressRef.current = true;
                   setAuthorSuggestionLen(0);
-                }
-              }}
-              onFocus={(e) => {
-                if (authorSuggestionLen === 0) selectAllIfKeyboardFocus(e.target);
-              }}
-              className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Nhập tác giả..."
-              spellCheck={false}
-            />
+                  onChange({ author_default: v });
+                  // Kết thúc việc gõ ở ô này (để bộ học theo Tác giả xét lại giống lúc gõ xong rồi rời ô)
+                  (document.activeElement as HTMLElement | null)?.blur?.();
+                }}
+                onRemove={(v) => onRemoveAuthor?.(v)}
+              />
+            </div>
           </div>
 
           <div className="lg:col-span-2">
@@ -892,16 +942,29 @@ export const DossierConfigCard: React.FC<DossierConfigCardProps> = ({
                 Phòng ban:
               </label>
             </div>
-            <input
-              id="input-default-author-dept"
-              type="text"
-              value={dossier.author_dept_default || ''}
-              onChange={(e) => onChange({ author_dept_default: e.target.value })}
-              onFocus={(e) => selectAllIfKeyboardFocus(e.target)}
-              className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Văn phòng..."
-              spellCheck={false}
-            />
+            <div className="relative">
+              <input
+                id="input-default-author-dept"
+                type="text"
+                value={dossier.author_dept_default || ''}
+                onChange={(e) => onChange({ author_dept_default: e.target.value })}
+                onFocus={(e) => selectAllIfKeyboardFocus(e.target)}
+                className="w-full pl-2.5 pr-8 py-1.5 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Văn phòng..."
+                spellCheck={false}
+              />
+              <HistoryDropdown
+                id="btn-dept-dropdown"
+                noun="phòng ban"
+                items={deptHistory}
+                current={dossier.author_dept_default || ''}
+                onPick={(v) => {
+                  onChange({ author_dept_default: v });
+                  (document.activeElement as HTMLElement | null)?.blur?.();
+                }}
+                onRemove={(v) => onRemoveDept?.(v)}
+              />
+            </div>
           </div>
 
           <div className="lg:col-span-2">
