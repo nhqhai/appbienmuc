@@ -4,8 +4,6 @@ import { Scroll, Crown, RotateCcw, FolderPlus, Download, Upload, ShieldCheck, Pr
 import { ThemePicker } from './ThemePicker';
 import { ProfileBar, ProfileBarActions } from './ProfileBar';
 
-const APP_VERSION = 'Bản Mini';
-
 interface HeaderProps {
   totalRows: number;
   onReset: () => void;
@@ -54,7 +52,6 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
               </>)}
             </div>
-            <p className="text-[11px] text-chrome-400 italic mt-0.5 leading-tight select-none">{APP_VERSION}</p>
           </div>
         </div>
 

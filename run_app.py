@@ -3,7 +3,7 @@
 """
 ================================================================================
    PHẦN MỀM TẠO BIÊN MỤC VĂN BẢN, TÀI LIỆU — bản chạy OFFLINE trên Windows
-   Tác giả: nhqhai@gmail.com - 0345.1001.93
+   Tác giả: nhqhai
 ================================================================================
    Cách hoạt động (không cần Internet, không cần cài thêm gì):
    1. Chạy một máy chủ web nhỏ ngay trong máy (127.0.0.1) phục vụ thư mục "dist"
@@ -25,7 +25,7 @@ import threading
 import mimetypes
 import http.server
 
-APP_TITLE = "Phần mềm tạo biên mục - Mini"
+APP_TITLE = "Phần mềm tạo biên mục"
 FIXED_PORT = 47895           # Giữ nguyên cổng => giữ nguyên "địa chỉ gốc" => giữ dữ liệu giữa các lần mở.
 DATA_DIRNAME = "App_Tao_Bien_Muc"
 

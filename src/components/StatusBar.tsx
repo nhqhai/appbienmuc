@@ -5,7 +5,6 @@ import {
   Timer,
   Calendar,
   UserRound,
-  Mail,
   AlertTriangle,
   CopyCheck,
   CheckCircle2,
@@ -186,17 +185,10 @@ export const StatusBar: React.FC<StatusBarProps> = ({ items }) => {
               )}
             </div>
 
-            {/* ===== Tác giả (góc phải): gọn — chỉ icon + email, tên nằm ở tooltip ===== */}
-            <div className="ml-auto flex items-center gap-1.5 self-center text-[11px]">
-              <a
-                href="mailto:nhqhai@gmail.com"
-                title="Tác giả: nhqhai — nhqhai@gmail.com"
-                className="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 font-medium text-indigo-700 transition-colors hover:bg-indigo-100"
-              >
-                <UserRound className="h-3.5 w-3.5" />
-                <Mail className="h-3.5 w-3.5 text-indigo-500" />
-                <span className="italic text-slate-600">nhqhai@gmail.com</span>
-              </a>
+            {/* ===== Tác giả (góc phải): chỉ tên ===== */}
+            <div className="ml-auto flex items-center gap-1.5 self-center text-[11px] text-slate-500 select-none">
+              <UserRound className="h-3.5 w-3.5" />
+              <span>Tác giả: <b className="font-semibold text-slate-600">nhqhai</b></span>
             </div>
           </div>
         </div>
